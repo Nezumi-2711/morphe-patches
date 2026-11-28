@@ -1,3 +1,9 @@
+## [1.8.1](https://github.com/Nezumi-2711/morphe-patches/compare/v1.8.0...v1.8.1) (2026-11-28)
+
+### 🐛 Bug Fixes
+
+* **zalo:** follow Zalo's own theme in Nezumi's Settings ([305186d](https://github.com/Nezumi-2711/morphe-patches/commit/305186d1a99c741018fc683e64596e23a9f05958))
+
 ## [1.8.0](https://github.com/Nezumi-2711/morphe-patches/compare/v1.7.0...v1.8.0) (2026-11-27)
 
 ### 🐛 Bug Fixes
