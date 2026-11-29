@@ -28,6 +28,8 @@ import app.template.extension.zalo.chat.OnlineStatus;
 import app.template.extension.zalo.messages.MessagesTab;
 import app.template.extension.zalo.messages.OfficialAccounts;
 import app.template.extension.zalo.navigation.DiscoveryTab;
+import app.template.extension.zalo.navigation.LiquidGlassDialog;
+import app.template.extension.zalo.navigation.LiquidGlassNav;
 import app.template.extension.zalo.shared.ZaloEnv;
 import app.template.extension.zalo.sound.CustomSounds;
 import app.template.extension.zalo.ui.ZaloUi;
@@ -77,6 +79,8 @@ public final class NezumiSettingsPage {
     static final int FEATURE_MUTE_MENTION_ALL = 1 << 19;
 
     static final int FEATURE_APP_ICON = 1 << 20;
+
+    static final int FEATURE_LIQUID_GLASS_NAV = 1 << 21;
 
     static void attach(View root, View anchor, int feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
@@ -142,9 +146,12 @@ public final class NezumiSettingsPage {
         Map<String, Object> restartSnapshot = RestartPrompt.snapshot();
         Dialog page = ZaloUi.page(context, "Nezumi's Settings", darkMode);
         boolean[] discoveryChanged = { false };
+        boolean[] liquidGlassChanged = { false };
         page.setOnDismissListener(dialog -> {
             Runnable rebuildTabs = () -> {
+                // One recreate covers both; the Discovery path also refreshes the tab configuration.
                 if (discoveryChanged[0]) DiscoveryTab.recreateAfterChange(context);
+                else if (liquidGlassChanged[0]) LiquidGlassNav.recreateAfterChange(context);
             };
             if (RestartPrompt.changedSince(restartSnapshot)) RestartPrompt.ask(context, darkMode, rebuildTabs);
             else rebuildTabs.run();
@@ -231,14 +238,30 @@ public final class NezumiSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.RICH_TEXT, checked).apply());
             addRowNote(ZaloUi.rowTitle(richText), richTextLabel, richTextNote);
         }
-        if ((features & FEATURE_DISCOVERY) != 0) {
+        if ((features & (FEATURE_DISCOVERY | FEATURE_LIQUID_GLASS_NAV)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Điều hướng" : "Navigation", darkMode);
+        }
+        if ((features & FEATURE_DISCOVERY) != 0) {
             ZaloUi.toggleRow(list, context, discoveryLabel, "grid_view", prefs.getBoolean(NezumiPrefs.HIDE_DISCOVERY, true), darkMode,
                 (button, checked) -> {
                 if (prefs.getBoolean(NezumiPrefs.HIDE_DISCOVERY, true) == checked) return;
                 prefs.edit().putBoolean(NezumiPrefs.HIDE_DISCOVERY, checked).apply();
                 discoveryChanged[0] = true;
             });
+        }
+        if ((features & FEATURE_LIQUID_GLASS_NAV) != 0) {
+            String liquidGlassLabel = vietnamese ? "Thanh điều hướng kính lỏng" : "Liquid glass navigation bar";
+            LinearLayout glassGroup = ZaloUi.linkedRows(list, context, darkMode);
+            View[] customizeItem = { null };
+            ZaloUi.toggleRow(glassGroup, context, liquidGlassLabel, "magic_stick",
+                prefs.getBoolean(NezumiPrefs.LIQUID_GLASS_NAV, true), darkMode, (button, checked) -> {
+                if (customizeItem[0] != null) ZaloUi.setChildRowVisible(list, customizeItem[0], checked, true);
+                if (prefs.getBoolean(NezumiPrefs.LIQUID_GLASS_NAV, true) == checked) return;
+                prefs.edit().putBoolean(NezumiPrefs.LIQUID_GLASS_NAV, checked).apply();
+                liquidGlassChanged[0] = true;
+            });
+            customizeItem[0] = addLiquidGlassCustomizeRow(glassGroup, context, darkMode, vietnamese);
+            customizeItem[0].setVisibility(prefs.getBoolean(NezumiPrefs.LIQUID_GLASS_NAV, true) ? View.VISIBLE : View.GONE);
         }
         if ((features & FEATURE_FEED_ADS) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Bảng tin" : "Feed", darkMode);
@@ -382,6 +405,26 @@ public final class NezumiSettingsPage {
         ZaloUi.trimGroupDividers(list);
         page.show();
         page.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+    }
+
+    /** "Customize liquid glass" child row: opens the dialog; the note shows the current style. */
+    private static View addLiquidGlassCustomizeRow(LinearLayout group, Context context, boolean darkMode, boolean vietnamese) {
+        String title = vietnamese ? "Tuỳ chỉnh kính lỏng" : "Customize liquid glass";
+        View item = ZaloUi.row(context, title, ZaloUi.zdsIcon(context, "setting", darkMode), true, darkMode, null);
+        TextView label = ZaloUi.rowTitle(item);
+        Runnable updateNote = () -> {
+            try {
+                addRowNote(label, title, LiquidGlassDialog.styleName(LiquidGlassNav.GlassConfig.fromPrefs(context), vietnamese),
+                    darkMode ? 0xFFA3A9B1 : 0xFF6B7280);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.swallowedOnce(Patch.LIQUID_GLASS_NAVIGATION_BAR, "NezumiSettingsPage", "style note failed", failure);
+                label.setText(title);
+            }
+        };
+        updateNote.run();
+        item.setOnClickListener(view -> LiquidGlassDialog.show(context, darkMode, vietnamese, updateNote));
+        group.addView(item);
+        return item;
     }
 
     private static void addBugLogRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {

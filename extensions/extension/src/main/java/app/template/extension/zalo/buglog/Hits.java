@@ -94,6 +94,10 @@ public final class Hits {
         NezumiLog.hit(Patch.KEEP_RECALLED_MESSAGES);
     }
 
+    public static void liquidGlassNavigationBar() {
+        NezumiLog.hit(Patch.LIQUID_GLASS_NAVIGATION_BAR);
+    }
+
     public static void markAsReadFromNotifications() {
         NezumiLog.hit(Patch.MARK_AS_READ_FROM_NOTIFICATIONS);
     }

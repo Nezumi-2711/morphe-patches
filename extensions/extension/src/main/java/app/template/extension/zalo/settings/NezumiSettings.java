@@ -69,6 +69,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_DISCOVERY);
     }
 
+    public static void attachLiquidGlassNav(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV);
+    }
+
     public static void attachCustomFont(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CUSTOM_FONT);
     }

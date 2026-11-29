@@ -33,6 +33,28 @@ public final class NezumiPrefs {
     public static final String KEEP_RECALLED_MESSAGES = "keep_recalled_messages";
     public static final String HIDE_ONLINE_STATUS = "hide_online_status";
     public static final String HIDE_DISCOVERY = "hide_discovery";
+    /** Liquid glass navigation bar; default on. Read when the main screen is created (the Activity is recreated on change). */
+    public static final String LIQUID_GLASS_NAV = "liquid_glass_nav";
+    /*
+     * Liquid glass look, edited in the "Customize liquid glass" dialog and applied to live bars
+     * without a recreate. Defaults and ranges live in LiquidGlassNav.GlassConfig.
+     */
+    /** Backdrop blur of the pill, dp (0-8). */
+    public static final String LIQUID_GLASS_BLUR_DP = "liquid_glass_blur_dp";
+    /** Rim refraction depth of the pill, dp (0-24). */
+    public static final String LIQUID_GLASS_REFRACT_DP = "liquid_glass_refract_dp";
+    /** Tint coverage in Zalo's light theme, percent (0-80). */
+    public static final String LIQUID_GLASS_TINT_LIGHT = "liquid_glass_tint_light";
+    /** Tint coverage in Zalo's dark theme, percent (0-80). */
+    public static final String LIQUID_GLASS_TINT_DARK = "liquid_glass_tint_dark";
+    /** Rainbow (chromatic) split at the rim, percent (0-100; 100 = shader dispersion 0.5). */
+    public static final String LIQUID_GLASS_DISPERSION = "liquid_glass_dispersion";
+    /** Glass drop under the selected tab. */
+    public static final String LIQUID_GLASS_DROP = "liquid_glass_drop";
+    /** Dragging the drop along the bar switches tabs. */
+    public static final String LIQUID_GLASS_DRAG = "liquid_glass_drag";
+    /** Lens press depth and drop lift on touch. */
+    public static final String LIQUID_GLASS_PRESS = "liquid_glass_press";
     public static final String CALL_RECORDING = "call_recording_button";
     /** SAF tree URI of the chosen recordings folder; absent or empty means Music/ZaloRecordings. */
     public static final String CALL_RECORDING_FOLDER = "call_recording_folder";
@@ -53,5 +75,15 @@ public final class NezumiPrefs {
     /** Reads a boolean option; a missing context means the option is treated as off. */
     public static boolean bool(Context context, String key, boolean fallback) {
         return context != null && of(context).getBoolean(key, fallback);
+    }
+
+    /** Reads an int option; a missing context or a value stored with another type gives {@code fallback}. */
+    public static int integer(Context context, String key, int fallback) {
+        if (context == null) return fallback;
+        try {
+            return of(context).getInt(key, fallback);
+        } catch (ClassCastException wrongType) {
+            return fallback;
+        }
     }
 }
