@@ -22,6 +22,7 @@ import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
 import app.template.extension.zalo.call.CallRecorder;
 import app.template.extension.zalo.call.RecordingFolder;
+import app.template.extension.zalo.chat.MuteMentionAll;
 import app.template.extension.zalo.chat.OnlineStatus;
 import app.template.extension.zalo.messages.MessagesTab;
 import app.template.extension.zalo.messages.OfficialAccounts;
@@ -71,6 +72,8 @@ public final class NezumiSettingsPage {
     static final int FEATURE_CALL_BACKGROUND = 1 << 17;
 
     static final int FEATURE_RICH_TEXT = 1 << 18;
+
+    static final int FEATURE_MUTE_MENTION_ALL = 1 << 19;
 
     static void attach(View root, View anchor, int feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
@@ -239,7 +242,8 @@ public final class NezumiSettingsPage {
             ZaloUi.toggleRow(list, context, feedAdsLabel, "new_feed", prefs.getBoolean(NezumiPrefs.HIDE_FEED_ADS, false), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_FEED_ADS, checked).apply());
         }
-        if ((features & (FEATURE_MEDIA_BOX | FEATURE_BUSINESS_BOX | FEATURE_OA_MESSAGES | FEATURE_MESSAGE_ADS)) != 0) {
+        if ((features & (FEATURE_MEDIA_BOX | FEATURE_BUSINESS_BOX | FEATURE_OA_MESSAGES | FEATURE_MESSAGE_ADS
+                | FEATURE_MUTE_MENTION_ALL)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Hội thoại" : "Conversation", darkMode);
         }
         if ((features & FEATURE_MEDIA_BOX) != 0) {
@@ -261,6 +265,15 @@ public final class NezumiSettingsPage {
                 (button, checked) -> OfficialAccounts.setOAMessagesHidden(context, checked));
             ZaloUi.toggleRow(list, context, oaMuteLabel, "notif_off", prefs.getBoolean(NezumiPrefs.MUTE_OA_MESSAGES, true), darkMode,
                 (button, checked) -> OfficialAccounts.setOAMessagesMuted(context, checked));
+        }
+        if ((features & FEATURE_MUTE_MENTION_ALL) != 0) {
+            String muteAllLabel = vietnamese ? "Chặn @All trong nhóm đã tắt thông báo" : "Block @All in muted chats";
+            String muteAllNote = vietnamese ? "Chặn cả thông báo bắt buộc. Có thể đặt riêng trong Tùy chọn của từng nhóm"
+                : "Also blocks forced notifications. Can be set per group in its options";
+            View muteAll = ZaloUi.toggleRow(list, context, muteAllLabel, "mentioned_message",
+                MuteMentionAll.isEnabledGlobally(context), darkMode,
+                (button, checked) -> MuteMentionAll.setEnabledGlobally(context, checked));
+            addWrappedRowNote(ZaloUi.rowTitle(muteAll), muteAllLabel, muteAllNote);
         }
         if ((features & FEATURE_MESSAGE_ADS) != 0) {
             ZaloUi.toggleRow(list, context, messageAdsLabel, "chat_block", prefs.getBoolean(NezumiPrefs.HIDE_MESSAGE_ADS, false),
@@ -422,6 +435,31 @@ public final class NezumiSettingsPage {
         title.setSingleLine(false);
         title.setMaxLines(2);
         title.setText(text);
+    }
+
+    /**
+     * Like {@link #addRowNote(TextView, String, String)} but lets a long note wrap onto as many lines as it
+     * needs: the row grows from its fixed height to fit the text, keeping that height as its minimum.
+     */
+    private static void addWrappedRowNote(TextView title, String label, String note) {
+        addRowNote(title, label, note);
+        title.setMaxLines(Integer.MAX_VALUE);
+        title.setEllipsize(null);
+        if (!(title.getParent() instanceof LinearLayout)) return;
+        LinearLayout content = (LinearLayout) title.getParent();
+        ViewGroup.LayoutParams rowParams = content.getLayoutParams();
+        if (rowParams != null && rowParams.height > 0) {
+            content.setMinimumHeight(rowParams.height);
+            rowParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            content.setLayoutParams(rowParams);
+        }
+        int vertical = Math.round(10 * title.getResources().getDisplayMetrics().density);
+        content.setPadding(content.getPaddingLeft(), vertical, content.getPaddingRight(), vertical);
+        ViewGroup.LayoutParams textParams = title.getLayoutParams();
+        if (textParams != null) {
+            textParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            title.setLayoutParams(textParams);
+        }
     }
 
     private static String formatSize(long bytes) {

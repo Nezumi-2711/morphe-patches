@@ -45,6 +45,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_OA_MESSAGES);
     }
 
+    public static void attachMuteMentionAll(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_MUTE_MENTION_ALL);
+    }
+
     public static void attachMessageAds(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_MESSAGE_ADS);
     }

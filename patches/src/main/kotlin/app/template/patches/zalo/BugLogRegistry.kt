@@ -54,6 +54,7 @@ internal object PatchId {
     const val HIDE_TEXT_TYPING = "hide-text-typing"
     const val KEEP_RECALLED_MESSAGES = "keep-recalled-messages"
     const val MARK_AS_READ_FROM_NOTIFICATIONS = "mark-as-read-from-notifications"
+    const val MUTE_ALL_NOTIFICATIONS = "mute-all-notifications"
     const val NATIVE_SIGNATURE_FIX = "native-signature-fix"
     const val OPEN_LINKS_IN_EXTERNAL_BROWSER = "open-links-in-external-browser"
     const val RICH_TEXT_FORMATTING = "rich-text-formatting"

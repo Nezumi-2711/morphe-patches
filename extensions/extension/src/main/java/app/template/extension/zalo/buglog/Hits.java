@@ -94,6 +94,10 @@ public final class Hits {
         NezumiLog.hit(Patch.MARK_AS_READ_FROM_NOTIFICATIONS);
     }
 
+    public static void muteAllNotifications() {
+        NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
+    }
+
     public static void nativeSignatureFix() {
         NezumiLog.hit(Patch.NATIVE_SIGNATURE_FIX);
     }

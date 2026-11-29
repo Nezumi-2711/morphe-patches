@@ -38,6 +38,7 @@ public enum Patch {
     HIDE_TEXT_TYPING("hide-text-typing", "chat.ChatOptions#isTypingHidden"),
     KEEP_RECALLED_MESSAGES("keep-recalled-messages", "chat.RecalledMessages"),
     MARK_AS_READ_FROM_NOTIFICATIONS("mark-as-read-from-notifications", "chat.NotificationMarkAsRead"),
+    MUTE_ALL_NOTIFICATIONS("mute-all-notifications", "chat.MuteMentionAll"),
     NATIVE_SIGNATURE_FIX("native-signature-fix"),
     OPEN_LINKS_IN_EXTERNAL_BROWSER("open-links-in-external-browser", "chat.ExternalLinks"),
     RICH_TEXT_FORMATTING("rich-text-formatting", "chat.richtext.", "chat.ChatOptions#isRichTextEnabled"),

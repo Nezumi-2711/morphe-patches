@@ -24,6 +24,10 @@ public final class NezumiPrefs {
     public static final String MUTE_OA_MESSAGES = "mute_oa_messages";
     public static final String OA_MUTED_UIDS = "oa_muted_uids:";
     public static final String OA_KNOWN_UIDS = "oa_known_uids:";
+    /** Global "Block @All in muted chats"; per-group overrides under {@link #MUTE_ALL_GROUP_OVERRIDE} win over it. */
+    public static final String MUTE_ALL_IN_MUTED_GROUPS = "mute_mention_all_muted_groups";
+    /** Prefix of a per-group override, followed by "account:group_id"; value "block" or "allow". Local only. */
+    public static final String MUTE_ALL_GROUP_OVERRIDE = "mute_all_override:";
     public static final String HIDE_MESSAGE_ADS = "hide_message_ads";
     public static final String HIDE_FEED_ADS = "hide_feed_ads";
     public static final String KEEP_RECALLED_MESSAGES = "keep_recalled_messages";
