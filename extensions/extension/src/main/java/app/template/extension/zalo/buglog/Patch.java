@@ -15,8 +15,8 @@ import java.util.Map;
  * anything unlisted is {@link #CORE}.
  */
 public enum Patch {
-    /** Shared code: settings page, UI helpers, Zalo environment lookups, the bug log itself. */
-    CORE("core", "settings.", "ui.", "shared."),
+    /** Shared code: settings page, UI helpers, Zalo environment lookups, the update checker, the bug log itself. */
+    CORE("core", "settings.", "ui.", "shared.", "update."),
     AMOLED_DARK_THEME("amoled-dark-theme", "appearance.AmoledTheme"),
     BUG_LOG("bug-log", "buglog."),
     BYPASS_CONVERSATION_PROTECTION("bypass-conversation-protection", "chat.ChatOptions#isConversationProtectionBypassed"),

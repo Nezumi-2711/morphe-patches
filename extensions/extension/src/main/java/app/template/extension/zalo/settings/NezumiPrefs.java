@@ -66,6 +66,16 @@ public final class NezumiPrefs {
     /** "Turn off bug log completely": not even errors and crashes are recorded. */
     public static final String BUG_LOG_OFF = "bug_log_off";
     public static final String BUG_LOG_EXIT_SEEN = "bug_log_exit_seen";
+    /** "New patch notifications": automatic update check at startup; default on. */
+    public static final String UPDATE_NOTIFY = "update_notify";
+    /** "Receive preview versions"; only read once {@link #UPDATE_PREVIEW_USER_SET} is set. */
+    public static final String UPDATE_PREVIEW = "update_preview";
+    /** Set once the user touched the preview toggle; until then preview follows the installed version. */
+    public static final String UPDATE_PREVIEW_USER_SET = "update_preview_user_set";
+    /** Wall-clock millis of the last successful update check. */
+    public static final String UPDATE_LAST_CHECK = "update_last_check";
+    /** Version the user chose to skip; the automatic check does not offer it again. */
+    public static final String UPDATE_SKIPPED_VERSION = "update_skipped_version";
     static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {

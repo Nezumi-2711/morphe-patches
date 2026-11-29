@@ -33,6 +33,7 @@ import app.template.extension.zalo.navigation.LiquidGlassNav;
 import app.template.extension.zalo.shared.ZaloEnv;
 import app.template.extension.zalo.sound.CustomSounds;
 import app.template.extension.zalo.ui.ZaloUi;
+import app.template.extension.zalo.update.UpdateChecker;
 
 /** The Nezumi's Settings entry row and the full-screen settings page it opens. */
 public final class NezumiSettingsPage {
@@ -399,6 +400,12 @@ public final class NezumiSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.TRUE_BLACK_CALL_SCREEN, checked).apply());
             addRowNote(ZaloUi.rowTitle(callBackground), callBackgroundLabel, callBackgroundNote);
         }
+        // Always present with the page, not gated by a feature bit.
+        try {
+            addUpdateRows(list, context, darkMode, vietnamese);
+        } catch (RuntimeException | LinkageError failure) {
+            NezumiLog.e(Patch.CORE, "NezumiSettingsPage", "updates section failed", failure);
+        }
         if ((features & FEATURE_BUG_LOG) != 0 && NezumiLog.isAvailable()) {
             addBugLogRows(list, context, darkMode, vietnamese);
         }
@@ -425,6 +432,58 @@ public final class NezumiSettingsPage {
         item.setOnClickListener(view -> LiquidGlassDialog.show(context, darkMode, vietnamese, updateNote));
         group.addView(item);
         return item;
+    }
+
+    /**
+     * "Updates": the new-patch notification toggle with its two linked children, "Receive preview
+     * versions" and "Check for updates now", hidden while notifications are off (the preview value is kept).
+     */
+    private static void addUpdateRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {
+        ZaloUi.addGroup(list, context, vietnamese ? "Cập nhật" : "Updates", darkMode);
+        SharedPreferences prefs = NezumiPrefs.of(context);
+        boolean notify = UpdateChecker.isNotifyEnabled(context);
+        LinearLayout group = ZaloUi.linkedRows(list, context, darkMode);
+        View[] children = { null, null };
+        String notifyLabel = vietnamese ? "Thông báo bản patch mới" : "New patch notifications";
+        View notifyRow = ZaloUi.toggleRow(group, context, notifyLabel, "notif", notify, darkMode, (button, checked) -> {
+            prefs.edit().putBoolean(NezumiPrefs.UPDATE_NOTIFY, checked).apply();
+            for (View child : children) {
+                if (child != null) ZaloUi.setChildRowVisible(list, child, checked, true);
+            }
+        });
+        addRowNote(ZaloUi.rowTitle(notifyRow), notifyLabel, (vietnamese ? "Đang dùng " : "Using ")
+            + UpdateChecker.installedVersion() + " · " + (UpdateChecker.isInstalledPreview() ? "Preview" : "Stable"));
+
+        String previewLabel = vietnamese ? "Nhận bản preview" : "Receive preview versions";
+        children[0] = ZaloUi.toggleRow(group, context, previewLabel, "flag", UpdateChecker.isPreviewEnabled(context),
+            darkMode, (button, checked) -> UpdateChecker.setPreviewEnabled(context, checked));
+        addRowNote(ZaloUi.rowTitle(children[0]), previewLabel,
+            vietnamese ? "Bản thử nghiệm, có thể còn lỗi" : "Test builds, may have bugs");
+
+        String checkLabel = vietnamese ? "Kiểm tra cập nhật ngay" : "Check for updates now";
+        View check = ZaloUi.row(context, checkLabel, ZaloUi.zdsIcon(context, "retry", darkMode), false, darkMode, null);
+        TextView checkTitle = ZaloUi.rowTitle(check);
+        Runnable updateCheckNote = () -> addRowNote(checkTitle, checkLabel, UpdateChecker.isChecking()
+            ? (vietnamese ? "Đang kiểm tra…" : "Checking…")
+            : (vietnamese ? "Lần kiểm tra gần nhất: " : "Last checked: ")
+                + lastCheckedText(UpdateChecker.lastCheck(context), vietnamese));
+        updateCheckNote.run();
+        check.setOnClickListener(view -> {
+            if (UpdateChecker.isChecking()) return;
+            UpdateChecker.checkNow(context, updateCheckNote);
+            updateCheckNote.run();
+        });
+        group.addView(check);
+        children[1] = check;
+        for (View child : children) child.setVisibility(notify ? View.VISIBLE : View.GONE);
+    }
+
+    /** "just now" within the hour, then whole hours ago; "never" without a check. */
+    private static String lastCheckedText(long last, boolean vietnamese) {
+        if (last <= 0) return vietnamese ? "chưa có" : "never";
+        long hours = Math.max(0, System.currentTimeMillis() - last) / (60L * 60 * 1000);
+        if (hours < 1) return vietnamese ? "vừa xong" : "just now";
+        return vietnamese ? hours + " giờ trước" : hours + " h ago";
     }
 
     private static void addBugLogRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {

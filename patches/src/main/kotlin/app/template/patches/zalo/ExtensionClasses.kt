@@ -5,6 +5,8 @@ package app.template.patches.zalo
 private const val EXTENSION = "Lapp/template/extension/zalo"
 
 internal const val NEZUMI_SETTINGS = "$EXTENSION/settings/NezumiSettings;"
+internal const val NEZUMI_BUILD_INFO = "$EXTENSION/settings/NezumiBuildInfo;"
+internal const val UPDATE_CHECKER = "$EXTENSION/update/UpdateChecker;"
 internal const val CHAT_OPTIONS = "$EXTENSION/chat/ChatOptions;"
 internal const val CHAT_HEAD_ACTION = "$EXTENSION/chat/ChatHeadAction;"
 internal const val MUTE_MENTION_ALL = "$EXTENSION/chat/MuteMentionAll;"
