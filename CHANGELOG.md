@@ -1,3 +1,13 @@
+## [1.9.0-dev.5](https://github.com/Nezumi-2711/morphe-patches/compare/v1.9.0-dev.4...v1.9.0-dev.5) (2026-11-29)
+
+### ✨ New Features
+
+* **zalo:** add patch info row to Nezumi's Settings ([5c6d4f3](https://github.com/Nezumi-2711/morphe-patches/commit/5c6d4f367e87a18b45b6001dc952c8e2837b091e))
+
+### 🐛 Bug Fixes
+
+* **zalo:** cap Liquid glass dialog height so its bottom is not cut off ([ea0aabd](https://github.com/Nezumi-2711/morphe-patches/commit/ea0aabdf5c78f142f1c5d05d3883dd9c0cb9858f))
+
 ## [1.9.0-dev.4](https://github.com/Nezumi-2711/morphe-patches/compare/v1.9.0-dev.3...v1.9.0-dev.4) (2026-11-29)
 
 ### ✨ New Features
