@@ -1,3 +1,14 @@
+## [1.9.0-dev.2](https://github.com/Nezumi-2711/morphe-patches/compare/v1.9.0-dev.1...v1.9.0-dev.2) (2026-11-29)
+
+### ✨ New Features
+
+* **zalo:** add Custom app icon patch ([f7ff8bf](https://github.com/Nezumi-2711/morphe-patches/commit/f7ff8bf24c3fc76243c42baf3fe463269cde7cdd)), closes [#12](https://github.com/Nezumi-2711/morphe-patches/issues/12)
+* **zalo:** add Mute @All notifications patch ([7aa0549](https://github.com/Nezumi-2711/morphe-patches/commit/7aa0549a1d2fc982e098a94d8a1dce146b77c49e)), closes [#49](https://github.com/Nezumi-2711/morphe-patches/issues/49)
+
+### 🐛 Bug Fixes
+
+* **zalo:** wake stopped microG before Drive token refresh ([fc0007f](https://github.com/Nezumi-2711/morphe-patches/commit/fc0007fff0558f013217b5ddf8c66d3975971143))
+
 ## [1.9.0-dev.1](https://github.com/Nezumi-2711/morphe-patches/compare/v1.8.0...v1.9.0-dev.1) (2026-11-28)
 
 ### ✨ New Features
