@@ -38,6 +38,10 @@ public final class Hits {
         NezumiLog.hit(Patch.CLONE_PACKAGE);
     }
 
+    public static void customAppIcon() {
+        NezumiLog.hit(Patch.CUSTOM_APP_ICON);
+    }
+
     public static void customFont() {
         NezumiLog.hit(Patch.CUSTOM_FONT);
     }

@@ -16,6 +16,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import java.util.Map;
 
+import app.template.extension.zalo.appearance.AppIconPage;
 import app.template.extension.zalo.appearance.CustomFont;
 import app.template.extension.zalo.buglog.BugLogExport;
 import app.template.extension.zalo.buglog.NezumiLog;
@@ -74,6 +75,8 @@ public final class NezumiSettingsPage {
     static final int FEATURE_RICH_TEXT = 1 << 18;
 
     static final int FEATURE_MUTE_MENTION_ALL = 1 << 19;
+
+    static final int FEATURE_APP_ICON = 1 << 20;
 
     static void attach(View root, View anchor, int feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
@@ -282,8 +285,13 @@ public final class NezumiSettingsPage {
                 MessagesTab.refreshList(Patch.HIDE_ADS_IN_MESSAGES);
             });
         }
-        if ((features & FEATURE_CUSTOM_FONT) != 0) {
+        if ((features & (FEATURE_CUSTOM_FONT | FEATURE_APP_ICON)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Giao diện" : "Appearance", darkMode);
+        }
+        if ((features & FEATURE_APP_ICON) != 0) {
+            list.addView(AppIconPage.settingsRow(context, darkMode, vietnamese));
+        }
+        if ((features & FEATURE_CUSTOM_FONT) != 0) {
             String fontTitle = vietnamese ? "Phông chữ tùy chọn" : "Custom font";
             View fontItem = ZaloUi.row(context, fontTitle, ZaloUi.zdsIcon(context, "edit_text", darkMode), true, darkMode, null);
             TextView fontLabel = ZaloUi.rowTitle(fontItem);
