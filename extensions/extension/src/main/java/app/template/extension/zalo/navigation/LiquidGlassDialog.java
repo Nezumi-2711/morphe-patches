@@ -57,6 +57,7 @@ public final class LiquidGlassDialog {
     private static final int BG_TEXT = 2;
     private static final int INITIAL_TAB = 2;
     private static final float SELECTED_WEIGHT = 1.7f;
+    private static final float MAX_HEIGHT_FRACTION = 0.86f;
 
     /** Name of the style the saved or drafted look matches, or "Custom". */
     public static String styleName(GlassConfig config, boolean vietnamese) {
@@ -126,7 +127,9 @@ public final class LiquidGlassDialog {
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCanceledOnTouchOutside(true);
 
-        LinearLayout box = new LinearLayout(context);
+        // Capped below the screen height so the rounded bottom and the actions never touch the screen edge.
+        int maxHeight = Math.round(context.getResources().getDisplayMetrics().heightPixels * MAX_HEIGHT_FRACTION);
+        LinearLayout box = new MaxHeightLinearLayout(context, maxHeight);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(16), dp(18), dp(16), dp(14));
         GradientDrawable background = new GradientDrawable();
@@ -156,7 +159,7 @@ public final class LiquidGlassDialog {
         scroll.addView(controls, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         buildControls(controls);
-        // Height 0 + weight: the scroller takes what is left once the window reaches the screen height.
+        // Height 0 + weight: the scroller takes what is left once the box reaches its max height.
         box.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         LinearLayout.LayoutParams actionsParams = new LinearLayout.LayoutParams(
@@ -519,6 +522,24 @@ public final class LiquidGlassDialog {
 
         private void showValue(int progress) {
             value.setText(progress + unit);
+        }
+    }
+
+    /** Vertical box that never grows past {@code maxHeight}; weighted children shrink to fit. */
+    private static final class MaxHeightLinearLayout extends LinearLayout {
+        private final int maxHeight;
+
+        MaxHeightLinearLayout(Context context, int maxHeight) {
+            super(context);
+            this.maxHeight = maxHeight;
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            int mode = MeasureSpec.getMode(heightMeasureSpec);
+            int size = MeasureSpec.getSize(heightMeasureSpec);
+            int limit = mode == MeasureSpec.UNSPECIFIED ? maxHeight : Math.min(size, maxHeight);
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(limit, MeasureSpec.AT_MOST));
         }
     }
 
