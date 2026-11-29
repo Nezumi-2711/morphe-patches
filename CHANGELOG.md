@@ -1,3 +1,9 @@
+## [1.9.0-dev.4](https://github.com/Nezumi-2711/morphe-patches/compare/v1.9.0-dev.3...v1.9.0-dev.4) (2026-11-29)
+
+### ✨ New Features
+
+* **zalo:** notify about new patch versions from Nezumi's Settings ([803d88d](https://github.com/Nezumi-2711/morphe-patches/commit/803d88dbee34c6a9b1dfb849242608a676becec5))
+
 ## [1.9.0-dev.3](https://github.com/Nezumi-2711/morphe-patches/compare/v1.9.0-dev.2...v1.9.0-dev.3) (2026-11-29)
 
 ### ✨ New Features
