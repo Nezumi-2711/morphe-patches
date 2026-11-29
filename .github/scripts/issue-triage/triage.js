@@ -24,7 +24,7 @@ const path = require('node:path');
 // The repository variable CLAUDE_MODEL replaces this list. Separate multiple models with commas.
 const DEFAULT_MODELS = ['haiku'];
 
-const SETUP_URL = 'https://github.com/Nezumi-2711/morphe-patches/blob/main/.github/workflows/issue_triage.yml';
+const SETUP_URL = 'https://github.com/Nezumi-2711/morphe-patches/blob/dev/.github/workflows/issue_triage.yml';
 
 const REQUEST_TIMEOUT_MS = 120 * 1000;
 const RETRY_DELAY_MS = 20 * 1000;
