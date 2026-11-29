@@ -1,19 +1,32 @@
 package app.template.extension.zalo.settings;
 
+import android.app.Activity;
 import android.app.Dialog;
 import android.app.Notification;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Build;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.util.Map;
 
 import app.template.extension.zalo.appearance.AppIconPage;
@@ -163,6 +176,7 @@ public final class NezumiSettingsPage {
                 vietnamese ? "Một số thay đổi cần khởi động lại Zalo để áp dụng." : "Some changes need a Zalo restart to apply.",
                 vietnamese ? "Khởi động lại" : "Restart", darkMode, () -> RestartPrompt.restart(context)));
         }
+        addAboutRow(list, context, darkMode, vietnamese);
         if (hasChatFeatures) ZaloUi.addGroup(list, context, vietnamese ? "Trò chuyện" : "Chat", darkMode);
         if ((features & FEATURE_ONLINE_STATUS) != 0) {
             View onlineItem = ZaloUi.toggleRow(list, context, onlineLabel, "user_status",
@@ -415,6 +429,170 @@ public final class NezumiSettingsPage {
     }
 
     /** "Customize liquid glass" child row: opens the dialog; the note shows the current style. */
+    private static final String REPO_URL = "https://github.com/Nezumi-2711/morphe-patches";
+
+    private static final String REPO_NAME = "Nezumi-2711/morphe-patches";
+
+    /** The "Nezumi Patches" row at the top of the page: avatar, repository, bundle version; opens {@link #showInfo}. */
+    private static void addAboutRow(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {
+        View spacer = new View(context);
+        spacer.setBackgroundColor(ZaloUi.section(context, darkMode));
+        list.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ZaloUi.px(context, 8)));
+        View row = ZaloUi.row(context, "Nezumi Patches", NezumiAvatar.drawable(context, 32, darkMode), true,
+            darkMode, null);
+        TextView title = ZaloUi.rowTitle(row);
+        addRowNote(title, "Nezumi Patches", REPO_NAME, ZaloUi.secondaryText(darkMode));
+        if (title.getParent() instanceof LinearLayout) {
+            LinearLayout content = (LinearLayout) title.getParent();
+            View avatar = content.getChildAt(0);
+            ViewGroup.MarginLayoutParams avatarParams = (ViewGroup.MarginLayoutParams) avatar.getLayoutParams();
+            avatarParams.width = ZaloUi.px(context, 32);
+            avatarParams.height = ZaloUi.px(context, 32);
+            avatarParams.rightMargin = ZaloUi.px(context, 14);
+            avatar.setLayoutParams(avatarParams);
+            TextView version = ZaloUi.text(context, NezumiBuildInfo.version(), darkMode);
+            version.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            version.setTextColor(ZaloUi.secondaryText(darkMode));
+            version.setSingleLine(true);
+            LinearLayout.LayoutParams versionParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            versionParams.leftMargin = ZaloUi.px(context, 8);
+            versionParams.rightMargin = ZaloUi.px(context, 8);
+            // Before the trailing chevron.
+            content.addView(version, content.getChildCount() - 1, versionParams);
+        }
+        row.setOnClickListener(view -> showInfo(context, darkMode, vietnamese));
+        list.addView(row);
+    }
+
+    /** The info dialog: avatar, patch-bundle and Zalo versions, plus GitHub and bug-report links. */
+    private static void showInfo(Context context, boolean darkMode, boolean vietnamese) {
+        String patchVersion = NezumiBuildInfo.version();
+        String zaloVersion = zaloVersion(context);
+        Dialog dialog = new Dialog(context);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(ZaloUi.px(context, 20), ZaloUi.px(context, 22), ZaloUi.px(context, 20), ZaloUi.px(context, 16));
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(ZaloUi.dialogColor(context, darkMode));
+        background.setCornerRadius(ZaloUi.px(context, 12));
+        box.setBackground(background);
+        View avatar = new View(context);
+        avatar.setBackground(NezumiAvatar.drawable(context, 72, darkMode));
+        box.addView(avatar, new LinearLayout.LayoutParams(ZaloUi.px(context, 72), ZaloUi.px(context, 72)));
+        TextView heading = ZaloUi.text(context, "Nezumi Patches", darkMode);
+        heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        heading.setTypeface(Typeface.create(heading.getTypeface(), Typeface.BOLD));
+        heading.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams headingParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        headingParams.topMargin = ZaloUi.px(context, 12);
+        box.addView(heading, headingParams);
+        TextView repo = ZaloUi.text(context, REPO_NAME, darkMode);
+        repo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        repo.setTextColor(ZaloUi.secondaryText(darkMode));
+        repo.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams repoParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        repoParams.topMargin = ZaloUi.px(context, 2);
+        box.addView(repo, repoParams);
+        LinearLayout panel = new LinearLayout(context);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(ZaloUi.px(context, 14), ZaloUi.px(context, 6), ZaloUi.px(context, 14), ZaloUi.px(context, 6));
+        GradientDrawable panelBackground = new GradientDrawable();
+        panelBackground.setColor(ZaloUi.section(context, darkMode));
+        panelBackground.setCornerRadius(ZaloUi.px(context, 10));
+        panel.setBackground(panelBackground);
+        addInfoLine(panel, context, darkMode, vietnamese ? "Phiên bản patch" : "Patch version", patchVersion);
+        addInfoLine(panel, context, darkMode, vietnamese ? "Phiên bản Zalo" : "Zalo version", zaloVersion);
+        LinearLayout.LayoutParams panelParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        panelParams.topMargin = ZaloUi.px(context, 16);
+        panelParams.bottomMargin = ZaloUi.px(context, 18);
+        box.addView(panel, panelParams);
+        LinearLayout actions = new LinearLayout(context);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        TextView close = ZaloUi.button(context, vietnamese ? "Đóng" : "Close", false, darkMode);
+        TextView github = ZaloUi.button(context, "GitHub", false, darkMode);
+        TextView report = ZaloUi.button(context, vietnamese ? "Báo lỗi" : "Report bug", true, darkMode);
+        TextView[] buttons = { close, github, report };
+        for (int index = 0; index < buttons.length; index++) {
+            TextView button = buttons[index];
+            button.setPadding(ZaloUi.px(context, 8), button.getPaddingTop(), ZaloUi.px(context, 8), button.getPaddingBottom());
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+            if (index > 0) params.leftMargin = ZaloUi.px(context, 8);
+            actions.addView(button, params);
+        }
+        box.addView(actions, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        close.setOnClickListener(view -> dialog.dismiss());
+        github.setOnClickListener(view -> openLink(context, REPO_URL, vietnamese));
+        report.setOnClickListener(view -> openLink(context, REPO_URL + "/issues/new?template=bug_report.yml"
+            + "&patch-version=" + urlEncode(patchVersion) + "&zalo-version=" + urlEncode(zaloVersion), vietnamese));
+        dialog.setContentView(box);
+        Window window = dialog.getWindow();
+        window.setBackgroundDrawable(new ColorDrawable(0x00000000));
+        dialog.show();
+        int width = Math.min(context.getResources().getDisplayMetrics().widthPixels - ZaloUi.px(context, 48),
+            ZaloUi.px(context, 320));
+        window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    /** One label/value line of the info dialog's panel, the value right-aligned. */
+    private static void addInfoLine(LinearLayout panel, Context context, boolean darkMode, String label, String value) {
+        LinearLayout line = new LinearLayout(context);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        line.setPadding(0, ZaloUi.px(context, 8), 0, ZaloUi.px(context, 8));
+        TextView name = ZaloUi.text(context, label, darkMode);
+        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        name.setSingleLine(true);
+        line.addView(name, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView shown = ZaloUi.text(context, value, darkMode);
+        shown.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        shown.setTextColor(ZaloUi.secondaryText(darkMode));
+        shown.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams shownParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
+        shownParams.leftMargin = ZaloUi.px(context, 12);
+        line.addView(shown, shownParams);
+        panel.addView(line);
+    }
+
+    /** {@code versionName (versionCode)} of the running Zalo, or "unknown". */
+    private static String zaloVersion(Context context) {
+        try {
+            PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+            long code = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+            return info.versionName + " (" + code + ")";
+        } catch (Exception failure) {
+            NezumiLog.swallowedOnce(Patch.CORE, "NezumiSettingsPage", "Zalo version unavailable", failure);
+            return "unknown";
+        }
+    }
+
+    private static String urlEncode(String value) {
+        try {
+            return URLEncoder.encode(value, "UTF-8");
+        } catch (UnsupportedEncodingException failure) {
+            return "";
+        }
+    }
+
+    private static void openLink(Context context, String url, boolean vietnamese) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+        } catch (RuntimeException failure) {
+            // ActivityNotFoundException is a RuntimeException.
+            NezumiLog.w(Patch.CORE, "NezumiSettingsPage", "cannot open " + url, failure);
+            Toast.makeText(context, (vietnamese ? "Không mở được liên kết: " : "Unable to open link: ") + url,
+                Toast.LENGTH_LONG).show();
+        }
+    }
+
     private static View addLiquidGlassCustomizeRow(LinearLayout group, Context context, boolean darkMode, boolean vietnamese) {
         String title = vietnamese ? "Tuỳ chỉnh kính lỏng" : "Customize liquid glass";
         View item = ZaloUi.row(context, title, ZaloUi.zdsIcon(context, "setting", darkMode), true, darkMode, null);
