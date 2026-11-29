@@ -1,3 +1,9 @@
+## [1.9.0-dev.3](https://github.com/Nezumi-2711/morphe-patches/compare/v1.9.0-dev.2...v1.9.0-dev.3) (2026-11-29)
+
+### ✨ New Features
+
+* **zalo:** add Liquid glass navigation bar patch ([af52017](https://github.com/Nezumi-2711/morphe-patches/commit/af52017f91b3f5ff66d1e26b3ad94a32d2cdb71e))
+
 ## [1.9.0-dev.2](https://github.com/Nezumi-2711/morphe-patches/compare/v1.9.0-dev.1...v1.9.0-dev.2) (2026-11-29)
 
 ### ✨ New Features
