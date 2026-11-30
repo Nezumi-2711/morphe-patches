@@ -96,6 +96,8 @@ public final class NezumiSettingsPage {
 
     static final int FEATURE_LIQUID_GLASS_NAV = 1 << 21;
 
+    static final int FEATURE_VIDEO_ADS = 1 << 22;
+
     static void attach(View root, View anchor, int feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
         ViewGroup parent = (ViewGroup) anchor.getParent();
@@ -150,6 +152,7 @@ public final class NezumiSettingsPage {
         String oaMessagesLabel = vietnamese ? "Ẩn tài khoản OA" : "Hide OA accounts";
         String oaMuteLabel = vietnamese ? "Tắt thông báo tài khoản OA" : "Mute OA accounts";
         String feedAdsLabel = vietnamese ? "Ẩn quảng cáo Bảng tin" : "Hide feed ads";
+        String videoAdsLabel = vietnamese ? "Ẩn quảng cáo Zalo Video" : "Hide Zalo Video ads";
         String recalledMessagesLabel = vietnamese ? "Giữ tin nhắn đã thu hồi" :
             "Keep recalled messages";
         String onlineLabel = vietnamese ? "Ẩn trạng thái hoạt động" : "Hide activity status";
@@ -282,6 +285,11 @@ public final class NezumiSettingsPage {
             ZaloUi.addGroup(list, context, vietnamese ? "Bảng tin" : "Feed", darkMode);
             ZaloUi.toggleRow(list, context, feedAdsLabel, "new_feed", prefs.getBoolean(NezumiPrefs.HIDE_FEED_ADS, false), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_FEED_ADS, checked).apply());
+        }
+        if ((features & FEATURE_VIDEO_ADS) != 0) {
+            ZaloUi.addGroup(list, context, "Zalo Video", darkMode);
+            ZaloUi.toggleRow(list, context, videoAdsLabel, "video", prefs.getBoolean(NezumiPrefs.HIDE_ZALO_VIDEO_ADS, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ZALO_VIDEO_ADS, checked).apply());
         }
         if ((features & (FEATURE_MEDIA_BOX | FEATURE_BUSINESS_BOX | FEATURE_OA_MESSAGES | FEATURE_MESSAGE_ADS
                 | FEATURE_MUTE_MENTION_ALL)) != 0) {

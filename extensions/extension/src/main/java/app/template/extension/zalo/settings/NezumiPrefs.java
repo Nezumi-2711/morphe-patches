@@ -30,6 +30,8 @@ public final class NezumiPrefs {
     public static final String MUTE_ALL_GROUP_OVERRIDE = "mute_all_override:";
     public static final String HIDE_MESSAGE_ADS = "hide_message_ads";
     public static final String HIDE_FEED_ADS = "hide_feed_ads";
+    /** Hide Zalo Video ads; default on. */
+    public static final String HIDE_ZALO_VIDEO_ADS = "hide_zalo_video_ads";
     public static final String KEEP_RECALLED_MESSAGES = "keep_recalled_messages";
     public static final String HIDE_ONLINE_STATUS = "hide_online_status";
     public static final String HIDE_DISCOVERY = "hide_discovery";

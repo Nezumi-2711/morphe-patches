@@ -90,6 +90,10 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_TEXT_TYPING);
     }
 
+    public static void hideZaloVideoAds() {
+        NezumiLog.hit(Patch.HIDE_ZALO_VIDEO_ADS);
+    }
+
     public static void keepRecalledMessages() {
         NezumiLog.hit(Patch.KEEP_RECALLED_MESSAGES);
     }
