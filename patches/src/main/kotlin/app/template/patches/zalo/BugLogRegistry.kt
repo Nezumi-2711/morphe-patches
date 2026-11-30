@@ -65,6 +65,7 @@ internal object PatchId {
     const val SEND_PHOTOS_IN_ORIGINAL_QUALITY = "send-photos-in-original-quality"
     const val UNLIMITED_QUICK_MESSAGES = "unlimited-quick-messages"
     const val VIEW_ONLINE_STATUS_PRIVATELY = "view-online-status-privately"
+    const val CHAT_FILE_KEEPER = "chat-file-keeper"
 }
 
 private class BugLogRegistry {

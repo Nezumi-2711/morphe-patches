@@ -47,6 +47,7 @@ import app.template.extension.zalo.shared.ZaloEnv;
 import app.template.extension.zalo.sound.CustomSounds;
 import app.template.extension.zalo.ui.ZaloUi;
 import app.template.extension.zalo.update.UpdateChecker;
+import app.template.extension.zalo.vault.ZVaultSettings;
 
 /** The Nezumi's Settings entry row and the full-screen settings page it opens. */
 public final class NezumiSettingsPage {
@@ -97,6 +98,8 @@ public final class NezumiSettingsPage {
     static final int FEATURE_LIQUID_GLASS_NAV = 1 << 21;
 
     static final int FEATURE_VIDEO_ADS = 1 << 22;
+
+    static final int FEATURE_ZVAULT = 1 << 23;
 
     static void attach(View root, View anchor, int feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
@@ -436,6 +439,7 @@ public final class NezumiSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.TRUE_BLACK_CALL_SCREEN, checked).apply());
             addRowNote(ZaloUi.rowTitle(callBackground), callBackgroundLabel, callBackgroundNote);
         }
+        if ((features & FEATURE_ZVAULT) != 0) ZVaultSettings.addRows(list, context, darkMode, vietnamese);
         // Always present with the page, not gated by a feature bit.
         try {
             addUpdateRows(list, context, darkMode, vietnamese);

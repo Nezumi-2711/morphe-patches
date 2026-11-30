@@ -137,4 +137,8 @@ public final class Hits {
     public static void viewOnlineStatusPrivately() {
         NezumiLog.hit(Patch.VIEW_ONLINE_STATUS_PRIVATELY);
     }
+
+    public static void chatFileKeeper() {
+        NezumiLog.hit(Patch.CHAT_FILE_KEEPER);
+    }
 }
