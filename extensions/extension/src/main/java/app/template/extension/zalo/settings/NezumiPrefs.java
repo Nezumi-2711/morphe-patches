@@ -15,24 +15,71 @@ public final class NezumiPrefs {
     public static final String SHOW_MARK_AS_READ_BUTTON = "show_mark_as_read_button";
     public static final String HIDE_DELIVERY_RECEIPTS = "hide_delivery_receipts";
     public static final String BYPASS_CONVERSATION_PROTECTION = "bypass_conversation_protection";
+    public static final String RICH_TEXT = "rich_text_toolbar";
+    /** Whether the formatting toolbar above the composer is open; global, remembered across chats. */
+    public static final String RICH_TEXT_TOOLBAR_OPEN = "rich_text_toolbar_open";
     public static final String HIDE_MEDIA_BOX = "hide_media_box";
     public static final String HIDE_BUSINESS_BOX = "hide_business_box";
     public static final String HIDE_OA_MESSAGES = "hide_oa_messages";
     public static final String MUTE_OA_MESSAGES = "mute_oa_messages";
     public static final String OA_MUTED_UIDS = "oa_muted_uids:";
     public static final String OA_KNOWN_UIDS = "oa_known_uids:";
+    /** Global "Block @All in muted chats"; per-group overrides under {@link #MUTE_ALL_GROUP_OVERRIDE} win over it. */
+    public static final String MUTE_ALL_IN_MUTED_GROUPS = "mute_mention_all_muted_groups";
+    /** Prefix of a per-group override, followed by "account:group_id"; value "block" or "allow". Local only. */
+    public static final String MUTE_ALL_GROUP_OVERRIDE = "mute_all_override:";
     public static final String HIDE_MESSAGE_ADS = "hide_message_ads";
     public static final String HIDE_FEED_ADS = "hide_feed_ads";
+    /** Hide Zalo Video ads; default on. */
+    public static final String HIDE_ZALO_VIDEO_ADS = "hide_zalo_video_ads";
     public static final String KEEP_RECALLED_MESSAGES = "keep_recalled_messages";
     public static final String HIDE_ONLINE_STATUS = "hide_online_status";
     public static final String HIDE_DISCOVERY = "hide_discovery";
+    /** Liquid glass navigation bar; default on. Read when the main screen is created (the Activity is recreated on change). */
+    public static final String LIQUID_GLASS_NAV = "liquid_glass_nav";
+    /*
+     * Liquid glass look, edited in the "Customize liquid glass" dialog and applied to live bars
+     * without a recreate. Defaults and ranges live in LiquidGlassNav.GlassConfig.
+     */
+    /** Backdrop blur of the pill, dp (0-8). */
+    public static final String LIQUID_GLASS_BLUR_DP = "liquid_glass_blur_dp";
+    /** Rim refraction depth of the pill, dp (0-24). */
+    public static final String LIQUID_GLASS_REFRACT_DP = "liquid_glass_refract_dp";
+    /** Tint coverage in Zalo's light theme, percent (0-80). */
+    public static final String LIQUID_GLASS_TINT_LIGHT = "liquid_glass_tint_light";
+    /** Tint coverage in Zalo's dark theme, percent (0-80). */
+    public static final String LIQUID_GLASS_TINT_DARK = "liquid_glass_tint_dark";
+    /** Rainbow (chromatic) split at the rim, percent (0-100; 100 = shader dispersion 0.5). */
+    public static final String LIQUID_GLASS_DISPERSION = "liquid_glass_dispersion";
+    /** Glass drop under the selected tab. */
+    public static final String LIQUID_GLASS_DROP = "liquid_glass_drop";
+    /** Dragging the drop along the bar switches tabs. */
+    public static final String LIQUID_GLASS_DRAG = "liquid_glass_drag";
+    /** Lens press depth and drop lift on touch. */
+    public static final String LIQUID_GLASS_PRESS = "liquid_glass_press";
     public static final String CALL_RECORDING = "call_recording_button";
+    /** SAF tree URI of the chosen recordings folder; absent or empty means Music/ZaloRecordings. */
+    public static final String CALL_RECORDING_FOLDER = "call_recording_folder";
+    /** Cache of the selected launcher icon key (original, nature, glitch, pixel, custom); the enabled alias is the source of truth. */
+    public static final String APP_ICON = "app_icon";
     public static final String TRUE_BLACK_CALL_SCREEN = "true_black_call_screen";
     /** "Detailed logging": info and warning lines go to the bug-log file too. Keeps the key of the old on/off toggle. */
     public static final String BUG_LOG_DETAILED = "bug_log_enabled";
     /** "Turn off bug log completely": not even errors and crashes are recorded. */
     public static final String BUG_LOG_OFF = "bug_log_off";
     public static final String BUG_LOG_EXIT_SEEN = "bug_log_exit_seen";
+    /** "New patch notifications": automatic update check at startup; default on. */
+    public static final String UPDATE_NOTIFY = "update_notify";
+    /** "Receive preview versions"; only read once {@link #UPDATE_PREVIEW_USER_SET} is set. */
+    public static final String UPDATE_PREVIEW = "update_preview";
+    /** Set once the user touched the preview toggle; until then preview follows the installed version. */
+    public static final String UPDATE_PREVIEW_USER_SET = "update_preview_user_set";
+    /** Wall-clock millis of the last successful update check. */
+    public static final String UPDATE_LAST_CHECK = "update_last_check";
+    /** Version the user chose to skip; the automatic check does not offer it again. */
+    public static final String UPDATE_SKIPPED_VERSION = "update_skipped_version";
+    /** Custom name of the Nezumi's Settings entry and page title; absent means the default. See {@link SettingsLabel}. */
+    public static final String SETTINGS_LABEL = "settings_label";
     static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {
@@ -42,5 +89,15 @@ public final class NezumiPrefs {
     /** Reads a boolean option; a missing context means the option is treated as off. */
     public static boolean bool(Context context, String key, boolean fallback) {
         return context != null && of(context).getBoolean(key, fallback);
+    }
+
+    /** Reads an int option; a missing context or a value stored with another type gives {@code fallback}. */
+    public static int integer(Context context, String key, int fallback) {
+        if (context == null) return fallback;
+        try {
+            return of(context).getInt(key, fallback);
+        } catch (ClassCastException wrongType) {
+            return fallback;
+        }
     }
 }

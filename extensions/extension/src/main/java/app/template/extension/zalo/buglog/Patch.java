@@ -15,8 +15,8 @@ import java.util.Map;
  * anything unlisted is {@link #CORE}.
  */
 public enum Patch {
-    /** Shared code: settings page, UI helpers, Zalo environment lookups, the bug log itself. */
-    CORE("core", "settings.", "ui.", "shared."),
+    /** Shared code: settings page, UI helpers, Zalo environment lookups, the update checker, the bug log itself. */
+    CORE("core", "settings.", "ui.", "shared.", "update."),
     AMOLED_DARK_THEME("amoled-dark-theme", "appearance.AmoledTheme"),
     BUG_LOG("bug-log", "buglog."),
     BYPASS_CONVERSATION_PROTECTION("bypass-conversation-protection", "chat.ChatOptions#isConversationProtectionBypassed"),
@@ -24,6 +24,7 @@ public enum Patch {
     CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES("chat-heads-instead-of-android-bubbles", "chat.ChatHeadAction"),
     CHAT_REACTION_PICKER("chat-reaction-picker", "chat.ChatOptions#isReactionEnabled"),
     CLONE_PACKAGE("clone-package"),
+    CUSTOM_APP_ICON("custom-app-icon", "appearance.CustomIcon", "appearance.AppIconPage"),
     CUSTOM_FONT("custom-font", "appearance.CustomFont", "appearance.NativeFontObserver"),
     CUSTOM_SOUNDS("custom-sounds", "sound."),
     DRIVE_BACKUP_VIA_MICROG("drive-backup-via-microg", "backup."),
@@ -36,10 +37,14 @@ public enum Patch {
     HIDE_FEED_ADS("hide-feed-ads", "feed.FeedAds"),
     HIDE_READ_RECEIPTS("hide-read-receipts", "chat.ChatOptions#isReadReceiptsHidden", "chat.MarkAsRead"),
     HIDE_TEXT_TYPING("hide-text-typing", "chat.ChatOptions#isTypingHidden"),
+    HIDE_ZALO_VIDEO_ADS("hide-zalo-video-ads", "video.VideoAds"),
     KEEP_RECALLED_MESSAGES("keep-recalled-messages", "chat.RecalledMessages"),
+    LIQUID_GLASS_NAVIGATION_BAR("liquid-glass-navigation-bar", "navigation.LiquidGlassNav", "navigation.liquidglass."),
     MARK_AS_READ_FROM_NOTIFICATIONS("mark-as-read-from-notifications", "chat.NotificationMarkAsRead"),
+    MUTE_ALL_NOTIFICATIONS("mute-all-notifications", "chat.MuteMentionAll"),
     NATIVE_SIGNATURE_FIX("native-signature-fix"),
     OPEN_LINKS_IN_EXTERNAL_BROWSER("open-links-in-external-browser", "chat.ExternalLinks"),
+    RICH_TEXT_FORMATTING("rich-text-formatting", "chat.richtext.", "chat.ChatOptions#isRichTextEnabled"),
     SAVE_MEDIA("save-media", "media."),
     SEND_PHOTOS_IN_ORIGINAL_QUALITY("send-photos-in-original-quality"),
     UNLIMITED_QUICK_MESSAGES("unlimited-quick-messages", "quickmessage."),

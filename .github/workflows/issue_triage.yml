@@ -1,0 +1,82 @@
+name: Issue triage
+
+# AI issue triage using Claude Code with a Claude subscription (Pro or Max).
+#
+# What it does: see the header of .github/scripts/issue-triage/triage.js.
+#
+# Setup:
+#   1. Run `claude setup-token` on your computer and copy the token it prints.
+#   2. Add it as the repository secret CLAUDE_CODE_OAUTH_TOKEN
+#      (Settings > Secrets and variables > Actions > New repository secret).
+#   Without the secret, issues are still thanked and labeled, but never renamed or closed.
+#
+# Optional repository variables:
+#   CLAUDE_MODEL                      Models to try, separated by commas. Default: haiku
+#   ISSUE_TRIAGE_MODE                 "dry-run" to only write the decisions to the job summary
+#   ISSUE_TRIAGE_INCLUDE_MAINTAINERS  "true" to also fully triage issues of maintainers
+#
+# To turn it off: Actions tab > Issue triage > "..." menu > Disable workflow.
+
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Issue number to triage
+        required: true
+        type: number
+
+permissions: {}
+
+jobs:
+  triage:
+    name: Triage issue
+    # Besides new issues, only changes by the author are of interest: to an issue closed as not planned,
+    # or to an open issue that waits for logs.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issues' && github.event.action == 'opened') ||
+      (!github.event.issue.pull_request &&
+      github.event.sender.login == github.event.issue.user.login &&
+      ((github.event.issue.state == 'closed' && github.event.issue.state_reason == 'not_planned') ||
+      (github.event.issue.state == 'open' && contains(github.event.issue.labels.*.name, 'needs logs'))))
+    # One run at a time for each issue, so the number of re-checks is counted correctly.
+    concurrency:
+      group: issue-triage-${{ github.event.issue.number || inputs.issue_number }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      HAS_CLAUDE_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts/issue-triage
+          sparse-checkout-cone-mode: false
+
+      # Only needed when the AI is asked, which is never for the logs check of an open issue.
+      - name: Install Claude Code
+        if: >-
+          env.HAS_CLAUDE_TOKEN == 'true' &&
+          (github.event_name == 'workflow_dispatch' ||
+          github.event.action == 'opened' ||
+          github.event.issue.state == 'closed')
+        run: npm install --global --no-fund --no-audit @anthropic-ai/claude-code@2.1.332
+
+      - name: Triage issue
+        uses: actions/github-script@v9
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          TRIAGE_MODE: ${{ vars.ISSUE_TRIAGE_MODE }}
+          INCLUDE_MAINTAINERS: ${{ vars.ISSUE_TRIAGE_INCLUDE_MAINTAINERS }}
+        with:
+          script: |
+            const run = require('./.github/scripts/issue-triage/triage.js');
+            await run({ github, context, core });

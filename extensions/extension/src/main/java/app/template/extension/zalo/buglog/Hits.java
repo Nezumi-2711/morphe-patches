@@ -38,6 +38,10 @@ public final class Hits {
         NezumiLog.hit(Patch.CLONE_PACKAGE);
     }
 
+    public static void customAppIcon() {
+        NezumiLog.hit(Patch.CUSTOM_APP_ICON);
+    }
+
     public static void customFont() {
         NezumiLog.hit(Patch.CUSTOM_FONT);
     }
@@ -86,12 +90,24 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_TEXT_TYPING);
     }
 
+    public static void hideZaloVideoAds() {
+        NezumiLog.hit(Patch.HIDE_ZALO_VIDEO_ADS);
+    }
+
     public static void keepRecalledMessages() {
         NezumiLog.hit(Patch.KEEP_RECALLED_MESSAGES);
     }
 
+    public static void liquidGlassNavigationBar() {
+        NezumiLog.hit(Patch.LIQUID_GLASS_NAVIGATION_BAR);
+    }
+
     public static void markAsReadFromNotifications() {
         NezumiLog.hit(Patch.MARK_AS_READ_FROM_NOTIFICATIONS);
+    }
+
+    public static void muteAllNotifications() {
+        NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }
 
     public static void nativeSignatureFix() {
@@ -100,6 +116,10 @@ public final class Hits {
 
     public static void openLinksInExternalBrowser() {
         NezumiLog.hit(Patch.OPEN_LINKS_IN_EXTERNAL_BROWSER);
+    }
+
+    public static void richTextFormatting() {
+        NezumiLog.hit(Patch.RICH_TEXT_FORMATTING);
     }
 
     public static void saveMedia() {
