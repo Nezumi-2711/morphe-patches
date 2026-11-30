@@ -1,3 +1,14 @@
+## [1.9.0-dev.6](https://github.com/Nezumi-2711/morphe-patches/compare/v1.9.0-dev.5...v1.9.0-dev.6) (2026-11-30)
+
+### ✨ New Features
+
+* **zalo:** add Hide Zalo Video ads patch ([bd6110f](https://github.com/Nezumi-2711/morphe-patches/commit/bd6110f04f51e6b7526439b02891d89fb94a559b))
+* **zalo:** rename the Nezumi's Settings entry ([abf00fc](https://github.com/Nezumi-2711/morphe-patches/commit/abf00fc403eff164878da280e54e1dc0b17aa7c8))
+
+### 🔧 Improvements
+
+* **zalo:** show settings restore rows only when customized ([8adc656](https://github.com/Nezumi-2711/morphe-patches/commit/8adc656c95082932cb8c0ce173c4a2b2a97d4d60))
+
 ## [1.9.0-dev.5](https://github.com/Nezumi-2711/morphe-patches/compare/v1.9.0-dev.4...v1.9.0-dev.5) (2026-11-29)
 
 ### ✨ New Features

@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.9.0-dev.5** (`dev`) · **31 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.9.0-dev.6** (`dev`) · **32 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -25,6 +25,7 @@
 | **Hide Discovery tab** | Remove the Discovery tab from Zalo's main navigation. |
 | **Hide Media Box in Messages** | Hide the Media Box row in Messages when enabled in Nezumi Settings. |
 | **Hide OA accounts in Messages** | Hide OA accounts in Messages and/or mute their notifications. Both options are configurable in Nezumi Settings. |
+| **Hide Zalo Video ads** | Stop Zalo Video from loading sponsored videos, overlay, comment and outstream ads when enabled in Nezumi Settings. |
 | **Hide ads in Messages** | Hide Z Instant Ads rows in Zalo's Messages page when enabled in Nezumi Settings. |
 | **Hide delivery receipts** | Suppress outgoing message delivery ACKs when enabled in Nezumi Settings. |
 | **Hide feed ads** | Remove sponsored and advertising items from Zalo's user feed when enabled in Nezumi Settings. |
