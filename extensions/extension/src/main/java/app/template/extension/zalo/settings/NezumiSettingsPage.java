@@ -341,29 +341,34 @@ public final class NezumiSettingsPage {
             String fontTitle = vietnamese ? "Phông chữ tùy chọn" : "Custom font";
             View fontItem = ZaloUi.row(context, fontTitle, ZaloUi.zdsIcon(context, "edit_text", darkMode), true, darkMode, null);
             TextView fontLabel = ZaloUi.rowTitle(fontItem);
+            View resetFont = ZaloUi.row(context, vietnamese ? "Dùng phông chữ mặc định" : "Restore default font",
+                ZaloUi.zdsIcon(context, "auto_counter_clockwise", darkMode), false, darkMode, null);
+            // The restore row is linked under the font row and only appears once a custom font is chosen;
+            // it expands in or collapses out (no animation on first render, before the page is attached).
             Runnable updateFontLabel = () -> {
-                String label = fontTitle + (CustomFont.isSelected(context) ? (vietnamese ? " (đã chọn)" : " (selected)") : "");
+                boolean selected = CustomFont.isSelected(context);
+                ZaloUi.setChildRowVisible(list, resetFont, selected, true);
+                String label = fontTitle + (selected ? (vietnamese ? " (đã chọn)" : " (selected)") : "");
                 boolean pending = RestartPrompt.isPending(CustomFont.FONT);
                 String note = pending ? (vietnamese ? "Đang chờ khởi động lại" : "Waiting for restart")
                     : (vietnamese ? "Cần khởi động lại để áp dụng" : "Restart required to apply");
                 addRowNote(fontLabel, label, note, pending ? (darkMode ? 0xFF3D8BFF : 0xFF0068FF)
                     : (darkMode ? 0xFFA3A9B1 : 0xFF6B7280));
             };
-            updateFontLabel.run();
             fontItem.setOnClickListener(view -> {
                 if (!CustomFont.pick(context, updateFontLabel)) {
                     Toast.makeText(context, vietnamese ? "Không thể mở trình chọn phông chữ" : "Cannot open font picker",
                         Toast.LENGTH_SHORT).show();
                 }
             });
-            list.addView(fontItem);
-            View resetFont = ZaloUi.row(context, vietnamese ? "Dùng phông chữ mặc định" : "Restore default font",
-                ZaloUi.zdsIcon(context, "auto_counter_clockwise", darkMode), false, darkMode, null);
             resetFont.setOnClickListener(view -> {
                 CustomFont.reset(context);
                 updateFontLabel.run();
             });
-            list.addView(resetFont);
+            LinearLayout fontGroup = ZaloUi.linkedRows(list, context, darkMode);
+            fontGroup.addView(fontItem);
+            fontGroup.addView(resetFont);
+            updateFontLabel.run();
         }
         if ((features & FEATURE_CUSTOM_SOUNDS) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Âm thanh" : "Sounds", darkMode);
@@ -768,22 +773,28 @@ public final class NezumiSettingsPage {
             boolean darkMode, boolean vietnamese) {
         View item = ZaloUi.row(context, title, ZaloUi.zdsIcon(context, icon, darkMode), true, darkMode, null);
         TextView text = ZaloUi.rowTitle(item);
-        Runnable update = () -> text.setText(title + (CustomSounds.isSelected(context, kind)
-            ? (vietnamese ? " (đã chọn)" : " (selected)") : ""));
-        update.run();
+        View reset = ZaloUi.row(context, vietnamese ? "Khôi phục: " + title : "Restore: " + title,
+            ZaloUi.zdsIcon(context, "auto_counter_clockwise", darkMode), false, darkMode, null);
+        // Each sound gets its own linked group, so the notification and ringtone pairs show separate
+        // link bars. The restore row only appears once a custom sound is chosen and expands/collapses.
+        Runnable update = () -> {
+            boolean selected = CustomSounds.isSelected(context, kind);
+            text.setText(title + (selected ? (vietnamese ? " (đã chọn)" : " (selected)") : ""));
+            ZaloUi.setChildRowVisible(list, reset, selected, true);
+        };
         item.setOnClickListener(view -> {
             if (!CustomSounds.pick(context, kind, update)) {
                 Toast.makeText(context, vietnamese ? "Không thể mở trình chọn âm thanh"
                     : "Cannot open audio picker", Toast.LENGTH_SHORT).show();
             }
         });
-        list.addView(item);
-        View reset = ZaloUi.row(context, vietnamese ? "Khôi phục: " + title : "Restore: " + title,
-            ZaloUi.zdsIcon(context, "auto_counter_clockwise", darkMode), false, darkMode, null);
         reset.setOnClickListener(view -> {
             CustomSounds.reset(context, kind);
             update.run();
         });
-        list.addView(reset);
+        LinearLayout group = ZaloUi.linkedRows(list, context, darkMode);
+        group.addView(item);
+        group.addView(reset);
+        update.run();
     }
 }
