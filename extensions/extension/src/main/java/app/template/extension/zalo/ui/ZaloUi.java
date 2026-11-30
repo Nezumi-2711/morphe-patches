@@ -512,6 +512,9 @@ public final class ZaloUi {
         }
     }
 
+    /** View tag of the title in {@link #page}'s top bar, for pages that change their title while open. */
+    public static final String PAGE_TITLE_TAG = "nezumi-page-title";
+
     public static Dialog page(Context context, String title, boolean darkMode) {
         Dialog page = new Dialog(context);
         page.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -541,6 +544,9 @@ public final class ZaloUi {
         bar.addView(back, new LinearLayout.LayoutParams(dp(context, 56), ViewGroup.LayoutParams.MATCH_PARENT));
         TextView pageTitle = label(context, title, darkMode);
         pageTitle.setTextColor(0xFFFFFFFF);
+        pageTitle.setSingleLine(true);
+        pageTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        pageTitle.setTag(PAGE_TITLE_TAG);
         bar.addView(pageTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
         screen.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 56)));
         ScrollView scroll = new ScrollView(context);

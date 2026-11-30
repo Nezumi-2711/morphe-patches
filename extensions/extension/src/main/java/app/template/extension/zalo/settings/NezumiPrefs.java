@@ -78,6 +78,8 @@ public final class NezumiPrefs {
     public static final String UPDATE_LAST_CHECK = "update_last_check";
     /** Version the user chose to skip; the automatic check does not offer it again. */
     public static final String UPDATE_SKIPPED_VERSION = "update_skipped_version";
+    /** Custom name of the Nezumi's Settings entry and page title; absent means the default. See {@link SettingsLabel}. */
+    public static final String SETTINGS_LABEL = "settings_label";
     static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {

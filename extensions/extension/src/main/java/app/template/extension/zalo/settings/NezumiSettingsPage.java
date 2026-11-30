@@ -113,12 +113,12 @@ public final class NezumiSettingsPage {
         int titleId = context.getResources().getIdentifier("list_title", "id", context.getPackageName());
         View title = titleId == 0 ? null : anchor.findViewById(titleId);
         TextView nativeTitle = title instanceof TextView ? (TextView) title : null;
-        View entry = ZaloUi.row(context, "Nezumi's Settings", ZaloUi.gearIcon(context), true, darkMode, nativeTitle, 49);
+        View entry = ZaloUi.row(context, SettingsLabel.current(context), ZaloUi.gearIcon(context), true, darkMode, nativeTitle, 49);
         Drawable background = anchor.getBackground();
         if (background != null && background.getConstantState() != null) {
             entry.setBackground(background.getConstantState().newDrawable(context.getResources()).mutate());
         }
-        EntryState state = new EntryState(feature);
+        EntryState state = new EntryState(feature, ZaloUi.rowTitle(entry));
         entry.setTag(state);
         entry.setOnClickListener(view -> show(context, darkMode, state));
         parent.addView(entry, parent.indexOfChild(anchor) + 1);
@@ -129,9 +129,12 @@ public final class NezumiSettingsPage {
 
     private static final class EntryState {
         private int features;
+        /** Title of the entry row in Zalo's settings screen, renamed live from the page. */
+        private final TextView title;
 
-        private EntryState(int features) {
+        private EntryState(int features, TextView title) {
             this.features = features;
+            this.title = title;
         }
     }
 
@@ -161,7 +164,7 @@ public final class NezumiSettingsPage {
         SharedPreferences prefs = NezumiPrefs.of(context);
         if ((features & FEATURE_CUSTOM_FONT) != 0) CustomFont.trackForRestart(context);
         Map<String, Object> restartSnapshot = RestartPrompt.snapshot();
-        Dialog page = ZaloUi.page(context, "Nezumi's Settings", darkMode);
+        Dialog page = ZaloUi.page(context, SettingsLabel.current(context), darkMode);
         boolean[] discoveryChanged = { false };
         boolean[] liquidGlassChanged = { false };
         page.setOnDismissListener(dialog -> {
@@ -180,6 +183,12 @@ public final class NezumiSettingsPage {
                 vietnamese ? "Khởi động lại" : "Restart", darkMode, () -> RestartPrompt.restart(context)));
         }
         addAboutRow(list, context, darkMode, vietnamese);
+        // Always present with the page, not gated by a feature bit.
+        try {
+            addGeneralRows(list, page, state, context, darkMode, vietnamese);
+        } catch (RuntimeException | LinkageError failure) {
+            NezumiLog.e(Patch.CORE, "NezumiSettingsPage", "general section failed", failure);
+        }
         if (hasChatFeatures) ZaloUi.addGroup(list, context, vietnamese ? "Trò chuyện" : "Chat", darkMode);
         if ((features & FEATURE_ONLINE_STATUS) != 0) {
             View onlineItem = ZaloUi.toggleRow(list, context, onlineLabel, "user_status",
@@ -475,6 +484,30 @@ public final class NezumiSettingsPage {
             content.addView(version, content.getChildCount() - 1, versionParams);
         }
         row.setOnClickListener(view -> showInfo(context, darkMode, vietnamese));
+        list.addView(row);
+    }
+
+    /**
+     * "General": the "Rename settings entry" row. Its note shows the current name; saving a new one
+     * renames this page's title and the entry row in Zalo's settings screen at once, no restart.
+     */
+    private static void addGeneralRows(LinearLayout list, Dialog page, EntryState state, Context context,
+            boolean darkMode, boolean vietnamese) {
+        ZaloUi.addGroup(list, context, vietnamese ? "Chung" : "General", darkMode);
+        String title = vietnamese ? "Đổi tên mục cài đặt" : "Rename settings entry";
+        Drawable icon = ZaloUi.zdsIcon(context, "edit", darkMode);
+        if (icon == null) icon = ZaloUi.zdsIcon(context, "edit_text", darkMode);
+        View row = ZaloUi.row(context, title, icon, true, darkMode, null);
+        TextView label = ZaloUi.rowTitle(row);
+        View pageTitle = page.findViewById(android.R.id.content).findViewWithTag(ZaloUi.PAGE_TITLE_TAG);
+        Runnable update = () -> {
+            String name = SettingsLabel.current(context);
+            addRowNote(label, title, name, ZaloUi.secondaryText(darkMode));
+            if (pageTitle instanceof TextView) ((TextView) pageTitle).setText(name);
+            if (state.title != null) state.title.setText(name);
+        };
+        update.run();
+        row.setOnClickListener(view -> SettingsLabelDialog.show(context, darkMode, vietnamese, update));
         list.addView(row);
     }
 
