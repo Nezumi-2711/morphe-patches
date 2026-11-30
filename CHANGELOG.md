@@ -1,3 +1,9 @@
+## [1.10.0-dev.1](https://github.com/Nezumi-2711/morphe-patches/compare/v1.9.0...v1.10.0-dev.1) (2026-11-30)
+
+### ✨ New Features
+
+* **zalo:** add Chat File Keeper encrypted chat file backup ([289a7cd](https://github.com/Nezumi-2711/morphe-patches/commit/289a7cd8995a2ebc2630405e8bbfe01295c151ff))
+
 ## [1.9.0](https://github.com/Nezumi-2711/morphe-patches/compare/v1.8.1...v1.9.0) (2026-11-30)
 
 ### ✨ New Features
