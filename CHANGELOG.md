@@ -1,3 +1,14 @@
+## [1.10.0-dev.2](https://github.com/Nezumi-2711/morphe-patches/compare/v1.10.0-dev.1...v1.10.0-dev.2) (2026-12-01)
+
+### ✨ New Features
+
+* **zalo:** add auto-record option for 1-1 calls ([f9e058c](https://github.com/Nezumi-2711/morphe-patches/commit/f9e058c4a014f1776bdc74dd0d783bac14931c4e)), closes [#59](https://github.com/Nezumi-2711/morphe-patches/issues/59)
+
+### 🐛 Bug Fixes
+
+* **zalo:** add Fix video call volume patch for quiet video calls ([cd8005a](https://github.com/Nezumi-2711/morphe-patches/commit/cd8005a4ab3eb9c870685f8c00d83734c4678449)), closes [#62](https://github.com/Nezumi-2711/morphe-patches/issues/62)
+* **zalo:** point clone call sounds at the clone package so incoming calls ring ([92f29ef](https://github.com/Nezumi-2711/morphe-patches/commit/92f29ef7946219b1e3f1bbacea812e3ed3f3d236))
+
 ## [1.10.0-dev.1](https://github.com/Nezumi-2711/morphe-patches/compare/v1.9.0...v1.10.0-dev.1) (2026-11-30)
 
 ### ✨ New Features
