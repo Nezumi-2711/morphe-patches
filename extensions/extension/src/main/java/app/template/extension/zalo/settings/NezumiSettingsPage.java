@@ -396,6 +396,9 @@ public final class NezumiSettingsPage {
             ZaloUi.toggleRow(list, context, vietnamese ? "Hiện nút ghi âm" : "Show record button", "call",
                 prefs.getBoolean(NezumiPrefs.CALL_RECORDING, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING, checked).apply());
+            ZaloUi.toggleRow(list, context, vietnamese ? "Tự động ghi âm cuộc gọi" : "Auto-record calls", "mic",
+                prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO, checked).apply());
             String saveFolderTitle = vietnamese ? "Thư mục lưu bản ghi" : "Recordings folder";
             View saveFolder = ZaloUi.row(context, saveFolderTitle, ZaloUi.zdsIcon(context, "my_documents", darkMode),
                 true, darkMode, null);
