@@ -50,6 +50,10 @@ public final class Hits {
         NezumiLog.hit(Patch.CUSTOM_SOUNDS);
     }
 
+    public static void fixVideoCallVolume() {
+        NezumiLog.hit(Patch.FIX_VIDEO_CALL_VOLUME);
+    }
+
     public static void driveBackupViaMicrog() {
         NezumiLog.hit(Patch.DRIVE_BACKUP_VIA_MICROG);
     }

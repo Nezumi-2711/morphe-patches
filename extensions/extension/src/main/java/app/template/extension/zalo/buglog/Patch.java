@@ -27,6 +27,7 @@ public enum Patch {
     CUSTOM_APP_ICON("custom-app-icon", "appearance.CustomIcon", "appearance.AppIconPage"),
     CUSTOM_FONT("custom-font", "appearance.CustomFont", "appearance.NativeFontObserver"),
     CUSTOM_SOUNDS("custom-sounds", "sound."),
+    FIX_VIDEO_CALL_VOLUME("fix-video-call-volume", "call.VideoCallAudioFix"),
     DRIVE_BACKUP_VIA_MICROG("drive-backup-via-microg", "backup."),
     HIDE_BUSINESS_BOX_IN_MESSAGES("hide-business-box-in-messages", "messages.MessagesTab#isBusinessBoxHidden"),
     HIDE_DISCOVERY_TAB("hide-discovery-tab", "navigation.DiscoveryTab"),
