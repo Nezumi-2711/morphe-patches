@@ -11,7 +11,6 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.format.DateUtils;
 import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -868,19 +867,6 @@ public final class ZVaultSettings {
             boolean warn = error;
             VaultServices.MAIN.post(() -> {
                 note(row, label, shown, dark, warn);
-                TextView title = ZaloUi.rowTitle(row);
-                title.setMaxLines(Integer.MAX_VALUE);
-                if (title.getParent() instanceof LinearLayout) {
-                    LinearLayout content = (LinearLayout) title.getParent();
-                    ViewGroup.LayoutParams params = content.getLayoutParams();
-                    if (params != null && params.height > 0) {
-                        content.setMinimumHeight(params.height);
-                        params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-                        content.setLayoutParams(params);
-                        int vertical = px(context, 10);
-                        content.setPadding(content.getPaddingLeft(), vertical, content.getPaddingRight(), vertical);
-                    }
-                }
             });
         });
     }
@@ -892,15 +878,7 @@ public final class ZVaultSettings {
     }
 
     private static void note(View row, String label, String note, boolean dark, boolean warn) {
-        TextView title = ZaloUi.rowTitle(row);
-        if (title == null) return;
-        SpannableString text = new SpannableString(label + "\n" + note);
-        text.setSpan(new RelativeSizeSpan(0.8f), label.length() + 1, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        text.setSpan(new ForegroundColorSpan(warn ? ERROR_COLOR : ZaloUi.secondaryText(dark)), label.length() + 1,
-            text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        title.setSingleLine(false);
-        title.setMaxLines(Math.max(2, title.getMaxLines()));
-        title.setText(text);
+        ZaloUi.setRowNote(ZaloUi.rowTitle(row), label, note, warn ? ERROR_COLOR : ZaloUi.secondaryText(dark));
     }
 
     private static String hostOf(String endpoint) {

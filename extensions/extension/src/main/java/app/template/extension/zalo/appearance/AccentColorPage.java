@@ -17,11 +17,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.InputType;
-import android.text.SpannableString;
-import android.text.Spanned;
 import android.text.TextWatcher;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -61,15 +57,6 @@ public final class AccentColorPage {
         return drawable;
     }
 
-    private static void note(TextView title, String label, String note, int color) {
-        SpannableString text = new SpannableString(label + "\n" + note);
-        text.setSpan(new RelativeSizeSpan(0.8f), label.length() + 1, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        text.setSpan(new ForegroundColorSpan(color), label.length() + 1, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        title.setSingleLine(false);
-        title.setMaxLines(2);
-        title.setText(text);
-    }
-
     private static CompoundButton findSwitch(View view) {
         if (view instanceof CompoundButton) return (CompoundButton) view;
         if (!(view instanceof ViewGroup)) return null;
@@ -88,7 +75,7 @@ public final class AccentColorPage {
         int pendingColor = ZaloUi.accentColor(darkMode);
         if (!AccentColor.isSupported()) {
             View row = ZaloUi.row(context, title, swatch(context, AccentPalette.ZALO_BLUE, darkMode), false, darkMode, null);
-            note(ZaloUi.rowTitle(row), title, vietnamese ? "Cần Android 11 trở lên" : "Requires Android 11 or later", secondary);
+            ZaloUi.setRowNote(ZaloUi.rowTitle(row), title, vietnamese ? "Cần Android 11 trở lên" : "Requires Android 11 or later", secondary);
             row.setAlpha(0.6f);
             row.setOnClickListener(view -> Toast.makeText(context,
                 vietnamese ? "Cần Android 11 trở lên" : "Requires Android 11 or later", Toast.LENGTH_SHORT).show());
@@ -136,17 +123,17 @@ public final class AccentColorPage {
             accentSwatch.setColor(configured ? choice.accent : AccentPalette.ZALO_BLUE);
             String accentNote = configured ? hex(choice.accent) : (vietnamese ? "Mặc định Zalo" : "Zalo default");
             if (pending) accentNote += vietnamese ? " · chờ khởi động lại" : " · waiting for restart";
-            note(ZaloUi.rowTitle(accentRow), title, accentNote, pending ? pendingColor : secondary);
+            ZaloUi.setRowNote(ZaloUi.rowTitle(accentRow), title, accentNote, pending ? pendingColor : secondary);
 
             syncing[0] = true;
             if (customSwitch != null) customSwitch.setChecked(configured && choice.customEnd);
             syncing[0] = false;
-            note(ZaloUi.rowTitle(customRow), customLabel, configured && choice.customEnd
+            ZaloUi.setRowNote(ZaloUi.rowTitle(customRow), customLabel, configured && choice.customEnd
                 ? (vietnamese ? "Tùy chỉnh" : "Custom")
                 : (vietnamese ? "Tự động theo màu chủ đạo" : "Auto, follows the accent"), secondary);
             if (configured) {
                 endSwatch.setColor(choice.headerEnd());
-                note(ZaloUi.rowTitle(endRow), endTitle, hex(choice.headerEnd()), secondary);
+                ZaloUi.setRowNote(ZaloUi.rowTitle(endRow), endTitle, hex(choice.headerEnd()), secondary);
             }
             ZaloUi.setChildRowVisible(list, customRow, configured, true);
             ZaloUi.setChildRowVisible(list, endRow, configured && choice.customEnd, true);

@@ -13,10 +13,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -271,7 +267,7 @@ public final class NezumiSettingsPage {
             View richText = ZaloUi.toggleRow(list, context, richTextLabel, "edit_text",
                 prefs.getBoolean(NezumiPrefs.RICH_TEXT, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.RICH_TEXT, checked).apply());
-            addRowNote(ZaloUi.rowTitle(richText), richTextLabel, richTextNote);
+            ZaloUi.setRowNote(ZaloUi.rowTitle(richText), richTextLabel, richTextNote, darkMode);
         }
         if ((features & (FEATURE_DISCOVERY | FEATURE_LIQUID_GLASS_NAV)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Điều hướng" : "Navigation", darkMode);
@@ -339,7 +335,7 @@ public final class NezumiSettingsPage {
             View muteAll = ZaloUi.toggleRow(list, context, muteAllLabel, "mentioned_message",
                 MuteMentionAll.isEnabledGlobally(context), darkMode,
                 (button, checked) -> MuteMentionAll.setEnabledGlobally(context, checked));
-            addWrappedRowNote(ZaloUi.rowTitle(muteAll), muteAllLabel, muteAllNote);
+            ZaloUi.setRowNote(ZaloUi.rowTitle(muteAll), muteAllLabel, muteAllNote, darkMode);
         }
         if ((features & FEATURE_MESSAGE_ADS) != 0) {
             ZaloUi.toggleRow(list, context, messageAdsLabel, "chat_block", prefs.getBoolean(NezumiPrefs.HIDE_MESSAGE_ADS, false),
@@ -376,8 +372,8 @@ public final class NezumiSettingsPage {
                 boolean pending = RestartPrompt.isPending(CustomFont.FONT);
                 String note = pending ? (vietnamese ? "Đang chờ khởi động lại" : "Waiting for restart")
                     : (vietnamese ? "Cần khởi động lại để áp dụng" : "Restart required to apply");
-                addRowNote(fontLabel, label, note, pending ? ZaloUi.accentColor(darkMode)
-                    : (darkMode ? 0xFFA3A9B1 : 0xFF6B7280));
+                ZaloUi.setRowNote(fontLabel, label, note, pending ? ZaloUi.accentColor(darkMode)
+                    : (ZaloUi.secondaryText(darkMode)));
             };
             fontItem.setOnClickListener(view -> {
                 if (!CustomFont.pick(context, updateFontLabel)) {
@@ -434,16 +430,16 @@ public final class NezumiSettingsPage {
                     prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_VIDEO, checked).apply();
                     if (qualityItem[0] != null) ZaloUi.setChildRowVisible(list, qualityItem[0], checked, true);
                 });
-            addWrappedRowNote(ZaloUi.rowTitle(videoRow), videoLabel, vietnamese
+            ZaloUi.setRowNote(ZaloUi.rowTitle(videoRow), videoLabel, vietnamese
                 ? "Lưu mp4 có hình và tiếng, chỉ ghi khi đang mở màn hình cuộc gọi. Có thể gây giật lag trên máy yếu. Tắt để chỉ ghi âm"
-                : "Saves an mp4 with picture and sound, only while the call screen is open. May lag on weak phones. Off records audio only");
+                : "Saves an mp4 with picture and sound, only while the call screen is open. May lag on weak phones. Off records audio only", darkMode);
             String qualityTitle = vietnamese ? "Chất lượng video" : "Video quality";
             View quality = ZaloUi.row(context, qualityTitle, ZaloUi.zdsIcon(context, "video", darkMode), true, darkMode, null);
             TextView qualityLabel = ZaloUi.rowTitle(quality);
             Runnable updateQuality = () -> {
                 int level = VideoQualityDialog.current(context);
-                addRowNote(qualityLabel, qualityTitle, VideoQualityDialog.label(level, vietnamese) + " · "
-                    + VideoQualityDialog.detail(level, vietnamese));
+                ZaloUi.setRowNote(qualityLabel, qualityTitle, VideoQualityDialog.label(level, vietnamese) + " · "
+                    + VideoQualityDialog.detail(level, vietnamese), darkMode);
             };
             quality.setOnClickListener(view -> VideoQualityDialog.show(context, darkMode, vietnamese, updateQuality));
             videoGroup.addView(quality);
@@ -459,14 +455,14 @@ public final class NezumiSettingsPage {
                     prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO_SEND, checked).apply();
                     if (deleteItem[0] != null) ZaloUi.setChildRowVisible(list, deleteItem[0], checked, true);
                 });
-            addRowNote(ZaloUi.rowTitle(autoSendRow), autoSendLabel,
-                vietnamese ? "Gửi dạng file vào cuộc trò chuyện khi kết thúc cuộc gọi" : "Sent as a file to your chat when the call ends");
+            ZaloUi.setRowNote(ZaloUi.rowTitle(autoSendRow), autoSendLabel,
+                vietnamese ? "Gửi dạng file vào cuộc trò chuyện khi kết thúc cuộc gọi" : "Sent as a file to your chat when the call ends", darkMode);
             String deleteLabel = vietnamese ? "Xóa bản ghi trên máy sau khi gửi" : "Delete recording after sending";
             deleteItem[0] = ZaloUi.toggleRow(sendGroup, context, deleteLabel, "delete",
                 prefs.getBoolean(NezumiPrefs.CALL_RECORDING_DELETE_AFTER_SEND, false), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_DELETE_AFTER_SEND, checked).apply());
-            addRowNote(ZaloUi.rowTitle(deleteItem[0]), deleteLabel,
-                vietnamese ? "Chỉ xóa khi đã gửi thành công" : "Only after the send succeeds");
+            ZaloUi.setRowNote(ZaloUi.rowTitle(deleteItem[0]), deleteLabel,
+                vietnamese ? "Chỉ xóa khi đã gửi thành công" : "Only after the send succeeds", darkMode);
             deleteItem[0].setVisibility(autoSend ? View.VISIBLE : View.GONE);
             String saveFolderTitle = vietnamese ? "Thư mục lưu bản ghi" : "Recordings folder";
             View saveFolder = ZaloUi.row(context, saveFolderTitle, ZaloUi.zdsIcon(context, "my_documents", darkMode),
@@ -478,8 +474,8 @@ public final class NezumiSettingsPage {
                 String custom = RecordingFolder.describe(context);
                 String note = custom != null ? custom
                     : "Music/ + Movies/ZaloRecordings" + (vietnamese ? " (mặc định)" : " (default)");
-                addRowNote(saveFolderLabel, saveFolderTitle, note, custom != null
-                    ? ZaloUi.accentColor(darkMode) : (darkMode ? 0xFFA3A9B1 : 0xFF6B7280));
+                ZaloUi.setRowNote(saveFolderLabel, saveFolderTitle, note, custom != null
+                    ? ZaloUi.accentColor(darkMode) : (ZaloUi.secondaryText(darkMode)));
                 resetFolder.setVisibility(custom != null ? View.VISIBLE : View.GONE);
                 ZaloUi.trimGroupDividers(list);
             };
@@ -509,7 +505,7 @@ public final class NezumiSettingsPage {
             View callBackground = ZaloUi.toggleRow(list, context, callBackgroundLabel, "call",
                 prefs.getBoolean(NezumiPrefs.TRUE_BLACK_CALL_SCREEN, false), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.TRUE_BLACK_CALL_SCREEN, checked).apply());
-            addRowNote(ZaloUi.rowTitle(callBackground), callBackgroundLabel, callBackgroundNote);
+            ZaloUi.setRowNote(ZaloUi.rowTitle(callBackground), callBackgroundLabel, callBackgroundNote, darkMode);
         }
         if ((features & FEATURE_ZVAULT) != 0) ZVaultSettings.addRows(list, context, darkMode, vietnamese);
         // Always present with the page, not gated by a feature bit.
@@ -539,7 +535,7 @@ public final class NezumiSettingsPage {
         View row = ZaloUi.row(context, "Nezumi Patches", NezumiAvatar.drawable(context, 32, darkMode), true,
             darkMode, null);
         TextView title = ZaloUi.rowTitle(row);
-        addRowNote(title, "Nezumi Patches", REPO_NAME, ZaloUi.secondaryText(darkMode));
+        ZaloUi.setRowNote(title, "Nezumi Patches", REPO_NAME, ZaloUi.secondaryText(darkMode));
         if (title.getParent() instanceof LinearLayout) {
             LinearLayout content = (LinearLayout) title.getParent();
             View avatar = content.getChildAt(0);
@@ -578,7 +574,7 @@ public final class NezumiSettingsPage {
         View pageTitle = page.findViewById(android.R.id.content).findViewWithTag(ZaloUi.PAGE_TITLE_TAG);
         Runnable update = () -> {
             String name = SettingsLabel.current(context);
-            addRowNote(label, title, name, ZaloUi.secondaryText(darkMode));
+            ZaloUi.setRowNote(label, title, name, ZaloUi.secondaryText(darkMode));
             if (pageTitle instanceof TextView) ((TextView) pageTitle).setText(name);
             if (state.title != null) state.title.setText(name);
         };
@@ -721,8 +717,8 @@ public final class NezumiSettingsPage {
         TextView label = ZaloUi.rowTitle(item);
         Runnable updateNote = () -> {
             try {
-                addRowNote(label, title, LiquidGlassDialog.styleName(LiquidGlassNav.GlassConfig.fromPrefs(context), vietnamese),
-                    darkMode ? 0xFFA3A9B1 : 0xFF6B7280);
+                ZaloUi.setRowNote(label, title, LiquidGlassDialog.styleName(LiquidGlassNav.GlassConfig.fromPrefs(context), vietnamese),
+                    ZaloUi.secondaryText(darkMode));
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.swallowedOnce(Patch.LIQUID_GLASS_NAVIGATION_BAR, "NezumiSettingsPage", "style note failed", failure);
                 label.setText(title);
@@ -751,22 +747,22 @@ public final class NezumiSettingsPage {
                 if (child != null) ZaloUi.setChildRowVisible(list, child, checked, true);
             }
         });
-        addRowNote(ZaloUi.rowTitle(notifyRow), notifyLabel, (vietnamese ? "Đang dùng " : "Using ")
-            + UpdateChecker.installedVersion() + " · " + (UpdateChecker.isInstalledPreview() ? "Preview" : "Stable"));
+        ZaloUi.setRowNote(ZaloUi.rowTitle(notifyRow), notifyLabel, (vietnamese ? "Đang dùng " : "Using ")
+            + UpdateChecker.installedVersion() + " · " + (UpdateChecker.isInstalledPreview() ? "Preview" : "Stable"), darkMode);
 
         String previewLabel = vietnamese ? "Nhận bản preview" : "Receive preview versions";
         children[0] = ZaloUi.toggleRow(group, context, previewLabel, "flag", UpdateChecker.isPreviewEnabled(context),
             darkMode, (button, checked) -> UpdateChecker.setPreviewEnabled(context, checked));
-        addRowNote(ZaloUi.rowTitle(children[0]), previewLabel,
-            vietnamese ? "Bản thử nghiệm, có thể còn lỗi" : "Test builds, may have bugs");
+        ZaloUi.setRowNote(ZaloUi.rowTitle(children[0]), previewLabel,
+            vietnamese ? "Bản thử nghiệm, có thể còn lỗi" : "Test builds, may have bugs", darkMode);
 
         String checkLabel = vietnamese ? "Kiểm tra cập nhật ngay" : "Check for updates now";
         View check = ZaloUi.row(context, checkLabel, ZaloUi.zdsIcon(context, "retry", darkMode), false, darkMode, null);
         TextView checkTitle = ZaloUi.rowTitle(check);
-        Runnable updateCheckNote = () -> addRowNote(checkTitle, checkLabel, UpdateChecker.isChecking()
+        Runnable updateCheckNote = () -> ZaloUi.setRowNote(checkTitle, checkLabel, UpdateChecker.isChecking()
             ? (vietnamese ? "Đang kiểm tra…" : "Checking…")
             : (vietnamese ? "Lần kiểm tra gần nhất: " : "Last checked: ")
-                + lastCheckedText(UpdateChecker.lastCheck(context), vietnamese));
+                + lastCheckedText(UpdateChecker.lastCheck(context), vietnamese), darkMode);
         updateCheckNote.run();
         check.setOnClickListener(view -> {
             if (UpdateChecker.isChecking()) return;
@@ -795,7 +791,7 @@ public final class NezumiSettingsPage {
                 if (NezumiLog.isDetailed() == checked) return;
                 NezumiLog.setDetailed(context, checked);
             });
-        addRowNote(ZaloUi.rowTitle(detailed), detailedLabel, detailedNote);
+        ZaloUi.setRowNote(ZaloUi.rowTitle(detailed), detailedLabel, detailedNote, darkMode);
         String offLabel = vietnamese ? "Tắt hoàn toàn log lỗi" : "Turn off bug log completely";
         String offNote = vietnamese ? "Không ghi lại gì, kể cả sự cố" : "Nothing is recorded, not even crashes";
         View off = ZaloUi.toggleRow(list, context, offLabel, "hide",
@@ -803,7 +799,7 @@ public final class NezumiSettingsPage {
                 if (NezumiLog.isOff() == checked) return;
                 NezumiLog.setOff(context, checked);
             });
-        addRowNote(ZaloUi.rowTitle(off), offLabel, offNote);
+        ZaloUi.setRowNote(ZaloUi.rowTitle(off), offLabel, offNote, darkMode);
         String exportTitle = vietnamese ? "Xuất log" : "Export log";
         View export = ZaloUi.row(context, exportTitle, ZaloUi.zdsIcon(context, "download", darkMode), true, darkMode, null);
         TextView exportLabel = ZaloUi.rowTitle(export);
@@ -828,48 +824,6 @@ public final class NezumiSettingsPage {
             Toast.makeText(context, vietnamese ? "Đã xóa log" : "Log cleared", Toast.LENGTH_SHORT).show();
         });
         list.addView(clear);
-    }
-
-    /** Shows {@code note} as a smaller second line under a row title. */
-    private static void addRowNote(TextView title, String label, String note) {
-        addRowNote(title, label, note, 0);
-    }
-
-    /** As above, with the note drawn in {@code noteColor} (0 keeps the title colour). */
-    private static void addRowNote(TextView title, String label, String note, int noteColor) {
-        SpannableString text = new SpannableString(label + "\n" + note);
-        text.setSpan(new RelativeSizeSpan(0.8f), label.length() + 1, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        if (noteColor != 0) {
-            text.setSpan(new ForegroundColorSpan(noteColor), label.length() + 1, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        title.setSingleLine(false);
-        title.setMaxLines(2);
-        title.setText(text);
-    }
-
-    /**
-     * Like {@link #addRowNote(TextView, String, String)} but lets a long note wrap onto as many lines as it
-     * needs: the row grows from its fixed height to fit the text, keeping that height as its minimum.
-     */
-    private static void addWrappedRowNote(TextView title, String label, String note) {
-        addRowNote(title, label, note);
-        title.setMaxLines(Integer.MAX_VALUE);
-        title.setEllipsize(null);
-        if (!(title.getParent() instanceof LinearLayout)) return;
-        LinearLayout content = (LinearLayout) title.getParent();
-        ViewGroup.LayoutParams rowParams = content.getLayoutParams();
-        if (rowParams != null && rowParams.height > 0) {
-            content.setMinimumHeight(rowParams.height);
-            rowParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-            content.setLayoutParams(rowParams);
-        }
-        int vertical = Math.round(10 * title.getResources().getDisplayMetrics().density);
-        content.setPadding(content.getPaddingLeft(), vertical, content.getPaddingRight(), vertical);
-        ViewGroup.LayoutParams textParams = title.getLayoutParams();
-        if (textParams != null) {
-            textParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-            title.setLayoutParams(textParams);
-        }
     }
 
     private static String formatSize(long bytes) {

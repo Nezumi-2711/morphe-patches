@@ -19,6 +19,10 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.util.Base64;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -509,6 +513,42 @@ public final class ZaloUi {
     public static TextView rowTitle(View row) {
         Object title = row.getTag(ROW_TITLE_KEY);
         return title instanceof TextView ? (TextView) title : findTextView(row);
+    }
+
+    /** {@link #setRowNote(TextView, String, String, int)} in the secondary text colour. */
+    public static void setRowNote(TextView title, String label, String note, boolean darkMode) {
+        setRowNote(title, label, note, secondaryText(darkMode));
+    }
+
+    /**
+     * Shows {@code note} as a smaller line under a {@link #row} title, drawn in {@code noteColor}. The note
+     * wraps onto as many lines as it needs: the row keeps its own height as a minimum and grows to fit the
+     * text (long notes, large system font sizes), with 10dp above and below so the text never touches its edges.
+     */
+    public static void setRowNote(TextView title, String label, String note, int noteColor) {
+        if (title == null) return;
+        SpannableString text = new SpannableString(label + "\n" + note);
+        int start = label.length() + 1;
+        text.setSpan(new RelativeSizeSpan(0.8f), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new ForegroundColorSpan(noteColor), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        title.setSingleLine(false);
+        title.setMaxLines(Integer.MAX_VALUE);
+        title.setEllipsize(null);
+        title.setText(text);
+        ViewGroup.LayoutParams textParams = title.getLayoutParams();
+        if (textParams != null && textParams.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+            textParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            title.setLayoutParams(textParams);
+        }
+        if (!(title.getParent() instanceof LinearLayout)) return;
+        LinearLayout content = (LinearLayout) title.getParent();
+        ViewGroup.LayoutParams rowParams = content.getLayoutParams();
+        if (rowParams == null || rowParams.height <= 0) return;
+        content.setMinimumHeight(rowParams.height);
+        rowParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+        content.setLayoutParams(rowParams);
+        int vertical = dp(title.getContext(), 10);
+        content.setPadding(content.getPaddingLeft(), vertical, content.getPaddingRight(), vertical);
     }
 
     /**
