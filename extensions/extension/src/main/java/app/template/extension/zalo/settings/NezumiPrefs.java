@@ -76,6 +76,12 @@ public final class NezumiPrefs {
     public static final String CALL_RECORDING_FOLDER = "call_recording_folder";
     /** Cache of the selected launcher icon key (original, nature, glitch, pixel, custom); the enabled alias is the source of truth. */
     public static final String APP_ICON = "app_icon";
+    /** Accent color (opaque ARGB int); absent means Zalo's own blue and no accent resources at all. */
+    public static final String ACCENT_COLOR = "accent_color";
+    /** Light header gradient end (opaque ARGB int), used while {@link #ACCENT_HEADER_END_CUSTOM} is on. */
+    public static final String ACCENT_HEADER_END = "accent_header_end";
+    /** Header end follows {@link #ACCENT_HEADER_END} instead of being derived from the accent ("Auto"). */
+    public static final String ACCENT_HEADER_END_CUSTOM = "accent_header_end_custom";
     public static final String TRUE_BLACK_CALL_SCREEN = "true_black_call_screen";
     /** "Detailed logging": info and warning lines go to the bug-log file too. Keeps the key of the old on/off toggle. */
     public static final String BUG_LOG_DETAILED = "bug_log_enabled";

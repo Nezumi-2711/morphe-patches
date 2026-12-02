@@ -29,6 +29,8 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.util.Map;
 
+import app.template.extension.zalo.appearance.AccentColor;
+import app.template.extension.zalo.appearance.AccentColorPage;
 import app.template.extension.zalo.appearance.AppIconPage;
 import app.template.extension.zalo.appearance.CustomFont;
 import app.template.extension.zalo.buglog.BugLogExport;
@@ -101,6 +103,8 @@ public final class NezumiSettingsPage {
 
     static final int FEATURE_ZVAULT = 1 << 23;
 
+    static final int FEATURE_ACCENT_COLOR = 1 << 24;
+
     static void attach(View root, View anchor, int feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
         ViewGroup parent = (ViewGroup) anchor.getParent();
@@ -166,6 +170,7 @@ public final class NezumiSettingsPage {
         String messageAdsLabel = vietnamese ? "Ẩn quảng cáo trong Messages" : "Hide ads in Messages";
         SharedPreferences prefs = NezumiPrefs.of(context);
         if ((features & FEATURE_CUSTOM_FONT) != 0) CustomFont.trackForRestart(context);
+        if ((features & FEATURE_ACCENT_COLOR) != 0) AccentColor.trackForRestart(context);
         Map<String, Object> restartSnapshot = RestartPrompt.snapshot();
         Dialog page = ZaloUi.page(context, SettingsLabel.current(context), darkMode);
         boolean[] discoveryChanged = { false };
@@ -343,11 +348,18 @@ public final class NezumiSettingsPage {
                 MessagesTab.refreshList(Patch.HIDE_ADS_IN_MESSAGES);
             });
         }
-        if ((features & (FEATURE_CUSTOM_FONT | FEATURE_APP_ICON)) != 0) {
+        if ((features & (FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Giao diện" : "Appearance", darkMode);
         }
         if ((features & FEATURE_APP_ICON) != 0) {
             list.addView(AppIconPage.settingsRow(context, darkMode, vietnamese));
+        }
+        if ((features & FEATURE_ACCENT_COLOR) != 0) {
+            try {
+                AccentColorPage.addRows(list, context, darkMode, vietnamese);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.CUSTOM_ACCENT_COLOR, "NezumiSettingsPage", "accent color rows failed", failure);
+            }
         }
         if ((features & FEATURE_CUSTOM_FONT) != 0) {
             String fontTitle = vietnamese ? "Phông chữ tùy chọn" : "Custom font";
@@ -364,7 +376,7 @@ public final class NezumiSettingsPage {
                 boolean pending = RestartPrompt.isPending(CustomFont.FONT);
                 String note = pending ? (vietnamese ? "Đang chờ khởi động lại" : "Waiting for restart")
                     : (vietnamese ? "Cần khởi động lại để áp dụng" : "Restart required to apply");
-                addRowNote(fontLabel, label, note, pending ? (darkMode ? 0xFF3D8BFF : 0xFF0068FF)
+                addRowNote(fontLabel, label, note, pending ? ZaloUi.accentColor(darkMode)
                     : (darkMode ? 0xFFA3A9B1 : 0xFF6B7280));
             };
             fontItem.setOnClickListener(view -> {
@@ -467,7 +479,7 @@ public final class NezumiSettingsPage {
                 String note = custom != null ? custom
                     : "Music/ + Movies/ZaloRecordings" + (vietnamese ? " (mặc định)" : " (default)");
                 addRowNote(saveFolderLabel, saveFolderTitle, note, custom != null
-                    ? (darkMode ? 0xFF3D8BFF : 0xFF0068FF) : (darkMode ? 0xFFA3A9B1 : 0xFF6B7280));
+                    ? ZaloUi.accentColor(darkMode) : (darkMode ? 0xFFA3A9B1 : 0xFF6B7280));
                 resetFolder.setVisibility(custom != null ? View.VISIBLE : View.GONE);
                 ZaloUi.trimGroupDividers(list);
             };
