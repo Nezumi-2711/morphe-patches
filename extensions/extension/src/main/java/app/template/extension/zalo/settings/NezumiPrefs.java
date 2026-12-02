@@ -60,6 +60,14 @@ public final class NezumiPrefs {
     public static final String CALL_RECORDING = "call_recording_button";
     /** Start recording every 1-1 call automatically once it connects. Independent of the button toggle. */
     public static final String CALL_RECORDING_AUTO = "call_recording_auto";
+    /** Auto-record applies to voice calls (child of {@link #CALL_RECORDING_AUTO}); default on. */
+    public static final String CALL_RECORDING_AUTO_VOICE = "call_recording_auto_voice";
+    /** Auto-record applies to video calls (child of {@link #CALL_RECORDING_AUTO}); default on. */
+    public static final String CALL_RECORDING_AUTO_VIDEO = "call_recording_auto_video";
+    /** Send each saved recording as a file to the 1-1 call peer; default off. */
+    public static final String CALL_RECORDING_AUTO_SEND = "call_recording_auto_send";
+    /** With auto-send: delete the saved recording once Zalo confirms the send; default off. */
+    public static final String CALL_RECORDING_DELETE_AFTER_SEND = "call_recording_delete_after_send";
     /** SAF tree URI of the chosen recordings folder; absent or empty means Music/ZaloRecordings. */
     public static final String CALL_RECORDING_FOLDER = "call_recording_folder";
     /** Cache of the selected launcher icon key (original, nature, glitch, pixel, custom); the enabled alias is the source of truth. */

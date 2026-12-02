@@ -39,6 +39,8 @@ public final class CallRecorder {
     private static final String PEER_PTR_FIELD = "e";   // long native pointer
     private static final String CALL_CALLBACK = "vsv";   // static d() -> callback, c() -> call model
     private static final String CALL_MODEL_CONNECTED = "n"; // boolean, state == connected
+    private static final String CALL_MODEL_VIDEO = "v";   // boolean, call type == video
+    private static final String CALL_MODEL_PEER_UID = "n"; // long field (not the n() method), -1 when unset
     private static final String CALL_MODEL_NAME = "b";    // String b(Context)
     private static final String CALL_MODEL_NAME_FALLBACK = "d"; // String d()
 
@@ -48,6 +50,7 @@ public final class CallRecorder {
     private static long startedAt;
     private static File wavFile;
     private static String peerName;
+    private static long peerUid;
     private static boolean outgoing;
     private static boolean nextOutgoing;
     /** The current call already had its one auto-start chance (or was recorded by hand). */
@@ -109,6 +112,7 @@ public final class CallRecorder {
             Context context = ZaloEnv.appContext(Patch.CALL_RECORDING);
             if (!NezumiPrefs.bool(context, NezumiPrefs.CALL_RECORDING_AUTO, false)) return;
             if (!connectedStrict() || peerHandle() == null) return;
+            if (!autoRecordsThisCallType(context)) return;
             synchronized (CallRecorder.class) {
                 if (autoHandled || recording) return;
                 autoHandled = true;
@@ -117,6 +121,31 @@ public final class CallRecorder {
             start(context);
         } catch (Throwable failure) {
             NezumiLog.e(Patch.CALL_RECORDING, TAG, "auto-record failed", failure);
+        }
+    }
+
+    /**
+     * Voice/video filter of auto-record. The call type is only read when exactly one of the two is on,
+     * and an unreadable type then skips auto-record rather than guessing.
+     */
+    private static boolean autoRecordsThisCallType(Context context) {
+        boolean voice = NezumiPrefs.bool(context, NezumiPrefs.CALL_RECORDING_AUTO_VOICE, true);
+        boolean video = NezumiPrefs.bool(context, NezumiPrefs.CALL_RECORDING_AUTO_VIDEO, true);
+        if (voice && video) return true;
+        if (!voice && !video) return false;
+        Boolean isVideo = isVideoCall();
+        return isVideo != null && (isVideo ? video : voice);
+    }
+
+    /** ums.v(): the call is (or was switched to) a video call; null when the model cannot be read. */
+    private static Boolean isVideoCall() {
+        try {
+            Object model = callModel();
+            if (model == null) return null;
+            return (Boolean) model.getClass().getMethod(CALL_MODEL_VIDEO).invoke(model);
+        } catch (Throwable failure) {
+            NezumiLog.swallowedOnce(Patch.CALL_RECORDING, TAG, "call type check failed, not auto-recording", failure);
+            return null;
         }
     }
 
@@ -156,6 +185,8 @@ public final class CallRecorder {
             String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
             File file = new File(dir, "rec_" + stamp + ".wav");
             peerName = callerName(app);
+            // Read now: Zalo resets it to -1 while tearing the call down.
+            peerUid = callPeerUid();
             outgoing = nextOutgoing;
             nativeRecord(peer, true, file.getAbsolutePath());
             wavFile = file;
@@ -173,6 +204,7 @@ public final class CallRecorder {
     private static void stop() {
         File file;
         String name;
+        long uid;
         boolean out;
         long duration;
         synchronized (CallRecorder.class) {
@@ -180,6 +212,7 @@ public final class CallRecorder {
             recording = false;
             file = wavFile;
             name = peerName;
+            uid = peerUid;
             out = outgoing;
             duration = System.currentTimeMillis() - startedAt;
             wavFile = null;
@@ -194,12 +227,13 @@ public final class CallRecorder {
         NezumiLog.i(Patch.CALL_RECORDING, TAG, "stop after " + duration + " ms");
         final File wav = file;
         final String who = name;
+        final long whoUid = uid;
         final boolean isOut = out;
         final long when = System.currentTimeMillis();
         Thread worker = new Thread(() -> {
             try {
                 Thread.sleep(400); // let the native writer flush
-                RecordingSaver.save(wav, who, isOut, when, MIN_DURATION_MS);
+                RecordingSaver.save(wav, who, isOut, when, MIN_DURATION_MS, whoUid);
             } catch (Throwable failure) {
                 NezumiLog.e(Patch.CALL_RECORDING, TAG, "save failed", failure);
                 toast("Lưu bản ghi thất bại");
@@ -252,6 +286,19 @@ public final class CallRecorder {
         } catch (Throwable failure) {
             NezumiLog.swallowedOnce(Patch.CALL_RECORDING, TAG, "connected check failed, not auto-recording", failure);
             return false;
+        }
+    }
+
+    /** ums.n: the peer's Zalo uid, or 0 when unknown. */
+    private static long callPeerUid() {
+        try {
+            Object model = callModel();
+            if (model == null) return 0;
+            long uid = model.getClass().getField(CALL_MODEL_PEER_UID).getLong(model);
+            return uid > 0 ? uid : 0;
+        } catch (Throwable failure) {
+            NezumiLog.swallowedOnce(Patch.CALL_RECORDING, TAG, "peer uid unavailable, auto-send off for this call", failure);
+            return 0;
         }
     }
 

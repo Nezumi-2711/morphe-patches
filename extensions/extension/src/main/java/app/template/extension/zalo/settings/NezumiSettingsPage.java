@@ -396,9 +396,41 @@ public final class NezumiSettingsPage {
             ZaloUi.toggleRow(list, context, vietnamese ? "Hiện nút ghi âm" : "Show record button", "call",
                 prefs.getBoolean(NezumiPrefs.CALL_RECORDING, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING, checked).apply());
-            ZaloUi.toggleRow(list, context, vietnamese ? "Tự động ghi âm cuộc gọi" : "Auto-record calls", "mic",
-                prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO, false), darkMode,
-                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO, checked).apply());
+            boolean autoRecord = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO, false);
+            LinearLayout autoGroup = ZaloUi.linkedRows(list, context, darkMode);
+            View[] autoChildren = { null, null };
+            ZaloUi.toggleRow(autoGroup, context, vietnamese ? "Tự động ghi âm cuộc gọi" : "Auto-record calls", "mic",
+                autoRecord, darkMode, (button, checked) -> {
+                    prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO, checked).apply();
+                    for (View child : autoChildren) {
+                        if (child != null) ZaloUi.setChildRowVisible(list, child, checked, true);
+                    }
+                });
+            autoChildren[0] = ZaloUi.toggleRow(autoGroup, context, vietnamese ? "Cuộc gọi thoại" : "Voice calls", "call",
+                prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VOICE, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VOICE, checked).apply());
+            autoChildren[1] = ZaloUi.toggleRow(autoGroup, context, vietnamese ? "Cuộc gọi video" : "Video calls", "video",
+                prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VIDEO, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VIDEO, checked).apply());
+            for (View child : autoChildren) child.setVisibility(autoRecord ? View.VISIBLE : View.GONE);
+            boolean autoSend = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO_SEND, false);
+            LinearLayout sendGroup = ZaloUi.linkedRows(list, context, darkMode);
+            View[] deleteItem = { null };
+            String autoSendLabel = vietnamese ? "Tự động gửi bản ghi cho người nhận" : "Auto-send recording to the other person";
+            View autoSendRow = ZaloUi.toggleRow(sendGroup, context, autoSendLabel, "share", autoSend, darkMode,
+                (button, checked) -> {
+                    prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO_SEND, checked).apply();
+                    if (deleteItem[0] != null) ZaloUi.setChildRowVisible(list, deleteItem[0], checked, true);
+                });
+            addRowNote(ZaloUi.rowTitle(autoSendRow), autoSendLabel,
+                vietnamese ? "Gửi dạng file vào cuộc trò chuyện khi kết thúc cuộc gọi" : "Sent as a file to your chat when the call ends");
+            String deleteLabel = vietnamese ? "Xóa bản ghi trên máy sau khi gửi" : "Delete recording after sending";
+            deleteItem[0] = ZaloUi.toggleRow(sendGroup, context, deleteLabel, "delete",
+                prefs.getBoolean(NezumiPrefs.CALL_RECORDING_DELETE_AFTER_SEND, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_DELETE_AFTER_SEND, checked).apply());
+            addRowNote(ZaloUi.rowTitle(deleteItem[0]), deleteLabel,
+                vietnamese ? "Chỉ xóa khi đã gửi thành công" : "Only after the send succeeds");
+            deleteItem[0].setVisibility(autoSend ? View.VISIBLE : View.GONE);
             String saveFolderTitle = vietnamese ? "Thư mục lưu bản ghi" : "Recordings folder";
             View saveFolder = ZaloUi.row(context, saveFolderTitle, ZaloUi.zdsIcon(context, "my_documents", darkMode),
                 true, darkMode, null);

@@ -64,11 +64,21 @@ private object CallServiceDestroyFingerprint : Fingerprint(
     parameters = listOf(),
 )
 
+// vv3.a7(int): a chat message's send state setter (2 = sent, 0 = failed). The message class is obfuscated
+// like the other names this patch checks, so it is matched by class and name.
+private object MessageSendStateFingerprint : Fingerprint(
+    definingClass = "Lvv3;",
+    name = "a7",
+    returnType = "V",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    parameters = listOf("I"),
+)
+
 @Suppress("unused")
 val callRecordingPatch = patch(
     name = "Call recording",
-    description = "Adds a record button to the Zalo 1-1 in-call screen, with an option to auto-record every call. " +
-        "Recordings are saved as m4a in Music/ZaloRecordings.",
+    description = "Adds a record button to the Zalo 1-1 in-call screen, with options to auto-record voice and/or video " +
+        "calls and to auto-send each recording to the other person. Recordings are saved as m4a in Music/ZaloRecordings.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -89,6 +99,7 @@ val callRecordingPatch = patch(
         check(MakeCallFingerprint.matchAll(1..1).size == 1)
         check(IncomingCallFingerprint.matchAll(1..1).size == 1)
         check(CallServiceDestroyFingerprint.matchAll(1..1).size == 1)
+        check(MessageSendStateFingerprint.matchAll(1..1).size == 1)
 
         // Lifecycle: all three callbacks must live in the same ZaloVoipCallback class.
         val callState = CallStateFingerprint.method
@@ -108,6 +119,31 @@ val callRecordingPatch = patch(
         val holder = mutableClassDefBy("Ldx2;")
         check(holder.fields.any { it.name == "a" && it.type == "Lsyj;" })
         check(mutableClassDefBy("Lsyj;").fields.any { it.name == "e" && it.type == "J" })
+
+        // Call model members read reflectively by CallRecorder: v() = video call, field n = peer uid.
+        val callModel = mutableClassDefBy("Lums;")
+        check(callModel.methods.any { it.name == "v" && it.parameterTypes.isEmpty() && it.returnType == "Z" })
+        check(callModel.fields.any { it.name == "n" && it.type == "J" })
+
+        // Auto-send: the send-file use case and the members RecordingSender calls reflectively.
+        fun hasMethod(type: String, name: String, params: List<String>, returns: String) =
+            mutableClassDefBy(type).methods.any {
+                it.name == name && it.returnType == returns && it.parameterTypes.map { p -> p.toString() } == params
+            }
+        fun hasField(type: String, name: String, fieldType: String) =
+            mutableClassDefBy(type).fields.any { it.name == name && it.type == fieldType }
+        check(hasMethod("Lcom/zing/zalo/MainApplication;", "a", listOf("Lnu4;"), "Ljava/lang/Object;"))
+        check(hasMethod("Lu0l;", "a", listOf("Ljava/lang/Class;"), "Lnu4;"))
+        check(hasField("Lo2n;", "n", "Lng6;"))
+        check(hasField("Lo2n;", "o", "La4n;"))
+        check(hasMethod("Lng6;", "u", listOf("Ljava/lang/Object;", "Lkotlin/coroutines/Continuation;"), "Ljava/lang/Object;"))
+        check(hasMethod("Lu2a;", "<init>", listOf("Ljava/lang/String;", "Ljava/lang/String;", "Ljava/lang/String;",
+            "J", "J", "J", "Ljava/lang/String;"), "V"))
+        check(hasMethod("Lmg6;", "<init>", listOf("Ljava/lang/String;", "Lu2a;", "I"), "V"))
+        check(hasMethod("Ly3n;", "<init>", listOf("Lvv3;", "Ljava/lang/String;"), "V"))
+        check(hasMethod("La4n;", "c", listOf("Ljava/lang/Object;", "Lhz2;"), "V"))
+        check(hasField("Lvv3;", "b", "Lcom/zing/zalo/data/entity/chat/message/MessageId;"))
+        check(hasField("Lcom/zing/zalo/data/entity/chat/message/MessageId;", "a", "Ljava/lang/String;"))
 
         // Direction: remember whether the call being set up is outgoing or incoming.
         makeCall.addInstructions(0, "invoke-static {}, $CALL_RECORDER->onMakeCall()V")
@@ -135,7 +171,13 @@ val callRecordingPatch = patch(
             invoke-static {v${addView.registerD}}, $CALL_RECORDING_UI->attach(Landroid/view/View;)V
         """.trimIndent())
 
+        // Send state of every chat message (2..4 sent, 0 failed); the extension filters for its own sends.
+        val setSendState = MessageSendStateFingerprint.method
+        setSendState.addInstructions(0, "invoke-static {p0, p1}, $RECORDING_SENDER->onMessageState(Ljava/lang/Object;I)V")
+
         registerHooks(PatchId.CALL_RECORDING, makeCall, incoming, callState, CallServiceDestroyFingerprint.method, minimize)
+        // Hot path for all messages: crash attribution only, no hit breadcrumb.
+        registerTouched(PatchId.CALL_RECORDING, setSendState)
         attachNezumiSettings("attachCallRecording")
     }
 }

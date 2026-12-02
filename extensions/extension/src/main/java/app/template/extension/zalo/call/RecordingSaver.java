@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.ParcelFileDescriptor;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 
 import java.io.File;
@@ -43,7 +44,40 @@ final class RecordingSaver {
         long dataLength;
     }
 
-    static void save(File wav, String peerName, boolean outgoing, long when, long minDurationMs) {
+    /** Where a recording was saved, so auto-send can delete it after a confirmed send. */
+    static final class Saved {
+        final Uri uri;    // MediaStore row or SAF document
+        final File file;  // direct file (older Android, default folder)
+        final String name;
+
+        Saved(Uri uri, File file, String name) {
+            this.uri = uri;
+            this.file = file;
+            this.name = name;
+        }
+
+        /** Best-effort delete of the saved recording; true when it is gone. */
+        boolean delete(Context context) {
+            try {
+                if (file != null) return file.delete() || !file.exists();
+                if (uri == null) return false;
+                if (DocumentsContract.isDocumentUri(context, uri)) {
+                    return DocumentsContract.deleteDocument(context.getContentResolver(), uri);
+                }
+                return context.getContentResolver().delete(uri, null, null) > 0;
+            } catch (Exception failure) {
+                NezumiLog.e(Patch.CALL_RECORDING, TAG, "deleting the sent recording failed", failure);
+                return false;
+            }
+        }
+    }
+
+    /**
+     * Encodes the WAV to m4a in the cache (WAV kept as-is on failure), copies it into the chosen
+     * folder or Music/ZaloRecordings, then hands the cache copy to {@link RecordingSender} for
+     * auto-send. {@code peerUid} is the call peer's Zalo uid, or 0 when unknown.
+     */
+    static void save(File wav, String peerName, boolean outgoing, long when, long minDurationMs, long peerUid) {
         Context context = ZaloEnv.appContext(Patch.CALL_RECORDING);
         if (context == null || wav == null || !wav.isFile()) {
             NezumiLog.w(Patch.CALL_RECORDING, TAG, "nothing to save");
@@ -70,41 +104,6 @@ final class RecordingSaver {
             wav.delete();
             return;
         }
-        String base = fileBase(peerName, outgoing, when);
-        Uri tree = RecordingFolder.tree(context);
-        if (tree != null) {
-            saveToTree(context, tree, wav, info, base);
-            return;
-        }
-        if (info != null) {
-            try {
-                String name = base + ".m4a";
-                saveEncoded(context, wav, info, name);
-                //noinspection ResultOfMethodCallIgnored
-                wav.delete();
-                CallRecorder.toast("Đã lưu: " + name);
-                return;
-            } catch (Throwable failure) {
-                NezumiLog.e(Patch.CALL_RECORDING, TAG, "m4a encode failed, falling back to wav", failure);
-            }
-        }
-        try {
-            String name = base + ".wav";
-            saveCopy(context, wav, name, "audio/x-wav");
-            //noinspection ResultOfMethodCallIgnored
-            wav.delete();
-            CallRecorder.toast("Không chuyển được m4a, đã lưu WAV: " + name);
-        } catch (Throwable failure) {
-            NezumiLog.e(Patch.CALL_RECORDING, TAG, "wav copy failed", failure);
-            CallRecorder.toast("Lưu bản ghi thất bại (giữ tại " + wav.getAbsolutePath() + ")");
-        }
-    }
-
-    /**
-     * Encodes into the cache first, then copies into the chosen folder. Any failure there saves the
-     * same file to the default folder instead; the folder choice is kept.
-     */
-    private static void saveToTree(Context context, Uri tree, File wav, Wav info, String base) {
         File encoded = null;
         if (info != null) {
             try {
@@ -112,34 +111,45 @@ final class RecordingSaver {
                 encode(wav, info, new MediaMuxer(encoded.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4));
             } catch (Throwable failure) {
                 NezumiLog.e(Patch.CALL_RECORDING, TAG, "m4a encode failed, falling back to wav", failure);
-                if (encoded != null) //noinspection ResultOfMethodCallIgnored
-                    encoded.delete();
+                deleteAll(encoded);
                 encoded = null;
             }
         }
         boolean m4a = encoded != null;
         File source = m4a ? encoded : wav;
-        String name = base + (m4a ? ".m4a" : ".wav");
-        try {
-            RecordingFolder.write(context, tree, source, name,
-                m4a ? RecordingFolder.mimeFor("m4a", "audio/mp4") : RecordingFolder.mimeFor("wav", "audio/x-wav"));
-            deleteAll(encoded, wav);
-            CallRecorder.toast(m4a ? "Đã lưu: " + name : "Không chuyển được m4a, đã lưu WAV: " + name);
-            return;
-        } catch (Throwable failure) {
-            NezumiLog.e(Patch.CALL_RECORDING, TAG, "writing to the chosen folder failed, using the default folder", failure);
+        String extension = m4a ? "m4a" : "wav";
+        String name = fileBase(peerName, outgoing, when) + "." + extension;
+        Saved saved = null;
+        String savedNote = null;
+        Uri tree = RecordingFolder.tree(context);
+        if (tree != null) {
+            try {
+                Uri document = RecordingFolder.write(context, tree, source, name,
+                    m4a ? RecordingFolder.mimeFor("m4a", "audio/mp4") : RecordingFolder.mimeFor("wav", "audio/x-wav"));
+                saved = new Saved(document, null, name);
+            } catch (Throwable failure) {
+                NezumiLog.e(Patch.CALL_RECORDING, TAG, "writing to the chosen folder failed, using the default folder", failure);
+                boolean vietnamese = ZaloEnv.isVietnamese(Patch.CALL_RECORDING, context);
+                savedNote = (vietnamese ? "Không ghi được vào thư mục đã chọn, đã lưu vào "
+                    : "Could not write to the chosen folder, saved to ") + RELATIVE_PATH + ": " + name;
+            }
         }
-        try {
-            saveCopy(context, source, name, m4a ? "audio/mp4" : "audio/x-wav");
-            deleteAll(encoded, wav);
-            boolean vietnamese = ZaloEnv.isVietnamese(Patch.CALL_RECORDING, context);
-            CallRecorder.toast((vietnamese ? "Không ghi được vào thư mục đã chọn, đã lưu vào "
-                : "Could not write to the chosen folder, saved to ") + RELATIVE_PATH + ": " + name);
-        } catch (Throwable failure) {
-            NezumiLog.e(Patch.CALL_RECORDING, TAG, "default folder copy failed", failure);
-            deleteAll(encoded);
-            CallRecorder.toast("Lưu bản ghi thất bại (giữ tại " + wav.getAbsolutePath() + ")");
+        if (saved == null) {
+            try {
+                Target target = saveCopy(context, source, name, m4a ? "audio/mp4" : "audio/x-wav");
+                saved = new Saved(target.uri, target.file, name);
+            } catch (Throwable failure) {
+                NezumiLog.e(Patch.CALL_RECORDING, TAG, "default folder copy failed", failure);
+                deleteAll(encoded);
+                CallRecorder.toast("Lưu bản ghi thất bại (giữ tại " + wav.getAbsolutePath() + ")");
+                return;
+            }
         }
+        CallRecorder.toast(savedNote != null ? savedNote
+            : m4a ? "Đã lưu: " + name : "Không chuyển được m4a, đã lưu WAV: " + name);
+        if (m4a) deleteAll(wav);
+        // The sender takes over the cache copy (moves or deletes it).
+        RecordingSender.sendIfEnabled(context, source, name, extension, peerUid, saved);
     }
 
     private static void deleteAll(File... files) {
@@ -270,7 +280,7 @@ final class RecordingSaver {
         target.descriptor = null;
     }
 
-    private static void saveCopy(Context context, File source, String name, String mime) throws IOException {
+    private static Target saveCopy(Context context, File source, String name, String mime) throws IOException {
         Target target = open(context, name, mime);
         try {
             ContentResolver resolver = context.getContentResolver();
@@ -281,6 +291,7 @@ final class RecordingSaver {
                 for (int read; (read = in.read(buffer)) > 0; ) out.write(buffer, 0, read);
             }
             finish(context, target);
+            return target;
         } catch (IOException | RuntimeException failure) {
             discard(context, target);
             throw failure;
@@ -288,23 +299,6 @@ final class RecordingSaver {
     }
 
     // ---- PCM16 -> AAC/m4a ----
-
-    private static void saveEncoded(Context context, File wav, Wav info, String name) throws Exception {
-        Target target = open(context, name, "audio/mp4");
-        try {
-            if (target.descriptor != null) {
-                encode(wav, info, new MediaMuxer(target.descriptor.getFileDescriptor(),
-                    MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4));
-            } else {
-                encode(wav, info, new MediaMuxer(target.file.getAbsolutePath(),
-                    MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4));
-            }
-            finish(context, target);
-        } catch (Exception | Error failure) {
-            discard(context, target);
-            throw failure;
-        }
-    }
 
     private static void encode(File wav, Wav info, MediaMuxer muxer) throws IOException {
         MediaFormat format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, info.sampleRate, info.channels);
