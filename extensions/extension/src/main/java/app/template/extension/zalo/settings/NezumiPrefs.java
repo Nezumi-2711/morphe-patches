@@ -64,6 +64,10 @@ public final class NezumiPrefs {
     public static final String CALL_RECORDING_AUTO_VOICE = "call_recording_auto_voice";
     /** Auto-record applies to video calls (child of {@link #CALL_RECORDING_AUTO}); default on. */
     public static final String CALL_RECORDING_AUTO_VIDEO = "call_recording_auto_video";
+    /** Record video calls as mp4 (remote video + local picture-in-picture); default on. Off = audio-only m4a. */
+    public static final String CALL_RECORDING_VIDEO = "call_recording_video";
+    /** Video quality of {@link #CALL_RECORDING_VIDEO}: 0 low (480p 15 fps), 1 standard (720p 20 fps, default), 2 high (720p 30 fps). */
+    public static final String CALL_RECORDING_VIDEO_QUALITY = "call_recording_video_quality";
     /** Send each saved recording as a file to the 1-1 call peer; default off. */
     public static final String CALL_RECORDING_AUTO_SEND = "call_recording_auto_send";
     /** With auto-send: delete the saved recording once Zalo confirms the send; default off. */

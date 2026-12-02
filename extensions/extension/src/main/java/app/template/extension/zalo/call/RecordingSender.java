@@ -31,6 +31,8 @@ public final class RecordingSender {
     private static final long STALE_COPY_MS = 7L * 24 * 60 * 60 * 1000;
     /** Zalo's "file source" tracking value used by the chat file attach. */
     private static final int FILE_SOURCE_CHAT_ATTACH = 2;
+    /** Larger recordings (long video calls) are kept on the device only. */
+    private static final long MAX_SEND_BYTES = 1024L * 1024 * 1024;
 
     // Obfuscated Zalo 26.11.01 names, kept in one place (checked by CallRecordingPatch at patch time).
     private static final String KCLASS_OF = "u0l";          // static nu4 a(Class)
@@ -74,6 +76,13 @@ public final class RecordingSender {
             RecordingSaver.Saved saved) {
         if (!NezumiPrefs.bool(context, NezumiPrefs.CALL_RECORDING_AUTO_SEND, false)) {
             delete(source);
+            return;
+        }
+        if (source.length() > MAX_SEND_BYTES) {
+            NezumiLog.w(Patch.CALL_RECORDING, TAG, "recording is " + source.length() + " bytes, too large to send");
+            delete(source);
+            CallRecorder.toast(text(context, "Bản ghi lớn hơn 1 GB, không tự động gửi (đã lưu trên máy)",
+                "The recording is over 1 GB, not sent (kept on this device)"));
             return;
         }
         if (peerUid <= 0) {

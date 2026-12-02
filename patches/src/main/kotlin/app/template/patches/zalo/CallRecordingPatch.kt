@@ -4,6 +4,7 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.fieldAccess
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
@@ -64,6 +65,38 @@ private object CallServiceDestroyFingerprint : Fingerprint(
     parameters = listOf(),
 )
 
+// vsv.onCallVideoState(int): camera/video events of the 1-1 call (JNI callback name). The group callback has
+// the same log string but takes (int, int).
+private object CallVideoStateFingerprint : Fingerprint(
+    name = "onCallVideoState",
+    returnType = "V",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    parameters = listOf("I"),
+    filters = listOf(string("onCallVideoState state: ")),
+)
+
+private const val TEXTURE_VIEW_RENDERER = "Lorg/webrtc/TextureViewRenderer;"
+
+// org.webrtc.TextureViewRenderer.renderFrame(I420Frame, boolean): native zrtc calls it (by name, over JNI) with
+// every remote and local frame of each call video window. resourceName tells the window apart
+// ("partnerView"/"render_mini_view" remote, "selfView"/"capture_mini_view" local).
+private object TextureRendererRenderFrameFingerprint : Fingerprint(
+    definingClass = TEXTURE_VIEW_RENDERER,
+    name = "renderFrame",
+    returnType = "V",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    parameters = listOf("Lorg/webrtc/VideoRenderer\$I420Frame;", "Z"),
+    filters = listOf(
+        fieldAccess(
+            opcode = Opcode.IGET_OBJECT,
+            definingClass = TEXTURE_VIEW_RENDERER,
+            name = "resourceName",
+            type = "Ljava/lang/String;",
+        ),
+        methodCall(definingClass = "Lorg/webrtc/EglRenderer;", name = "renderFrame"),
+    ),
+)
+
 // vv3.a7(int): a chat message's send state setter (2 = sent, 0 = failed). The message class is obfuscated
 // like the other names this patch checks, so it is matched by class and name.
 private object MessageSendStateFingerprint : Fingerprint(
@@ -78,7 +111,8 @@ private object MessageSendStateFingerprint : Fingerprint(
 val callRecordingPatch = patch(
     name = "Call recording",
     description = "Adds a record button to the Zalo 1-1 in-call screen, with options to auto-record voice and/or video " +
-        "calls and to auto-send each recording to the other person. Recordings are saved as m4a in Music/ZaloRecordings.",
+        "calls and to auto-send each recording to the other person. Voice recordings are saved as m4a in " +
+        "Music/ZaloRecordings; video calls can be recorded with picture as mp4 in Movies/ZaloRecordings.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -100,6 +134,8 @@ val callRecordingPatch = patch(
         check(IncomingCallFingerprint.matchAll(1..1).size == 1)
         check(CallServiceDestroyFingerprint.matchAll(1..1).size == 1)
         check(MessageSendStateFingerprint.matchAll(1..1).size == 1)
+        check(CallVideoStateFingerprint.matchAll(1..1).size == 1)
+        check(TextureRendererRenderFrameFingerprint.matchAll(1..1).size == 1)
 
         // Lifecycle: all three callbacks must live in the same ZaloVoipCallback class.
         val callState = CallStateFingerprint.method
@@ -109,6 +145,16 @@ val callRecordingPatch = patch(
         check(callState.definingClass == incoming.definingClass)
         check(mutableClassDefBy(callState.definingClass).superclass == CALL_CALLBACK_BASE)
         check(callState.implementation!!.registerCount >= 2)
+        val videoState = CallVideoStateFingerprint.method
+        check(videoState.definingClass == callState.definingClass)
+
+        // Video recording: renderer views are TextureViews; the hook needs one scratch register before
+        // the parameters (registers 10, parameters this/frame/flag in 26.11.01).
+        check(mutableClassDefBy(TEXTURE_VIEW_RENDERER).superclass == "Landroid/view/TextureView;")
+        val renderFrame = TextureRendererRenderFrameFingerprint.method
+        check(renderFrame.implementation!!.registerCount - 3 >= 1)
+        // Pause rule: CallScreen tracks this activity by class name through lifecycle callbacks.
+        check(mutableClassDefBy(IN_CALL_ACTIVITY).methods.any { it.name == "onResume" && it.parameterTypes.isEmpty() })
 
         // Native recorder entry point and the obfuscated peer holder the extension reads reflectively.
         val peerJni = mutableClassDefBy("Lcom/vng/zing/vn/zrtc/PeerJNI;")
@@ -150,6 +196,14 @@ val callRecordingPatch = patch(
         incoming.addInstructions(0, "invoke-static {}, $CALL_RECORDER->onIncomingCall()V")
         // Auto-stop when the call ends (6 = ended). p1 is the state int.
         callState.addInstructions(0, "invoke-static {p1}, $CALL_RECORDER->onCallState(I)V")
+        // Voice -> video switch while recording (the extension re-checks the call type). p1 is the event.
+        videoState.addInstructions(0, "invoke-static {p1}, $CALL_RECORDER->onCallVideoState(I)V")
+        // Which TextureView shows the remote / local video and when it last got a frame. v0 is a local
+        // that the original code overwrites (const-string) before reading.
+        renderFrame.addInstructions(0, """
+            iget-object v0, p0, $TEXTURE_VIEW_RENDERER->resourceName:Ljava/lang/String;
+            invoke-static {p0, v0}, $CALL_VIDEO_CAPTURE->onRender(Landroid/view/TextureView;Ljava/lang/String;)V
+        """.trimIndent())
         // Safety net if the end callback was missed.
         CallServiceDestroyFingerprint.method.addInstructions(0, "invoke-static {}, $CALL_RECORDER->onCallEnded()V")
 
@@ -175,9 +229,11 @@ val callRecordingPatch = patch(
         val setSendState = MessageSendStateFingerprint.method
         setSendState.addInstructions(0, "invoke-static {p0, p1}, $RECORDING_SENDER->onMessageState(Ljava/lang/Object;I)V")
 
-        registerHooks(PatchId.CALL_RECORDING, makeCall, incoming, callState, CallServiceDestroyFingerprint.method, minimize)
-        // Hot path for all messages: crash attribution only, no hit breadcrumb.
+        registerHooks(PatchId.CALL_RECORDING, makeCall, incoming, callState, videoState,
+            CallServiceDestroyFingerprint.method, minimize)
+        // Hot paths (every message / every video frame): crash attribution only, no hit breadcrumb.
         registerTouched(PatchId.CALL_RECORDING, setSendState)
+        registerTouched(PatchId.CALL_RECORDING, renderFrame)
         attachNezumiSettings("attachCallRecording")
     }
 }

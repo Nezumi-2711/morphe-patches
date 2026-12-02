@@ -413,6 +413,31 @@ public final class NezumiSettingsPage {
                 prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VIDEO, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VIDEO, checked).apply());
             for (View child : autoChildren) child.setVisibility(autoRecord ? View.VISIBLE : View.GONE);
+            boolean videoRecord = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_VIDEO, true);
+            LinearLayout videoGroup = ZaloUi.linkedRows(list, context, darkMode);
+            View[] qualityItem = { null };
+            String videoLabel = vietnamese ? "Ghi hình video call" : "Record video of video calls";
+            View videoRow = ZaloUi.toggleRow(videoGroup, context, videoLabel, "video", videoRecord, darkMode,
+                (button, checked) -> {
+                    prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_VIDEO, checked).apply();
+                    if (qualityItem[0] != null) ZaloUi.setChildRowVisible(list, qualityItem[0], checked, true);
+                });
+            addWrappedRowNote(ZaloUi.rowTitle(videoRow), videoLabel, vietnamese
+                ? "Lưu mp4 có hình và tiếng, chỉ ghi khi đang mở màn hình cuộc gọi. Có thể gây giật lag trên máy yếu. Tắt để chỉ ghi âm"
+                : "Saves an mp4 with picture and sound, only while the call screen is open. May lag on weak phones. Off records audio only");
+            String qualityTitle = vietnamese ? "Chất lượng video" : "Video quality";
+            View quality = ZaloUi.row(context, qualityTitle, ZaloUi.zdsIcon(context, "video", darkMode), true, darkMode, null);
+            TextView qualityLabel = ZaloUi.rowTitle(quality);
+            Runnable updateQuality = () -> {
+                int level = VideoQualityDialog.current(context);
+                addRowNote(qualityLabel, qualityTitle, VideoQualityDialog.label(level, vietnamese) + " · "
+                    + VideoQualityDialog.detail(level, vietnamese));
+            };
+            quality.setOnClickListener(view -> VideoQualityDialog.show(context, darkMode, vietnamese, updateQuality));
+            videoGroup.addView(quality);
+            qualityItem[0] = quality;
+            updateQuality.run();
+            quality.setVisibility(videoRecord ? View.VISIBLE : View.GONE);
             boolean autoSend = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO_SEND, false);
             LinearLayout sendGroup = ZaloUi.linkedRows(list, context, darkMode);
             View[] deleteItem = { null };
@@ -440,7 +465,7 @@ public final class NezumiSettingsPage {
             Runnable updateFolder = () -> {
                 String custom = RecordingFolder.describe(context);
                 String note = custom != null ? custom
-                    : "Music/ZaloRecordings" + (vietnamese ? " (mặc định)" : " (default)");
+                    : "Music/ + Movies/ZaloRecordings" + (vietnamese ? " (mặc định)" : " (default)");
                 addRowNote(saveFolderLabel, saveFolderTitle, note, custom != null
                     ? (darkMode ? 0xFF3D8BFF : 0xFF0068FF) : (darkMode ? 0xFFA3A9B1 : 0xFF6B7280));
                 resetFolder.setVisibility(custom != null ? View.VISIBLE : View.GONE);
