@@ -1,17 +1,14 @@
 package app.template.extension.zalo.settings;
 
-import android.app.Activity;
 import android.app.Dialog;
 import android.app.Notification;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Build;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -41,6 +38,7 @@ import app.template.extension.zalo.messages.OfficialAccounts;
 import app.template.extension.zalo.navigation.DiscoveryTab;
 import app.template.extension.zalo.navigation.LiquidGlassDialog;
 import app.template.extension.zalo.navigation.LiquidGlassNav;
+import app.template.extension.zalo.shared.Browser;
 import app.template.extension.zalo.shared.ZaloEnv;
 import app.template.extension.zalo.sound.CustomSounds;
 import app.template.extension.zalo.ui.ZaloUi;
@@ -646,9 +644,9 @@ public final class NezumiSettingsPage {
         box.addView(actions, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         close.setOnClickListener(view -> dialog.dismiss());
-        github.setOnClickListener(view -> openLink(context, REPO_URL, vietnamese));
+        github.setOnClickListener(view -> openLink(context, REPO_URL));
         report.setOnClickListener(view -> openLink(context, REPO_URL + "/issues/new?template=bug_report.yml"
-            + "&patch-version=" + urlEncode(patchVersion) + "&zalo-version=" + urlEncode(zaloVersion), vietnamese));
+            + "&patch-version=" + urlEncode(patchVersion) + "&zalo-version=" + urlEncode(zaloVersion)));
         dialog.setContentView(box);
         Window window = dialog.getWindow();
         window.setBackgroundDrawable(new ColorDrawable(0x00000000));
@@ -698,17 +696,8 @@ public final class NezumiSettingsPage {
         }
     }
 
-    private static void openLink(Context context, String url, boolean vietnamese) {
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(intent);
-        } catch (RuntimeException failure) {
-            // ActivityNotFoundException is a RuntimeException.
-            NezumiLog.w(Patch.CORE, "NezumiSettingsPage", "cannot open " + url, failure);
-            Toast.makeText(context, (vietnamese ? "Không mở được liên kết: " : "Unable to open link: ") + url,
-                Toast.LENGTH_LONG).show();
-        }
+    private static void openLink(Context context, String url) {
+        Browser.open(context, url, Patch.CORE);
     }
 
     private static View addLiquidGlassCustomizeRow(LinearLayout group, Context context, boolean darkMode, boolean vietnamese) {
