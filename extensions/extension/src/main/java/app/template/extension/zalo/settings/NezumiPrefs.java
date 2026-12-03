@@ -76,6 +76,8 @@ public final class NezumiPrefs {
     public static final String CALL_RECORDING_VIDEO = "call_recording_video";
     /** Video quality of {@link #CALL_RECORDING_VIDEO}: 0 low (480p 15 fps), 1 standard (720p 20 fps, default), 2 high (720p 30 fps). */
     public static final String CALL_RECORDING_VIDEO_QUALITY = "call_recording_video_quality";
+    /** Video codec of {@link #CALL_RECORDING_VIDEO}: "avc" (H.264, default) or "hevc" (H.265); both in mp4. */
+    public static final String CALL_RECORDING_VIDEO_CODEC = "call_recording_video_codec";
     /** Audio codec of voice-call recordings: "aac" (m4a, default) or "opus" (ogg). Video calls always use AAC. */
     public static final String CALL_RECORDING_AUDIO_CODEC = "call_recording_audio_codec";
     /** AAC bitrate in kbps (32/48/64/96/128, default 64); other values snap to the nearest. */

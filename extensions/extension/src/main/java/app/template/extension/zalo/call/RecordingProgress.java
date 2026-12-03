@@ -132,6 +132,7 @@ final class RecordingProgress {
         private boolean videoLost;
         private boolean wavFallback;
         private boolean audioCodecFallback;
+        private boolean videoCodecFallback;
         private boolean folderFallback;
         private boolean deleteFailed;
         private int skipReason;
@@ -209,7 +210,10 @@ final class RecordingProgress {
             owner.notifyListener(true);
         }
 
-        /** The chosen audio codec could not be used and {@code step} (encode) fell back to AAC; processing goes on. */
+        /**
+         * The chosen codec could not be used and {@code step} fell back (encode: Opus -> AAC, finish video:
+         * H.265 -> H.264); processing goes on.
+         */
         void codecFallback(Step step) {
             synchronized (owner) {
                 int index = indexOf(step);
@@ -217,6 +221,7 @@ final class RecordingProgress {
                 states[index] = State.WARNED;
                 percents[index] = 100;
                 if (step == Step.ENCODE) audioCodecFallback = true;
+                if (step == Step.FINISH_VIDEO) videoCodecFallback = true;
             }
             owner.notifyListener(true);
         }
@@ -408,7 +413,7 @@ final class RecordingProgress {
                     case SEND_SKIPPED:
                         return Severity.WARNING;
                     default:
-                        return videoLost || wavFallback || audioCodecFallback || folderFallback || deleteFailed
+                        return videoLost || wavFallback || audioCodecFallback || videoCodecFallback || folderFallback || deleteFailed
                             ? Severity.WARNING : Severity.OK;
                 }
             }
@@ -460,6 +465,12 @@ final class RecordingProgress {
         boolean audioCodecFallback() {
             synchronized (owner) {
                 return audioCodecFallback;
+            }
+        }
+
+        boolean videoCodecFallback() {
+            synchronized (owner) {
+                return videoCodecFallback;
             }
         }
 

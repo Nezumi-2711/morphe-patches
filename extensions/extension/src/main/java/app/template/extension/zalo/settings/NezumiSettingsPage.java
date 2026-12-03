@@ -454,9 +454,10 @@ public final class NezumiSettingsPage {
             View quality = ZaloUi.row(context, qualityTitle, ZaloUi.zdsIcon(context, "video", darkMode), true, darkMode, null);
             TextView qualityLabel = ZaloUi.rowTitle(quality);
             Runnable updateQuality = () -> {
-                int level = VideoQualityDialog.current(context);
-                ZaloUi.setRowNote(qualityLabel, qualityTitle, VideoQualityDialog.label(level, vietnamese) + " · "
-                    + VideoQualityDialog.detail(level, vietnamese), darkMode);
+                boolean[] warning = { false };
+                String note = VideoQualityDialog.summary(context, vietnamese, warning);
+                ZaloUi.setRowNote(qualityLabel, qualityTitle, note,
+                    warning[0] ? CodecChoice.WARNING : ZaloUi.secondaryText(darkMode));
             };
             quality.setOnClickListener(view -> VideoQualityDialog.show(context, darkMode, vietnamese, updateQuality));
             videoGroup.addView(quality);

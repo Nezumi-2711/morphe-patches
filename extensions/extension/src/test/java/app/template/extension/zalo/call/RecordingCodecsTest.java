@@ -108,6 +108,36 @@ public class RecordingCodecsTest {
         for (short value : out) assertEquals(-1234, value);
     }
 
+    @Test
+    public void unknownVideoCodecIsH264() {
+        assertEquals(RecordingCodecs.AVC, RecordingCodecs.videoCodec(null));
+        assertEquals(RecordingCodecs.AVC, RecordingCodecs.videoCodec("vp9"));
+        assertEquals(RecordingCodecs.HEVC, RecordingCodecs.videoCodec("hevc"));
+        assertEquals("H.264", RecordingCodecs.videoLabel(RecordingCodecs.AVC));
+        assertEquals("H.265", RecordingCodecs.videoLabel(RecordingCodecs.HEVC));
+    }
+
+    @Test
+    public void videoBitrateFollowsLevelAndCodec() {
+        assertEquals(1_500_000, RecordingCodecs.videoBitRate(0, RecordingCodecs.AVC));
+        assertEquals(3_000_000, RecordingCodecs.videoBitRate(1, RecordingCodecs.AVC));
+        assertEquals(5_000_000, RecordingCodecs.videoBitRate(2, RecordingCodecs.AVC));
+        assertEquals(900_000, RecordingCodecs.videoBitRate(0, RecordingCodecs.HEVC));
+        assertEquals(1_800_000, RecordingCodecs.videoBitRate(1, RecordingCodecs.HEVC));
+        assertEquals(3_000_000, RecordingCodecs.videoBitRate(2, RecordingCodecs.HEVC));
+        assertEquals(1_800_000, RecordingCodecs.videoBitRate(7, RecordingCodecs.HEVC)); // out of range: Standard
+        assertEquals(3_000_000, RecordingCodecs.videoBitRate(-1, "unknown"));
+    }
+
+    @Test
+    public void mbpsLabelsDropAWholeNumbersDecimal() {
+        assertEquals("1.5", RecordingCodecs.mbps(1_500_000));
+        assertEquals("3", RecordingCodecs.mbps(3_000_000));
+        assertEquals("0.9", RecordingCodecs.mbps(900_000));
+        assertEquals("1.8", RecordingCodecs.mbps(1_800_000));
+        assertEquals("5", RecordingCodecs.mbps(5_000_000));
+    }
+
     private static byte[] pcm(short[] samples) {
         byte[] bytes = new byte[samples.length * 2];
         for (int i = 0; i < samples.length; i++) {

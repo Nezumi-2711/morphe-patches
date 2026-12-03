@@ -194,4 +194,20 @@ public class RecordingProgressTest {
         assertEquals(State.WARNED, job.state(1));
         assertEquals(Severity.WARNING, job.severity());
     }
+
+    @Test
+    public void h265FallingBackToH264KeepsTheVideo() {
+        RecordingProgress board = new RecordingProgress();
+        Job job = board.begin(true, "A", 5000, false);
+        job.start(Step.FINISH_VIDEO);
+        job.codecFallback(Step.FINISH_VIDEO);
+        job.start(Step.ENCODE);
+        job.start(Step.MUX);
+        job.start(Step.SAVE);
+        job.saved("A_out_1.mp4", "Movies/ZaloRecordings", SAVED, false);
+        assertEquals(State.WARNED, job.state(0));
+        assertTrue(job.videoCodecFallback());
+        assertFalse(job.videoLost());
+        assertEquals(Severity.WARNING, job.severity());
+    }
 }

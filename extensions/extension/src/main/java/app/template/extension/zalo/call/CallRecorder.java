@@ -283,7 +283,7 @@ public final class CallRecorder {
                 int quality = NezumiPrefs.integer(app, NezumiPrefs.CALL_RECORDING_VIDEO_QUALITY,
                     CallVideoCapture.DEFAULT_QUALITY);
                 CallVideoCapture.setListening(true);
-                video = CallVideoCapture.start(app, quality, peerName, pauses);
+                video = CallVideoCapture.start(app, quality, CodecSupport.storedVideoCodec(app), peerName, pauses);
                 if (video != null) {
                     timeline = pauses;
                 } else {
@@ -366,6 +366,9 @@ public final class CallRecorder {
             try {
                 if (capture != null) {
                     CallVideoCapture.Result result = capture.finish();
+                    if (capture.codecFallback() && result.file != null) {
+                        progress.codecFallback(RecordingProgress.Step.FINISH_VIDEO);
+                    }
                     job.video = result.file;
                     job.videoFailed |= result.failed;
                 }

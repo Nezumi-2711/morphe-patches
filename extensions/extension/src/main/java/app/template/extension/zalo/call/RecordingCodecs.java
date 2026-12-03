@@ -3,7 +3,7 @@ package app.template.extension.zalo.call;
 import java.util.Locale;
 
 /**
- * Codec and bitrate choices of call recordings, as plain Java (no Android calls) so they can be unit
+ * Codec and bitrate choices of call recordings (audio and video), as plain Java (no Android calls) so they can be unit
  * tested. Device checks live in {@link CodecSupport}.
  */
 public final class RecordingCodecs {
@@ -87,6 +87,42 @@ public final class RecordingCodecs {
     public static String mbPerMinute(int kbps, boolean vietnamese) {
         String value = String.format(Locale.ROOT, "%.2f", kbps * 60 / 8.0 / 1000.0);
         return vietnamese ? "~" + value.replace('.', ',') + " MB/phút" : "~" + value + " MB/min";
+    }
+
+    // ---- video ----
+
+    /** Pref value of H.264 (default, plays everywhere). */
+    public static final String AVC = "avc";
+    /** Pref value of H.265 (smaller files at the same resolution and fps). */
+    public static final String HEVC = "hevc";
+
+    /** H.264 bitrates of the Low / Standard / High video levels, bit/s. */
+    public static final int[] AVC_BIT_RATES = { 1_500_000, 3_000_000, 5_000_000 };
+    /** H.265 bitrates of the Low / Standard / High video levels, bit/s. */
+    public static final int[] HEVC_BIT_RATES = { 900_000, 1_800_000, 3_000_000 };
+    /** Standard. */
+    public static final int DEFAULT_VIDEO_LEVEL = 1;
+
+    /** The stored video codec pref as {@link #AVC} or {@link #HEVC}; anything unknown is H.264. */
+    public static String videoCodec(String stored) {
+        return HEVC.equalsIgnoreCase(stored == null ? null : stored.trim()) ? HEVC : AVC;
+    }
+
+    /** Video bitrate in bit/s of a level (out of range: Standard) in {@code codec}. */
+    public static int videoBitRate(int level, String codec) {
+        int index = level >= 0 && level < AVC_BIT_RATES.length ? level : DEFAULT_VIDEO_LEVEL;
+        return (HEVC.equals(videoCodec(codec)) ? HEVC_BIT_RATES : AVC_BIT_RATES)[index];
+    }
+
+    /** Display name of a video codec. */
+    public static String videoLabel(String codec) {
+        return HEVC.equals(videoCodec(codec)) ? "H.265" : "H.264";
+    }
+
+    /** A bitrate in Mbps for labels: "3", "1.5", "0.9". */
+    public static String mbps(int bitRate) {
+        int tenths = Math.round(bitRate / 100_000f);
+        return tenths % 10 == 0 ? String.valueOf(tenths / 10) : (tenths / 10) + "." + (tenths % 10);
     }
 
     /**

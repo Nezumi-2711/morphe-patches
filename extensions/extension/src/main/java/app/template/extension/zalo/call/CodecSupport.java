@@ -16,6 +16,7 @@ public final class CodecSupport {
 
     private static final String TAG = "CodecSupport";
     private static volatile Boolean opus;
+    private static volatile Boolean hevc;
 
     /** Opus in ogg needs Android 10 (MediaMuxer ogg output) and an Opus encoder. */
     public static boolean canEncodeOpus() {
@@ -23,6 +24,16 @@ public final class CodecSupport {
         if (known == null) {
             known = Build.VERSION.SDK_INT >= 29 && hasEncoder(MediaFormat.MIMETYPE_AUDIO_OPUS);
             opus = known;
+        }
+        return known;
+    }
+
+    /** Whether the device has an H.265 (HEVC) video encoder. */
+    public static boolean canEncodeHevc() {
+        Boolean known = hevc;
+        if (known == null) {
+            known = hasEncoder(MediaFormat.MIMETYPE_VIDEO_HEVC);
+            hevc = known;
         }
         return known;
     }
@@ -66,5 +77,24 @@ public final class CodecSupport {
             ? NezumiPrefs.CALL_RECORDING_OPUS_KBPS : NezumiPrefs.CALL_RECORDING_AAC_KBPS;
         int stored = NezumiPrefs.integer(context, key, RecordingCodecs.defaultAudioKbps(codec));
         return RecordingCodecs.snapAudioKbps(codec, stored);
+    }
+
+    /** The stored video codec ({@link RecordingCodecs#AVC} or {@link RecordingCodecs#HEVC}), whether or not the device can use it. */
+    public static String storedVideoCodec(Context context) {
+        String stored = null;
+        if (context != null) {
+            try {
+                stored = NezumiPrefs.of(context).getString(NezumiPrefs.CALL_RECORDING_VIDEO_CODEC, null);
+            } catch (ClassCastException wrongType) {
+                stored = null;
+            }
+        }
+        return RecordingCodecs.videoCodec(stored);
+    }
+
+    /** The video codec recordings start with: the stored one, or H.264 when there is no H.265 encoder. */
+    public static String effectiveVideoCodec(Context context) {
+        String codec = storedVideoCodec(context);
+        return RecordingCodecs.HEVC.equals(codec) && !canEncodeHevc() ? RecordingCodecs.AVC : codec;
     }
 }

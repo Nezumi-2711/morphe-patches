@@ -724,6 +724,9 @@ public final class RecordingProgressUi implements RecordingProgress.Listener {
             case FINISH_AUDIO:
                 return text("Hoàn tất ghi âm", "Finishing the recording");
             case FINISH_VIDEO:
+                if (state == RecordingProgress.State.WARNED && !job.videoLost() && job.videoCodecFallback()) {
+                    return text("Không dùng được H.265, đã ghi bằng H.264", "Could not use H.265, recorded with H.264");
+                }
                 return state == RecordingProgress.State.WARNED ? text("Không hoàn tất được hình", "Could not finish the video")
                     : text("Hoàn tất ghi hình", "Finishing the video");
             case ENCODE:
@@ -758,6 +761,9 @@ public final class RecordingProgressUi implements RecordingProgress.Listener {
         if (job.videoLost()) parts.add(text("Không ghi được hình, đã lưu âm thanh", "Couldn't record the video, saved the audio"));
         else if (job.wavFallback()) parts.add(text("Không chuyển được sang m4a, đã lưu WAV", "Couldn't convert to m4a, saved as WAV"));
         else if (job.audioCodecFallback()) parts.add(text("Không mã hoá được Opus, đã lưu AAC (.m4a)", "Couldn't encode Opus, saved as AAC (.m4a)"));
+        if (job.videoCodecFallback() && !job.videoLost()) {
+            parts.add(text("Máy không mã hoá được H.265, đã ghi bằng H.264", "Couldn't encode H.265, recorded with H.264"));
+        }
         if (job.folderFallback()) {
             parts.add(text("Không ghi được vào thư mục đã chọn, đã lưu vào ", "Could not write to the chosen folder, saved to ") + job.folder());
         }
