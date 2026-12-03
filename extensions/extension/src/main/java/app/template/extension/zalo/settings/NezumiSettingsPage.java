@@ -409,6 +409,18 @@ public final class NezumiSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(progressRow), progressLabel, vietnamese
                 ? "Popup khi lưu và gửi bản ghi cuộc gọi. Tắt để chỉ hiện thông báo ngắn như trước"
                 : "Popup while a call recording is saved and sent. Off shows the short toasts as before", darkMode);
+            String audioFormatTitle = vietnamese ? "Định dạng âm thanh" : "Audio format";
+            View audioFormat = ZaloUi.row(context, audioFormatTitle, ZaloUi.zdsIcon(context, "mic", darkMode), true, darkMode, null);
+            TextView audioFormatLabel = ZaloUi.rowTitle(audioFormat);
+            Runnable updateAudioFormat = () -> {
+                boolean[] warning = { false };
+                String note = AudioFormatDialog.summary(context, vietnamese, warning);
+                ZaloUi.setRowNote(audioFormatLabel, audioFormatTitle, note,
+                    warning[0] ? CodecChoice.WARNING : ZaloUi.secondaryText(darkMode));
+            };
+            audioFormat.setOnClickListener(view -> AudioFormatDialog.show(context, darkMode, vietnamese, updateAudioFormat));
+            list.addView(audioFormat);
+            updateAudioFormat.run();
             boolean autoRecord = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO, false);
             LinearLayout autoGroup = ZaloUi.linkedRows(list, context, darkMode);
             View[] autoChildren = { null, null };

@@ -131,6 +131,7 @@ final class RecordingProgress {
         private String keptPath;
         private boolean videoLost;
         private boolean wavFallback;
+        private boolean audioCodecFallback;
         private boolean folderFallback;
         private boolean deleteFailed;
         private int skipReason;
@@ -204,6 +205,18 @@ final class RecordingProgress {
                     wavFallback = true;
                     if (video) videoLost = true; // no m4a to put next to the picture
                 }
+            }
+            owner.notifyListener(true);
+        }
+
+        /** The chosen audio codec could not be used and {@code step} (encode) fell back to AAC; processing goes on. */
+        void codecFallback(Step step) {
+            synchronized (owner) {
+                int index = indexOf(step);
+                if (index < 0) return;
+                states[index] = State.WARNED;
+                percents[index] = 100;
+                if (step == Step.ENCODE) audioCodecFallback = true;
             }
             owner.notifyListener(true);
         }
@@ -395,7 +408,8 @@ final class RecordingProgress {
                     case SEND_SKIPPED:
                         return Severity.WARNING;
                     default:
-                        return videoLost || wavFallback || folderFallback || deleteFailed ? Severity.WARNING : Severity.OK;
+                        return videoLost || wavFallback || audioCodecFallback || folderFallback || deleteFailed
+                            ? Severity.WARNING : Severity.OK;
                 }
             }
         }
@@ -440,6 +454,12 @@ final class RecordingProgress {
         boolean wavFallback() {
             synchronized (owner) {
                 return wavFallback;
+            }
+        }
+
+        boolean audioCodecFallback() {
+            synchronized (owner) {
+                return audioCodecFallback;
             }
         }
 

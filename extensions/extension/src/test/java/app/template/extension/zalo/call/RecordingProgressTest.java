@@ -178,4 +178,20 @@ public class RecordingProgressTest {
         assertEquals(Severity.WARNING, job.severity());
         assertEquals(State.SKIPPED, job.state(3));
     }
+
+    @Test
+    public void opusFallingBackToAacIsAWarningButNotWav() {
+        RecordingProgress board = new RecordingProgress();
+        Job job = board.begin(false, "A", 5000, false);
+        job.start(Step.ENCODE);
+        job.codecFallback(Step.ENCODE);
+        assertEquals(State.WARNED, job.state(1));
+        job.start(Step.SAVE);
+        job.saved("A_out_1.m4a", "Music/ZaloRecordings", SAVED, false);
+        assertTrue(job.audioCodecFallback());
+        assertFalse(job.wavFallback());
+        assertFalse(job.videoLost());
+        assertEquals(State.WARNED, job.state(1));
+        assertEquals(Severity.WARNING, job.severity());
+    }
 }

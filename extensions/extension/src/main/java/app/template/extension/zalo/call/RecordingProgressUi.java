@@ -653,7 +653,8 @@ public final class RecordingProgressUi implements RecordingProgress.Listener {
         String name = job.fileName() == null ? "" : job.fileName();
         try {
             Uri uri = saved.uri != null ? saved.uri : Uri.fromFile(saved.file);
-            String mime = name.endsWith(".mp4") ? "video/mp4" : name.endsWith(".wav") ? "audio/x-wav" : "audio/mp4";
+            String mime = name.endsWith(".mp4") ? "video/mp4" : name.endsWith(".wav") ? "audio/x-wav"
+                : name.endsWith(".ogg") ? "audio/ogg" : "audio/mp4";
             Intent intent = new Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             host.startActivity(Intent.createChooser(intent, name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -726,6 +727,9 @@ public final class RecordingProgressUi implements RecordingProgress.Listener {
                 return state == RecordingProgress.State.WARNED ? text("Không hoàn tất được hình", "Could not finish the video")
                     : text("Hoàn tất ghi hình", "Finishing the video");
             case ENCODE:
+                if (state == RecordingProgress.State.WARNED && !job.wavFallback() && job.audioCodecFallback()) {
+                    return text("Không mã hoá được Opus, đã dùng AAC", "Could not encode Opus, used AAC");
+                }
                 return state == RecordingProgress.State.WARNED ? text("Không mã hoá được, giữ WAV", "Could not encode, WAV kept")
                     : text("Mã hoá âm thanh", "Encoding audio");
             case MUX:
@@ -753,6 +757,7 @@ public final class RecordingProgressUi implements RecordingProgress.Listener {
         List<String> parts = new ArrayList<>();
         if (job.videoLost()) parts.add(text("Không ghi được hình, đã lưu âm thanh", "Couldn't record the video, saved the audio"));
         else if (job.wavFallback()) parts.add(text("Không chuyển được sang m4a, đã lưu WAV", "Couldn't convert to m4a, saved as WAV"));
+        else if (job.audioCodecFallback()) parts.add(text("Không mã hoá được Opus, đã lưu AAC (.m4a)", "Couldn't encode Opus, saved as AAC (.m4a)"));
         if (job.folderFallback()) {
             parts.add(text("Không ghi được vào thư mục đã chọn, đã lưu vào ", "Could not write to the chosen folder, saved to ") + job.folder());
         }
