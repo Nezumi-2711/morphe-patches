@@ -2,6 +2,7 @@ package app.template.extension.zalo.appearance;
 
 import android.annotation.TargetApi;
 import android.content.Context;
+import android.app.Activity;
 import android.content.ContextWrapper;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
@@ -20,6 +21,8 @@ import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.Window;
+import android.view.WindowInsetsController;
 import android.widget.ImageView;
 import android.widget.TextView;
 import java.io.File;
@@ -67,6 +70,9 @@ public final class AccentColor {
 
     /** ZDS header (chat screen and newer screens), drawn with the same header gradient. */
     private static final String ZDS_ACTION_BAR = "com.zing.zalo.zdesign.component.header.ZdsActionBar";
+
+    /** In-app browser header: draws the header background behind its own (transparent) ActionBar. */
+    private static final String MINIMIZABLE_ACTION_BAR = "com.zing.zalo.zview.actionbar.MinimizableActionBar";
 
     /** ZDS button: the header's back button and its stock trailing buttons. */
     private static final String ZDS_BUTTON = "com.zing.zalo.zdesign.component.Button";
@@ -432,18 +438,55 @@ public final class AccentColor {
     // ==================== legacy ActionBar ====================
 
     /**
-     * ActionBar title/subtitle color when the text view is created. Zalo's white defaults become the
-     * on-header color when this bar is drawn with the accent header gradient.
+     * Header text color that Zalo sets in code (ActionBar title/subtitle on creation, ZDS setters).
+     * Only Zalo's white means "foreground on a colored header": it follows the header foreground.
+     * Other colors are a theme's own (dark text on a white header may equal the black on-header
+     * color), so they pass.
      */
     public static int headerTextColor(View bar, int color) {
         try {
-            State current = state();
-            if (current == null || !current.darkOnHeader() || (color & 0xFFFFFF) != 0xFFFFFF) return color;
-            if (!isAccentHeader(current, bar)) return color;
-            return AccentPalette.withAlpha(current.onHeader, color >>> 24);
+            return isWhite(color) ? foregroundText(color, headerForeground(bar)) : color;
         } catch (Throwable failure) {
             swallow("header text color failed", failure);
             return color;
+        }
+    }
+
+    /**
+     * In-app browser (ZaloWebView.g9), end of the legacy header's accent styling: title and subtitle
+     * were set white directly on their views, and the back/close/menu icons are white drawables set
+     * in code. All follow the header foreground; again once g9's caller has finished.
+     */
+    public static void syncActionBar(View bar) {
+        try {
+            if (bar == null || state() == null) return;
+            applyActionBar(bar);
+            bar.post(() -> applyActionBar(bar));
+        } catch (Throwable failure) {
+            swallow("action bar sync failed", failure);
+        }
+    }
+
+    private static void applyActionBar(View bar) {
+        try {
+            int foreground = headerForeground(bar);
+            if (foreground == STOCK) return;
+            recolorText(middleText(bar, "action_bar_title"), foreground);
+            recolorText(middleText(bar, "action_bar_subtitle"), foreground);
+            tintImages(bar, foreground, viewId(bar, "id_btn_home_web"));
+        } catch (Throwable failure) {
+            swallow("action bar sync failed", failure);
+        }
+    }
+
+    /** Every icon in the bar except {@code skip} (the browser's home button shows a site's own image). */
+    private static void tintImages(View view, int foreground, int skip) {
+        if (view.getId() == skip && skip != 0) return;
+        if (view instanceof ImageView) {
+            ((ImageView) view).setImageTintList(ColorStateList.valueOf(foreground));
+        } else if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int index = 0; index < group.getChildCount(); index++) tintImages(group.getChildAt(index), foreground, skip);
         }
     }
 
@@ -472,7 +515,17 @@ public final class AccentColor {
     /** True when the header bar containing {@code view} is drawn with the accent light header. */
     private static boolean isAccentHeader(State current, View view) {
         View bar = headerBar(view);
-        return bar != null && isHeaderDrawable(current, bar.getBackground(), 0);
+        return bar != null && isHeaderDrawable(current, headerBackground(bar), 0);
+    }
+
+    /** The bar's background, or the MinimizableActionBar's that a background-less ActionBar sits in. */
+    private static Drawable headerBackground(View bar) {
+        Drawable own = bar.getBackground();
+        ViewParent parent = bar.getParent();
+        if (own == null && parent instanceof View && MINIMIZABLE_ACTION_BAR.equals(parent.getClass().getName())) {
+            return ((View) parent).getBackground();
+        }
+        return own;
     }
 
     /** The legacy ActionBar or ZdsActionBar that is {@code view} or contains it, or null. */
@@ -530,37 +583,36 @@ public final class AccentColor {
     }
 
     /**
-     * Applies the foreground to a whole ZdsActionBar. From ChatView.Pb (after the subtitle color) it
-     * runs again once Pb returns, since Pb clears the subtitle chip background after the hook and
-     * trailing buttons may be swapped meanwhile.
+     * ChatView.Pb (after the subtitle color): applies the foreground to the whole ZdsActionBar, and
+     * again once Pb returns, since Pb clears the subtitle chip background after the hook and trailing
+     * buttons may be swapped meanwhile. Pb also forces white status bar icons before it picks the
+     * background, so the status bar follows here, once the background is known.
      */
     public static void syncHeader(View bar) {
         try {
             if (bar == null || state() == null) return;
             applyHeader(bar);
-            bar.post(() -> applyHeader(bar));
+            bar.post(() -> {
+                applyHeader(bar);
+                applyLightStatusBar(bar);
+            });
         } catch (Throwable failure) {
             swallow("header sync failed", failure);
         }
     }
 
     /**
-     * ZdsActionBar.setMiddleTitleTextColor / setMiddleSubTitleTextColor, before the color is stored.
-     * Only Zalo's white means "foreground on a colored header" (in-app browser on the accent): other
-     * colors are a theme's own (dark text on a white header may equal the black on-header color), so
-     * they pass. The bar's buttons follow once the caller has finished styling it.
+     * ZdsActionBar.setMiddleTitleTextColor / setMiddleSubTitleTextColor, before the color is stored:
+     * {@link #headerTextColor}. When Zalo sets white, the bar's buttons follow once the caller has
+     * finished styling it.
      */
     public static int zdsHeaderTextColor(View bar, int color) {
         try {
-            if (!isWhite(color)) return color;
-            int foreground = headerForeground(bar);
-            if (foreground == STOCK) return color;
-            bar.post(() -> applyHeader(bar));
-            return zdsTextColor(color, foreground);
+            if (isWhite(color) && headerForeground(bar) != STOCK) bar.post(() -> applyHeader(bar));
         } catch (Throwable failure) {
-            swallow("header text color failed", failure);
-            return color;
+            swallow("header sync failed", failure);
         }
+        return headerTextColor(bar, color);
     }
 
     /**
@@ -592,7 +644,7 @@ public final class AccentColor {
             int foreground = headerForeground(subtitle);
             if (foreground == STOCK || isChip(subtitle)) return color;
             tintSubtitleIcon(subtitle, foreground);
-            return zdsTextColor(color, foreground);
+            return foregroundText(color, foreground);
         } catch (Throwable failure) {
             swallow("chat subtitle color failed", failure);
             return color;
@@ -667,7 +719,7 @@ public final class AccentColor {
     private static void recolorText(TextView text, int foreground) {
         if (text == null) return;
         int color = text.getCurrentTextColor();
-        int recolored = zdsTextColor(color, foreground);
+        int recolored = foregroundText(color, foreground);
         if (recolored != color) text.setTextColor(recolored);
     }
 
@@ -675,7 +727,7 @@ public final class AccentColor {
      * Header text color under {@code foreground}: Zalo's white (or text already following the
      * on-header color) takes the foreground, keeping its alpha. Other colors are Zalo's own states.
      */
-    private static int zdsTextColor(int color, int foreground) {
+    private static int foregroundText(int color, int foreground) {
         State current = state();
         if (current == null || foreground == STOCK) return color;
         if (!isWhite(color) && (color & 0xFFFFFF) != (current.onHeader & 0xFFFFFF)) return color;
@@ -695,21 +747,29 @@ public final class AccentColor {
         if (icon != drawables[0]) subtitle.setCompoundDrawables(icon, drawables[1], drawables[2], drawables[3]);
     }
 
-    /** Ids of ZdsActionBar's title/subtitle views, resolved once by name. */
+    /** Ids of header views, resolved once by name. */
     private static final Map<String, Integer> VIEW_IDS = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** A ZdsActionBar title/subtitle by view id: only views already in the bar (its getters would create them). */
+    /**
+     * A header title/subtitle by view id: only views already in the bar (ZdsActionBar's getters
+     * would create them).
+     */
     private static TextView middleText(View bar, String idName) {
+        int id = viewId(bar, idName);
+        View view = id == 0 ? null : bar.findViewById(id);
+        return view instanceof TextView ? (TextView) view : null;
+    }
+
+    private static int viewId(View view, String idName) {
         Integer id = VIEW_IDS.get(idName);
         if (id == null) {
-            Context context = bar.getContext();
+            Context context = view.getContext();
             int found = context.getResources().getIdentifier(idName, "id", context.getPackageName());
             if (found == 0) found = context.getResources().getIdentifier(idName, "id", ORIGINAL_PACKAGE);
             id = found;
             VIEW_IDS.put(idName, id);
         }
-        View view = id == 0 ? null : bar.findViewById(id);
-        return view instanceof TextView ? (TextView) view : null;
+        return id;
     }
 
     /**
@@ -824,6 +884,49 @@ public final class AccentColor {
     }
 
     // ==================== status bar ====================
+
+    /** Dark status bar icons belong over a header that gets the dark on-header foreground. */
+    private static boolean wantsLightStatusBar(View bar) {
+        State current = state();
+        return current != null && headerForeground(bar) == current.onHeader;
+    }
+
+    /**
+     * In-app browser (ZaloWebView.g9): its accent paths request white status bar icons
+     * ({@code Boolean.FALSE}); over a light accent header they become dark ({@code TRUE}).
+     */
+    public static Boolean lightStatusBarOnHeader(View bar, Boolean original) {
+        try {
+            return wantsLightStatusBar(bar) ? Boolean.TRUE : original;
+        } catch (Throwable failure) {
+            swallow("status bar request failed", failure);
+            return original;
+        }
+    }
+
+    /** The chat screen's one-shot status bar call (dsp.f(false) in Pb), redone for the accent header. */
+    @TargetApi(30)
+    private static void applyLightStatusBar(View bar) {
+        try {
+            if (!isSupported() || !wantsLightStatusBar(bar)) return;
+            Window window = window(bar.getContext());
+            WindowInsetsController controller = window == null ? null : window.getInsetsController();
+            if (controller == null) return;
+            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+            controller.setSystemBarsAppearance(light, light);
+        } catch (Throwable failure) {
+            swallow("status bar update failed", failure);
+        }
+    }
+
+    private static Window window(Context context) {
+        for (int depth = 0; context != null && depth < 8; depth++) {
+            if (context instanceof Activity) return ((Activity) context).getWindow();
+            if (!(context instanceof ContextWrapper)) return null;
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        return null;
+    }
 
     /** Main screen: with no explicit request, the status bar icons follow the light header. */
     public static boolean defaultLightStatusBar(boolean original) {

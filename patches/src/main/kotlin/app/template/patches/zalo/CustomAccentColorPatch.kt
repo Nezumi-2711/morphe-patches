@@ -50,6 +50,8 @@ private const val ACTION_BAR_MENU_ITEM = "Lcom/zing/zalo/zview/actionbar/ActionB
 private const val CHAT_VIEW = "Lcom/zing/zalo/ui/chat/ChatView;"
 private const val CHAT_HEADER_BUTTON = "Lcom/zing/zalo/ui/chat/actionbar/ChatViewActionBarButton;"
 private const val ZDS_ACTION_BAR = "Lcom/zing/zalo/zdesign/component/header/ZdsActionBar;"
+private const val ZALO_WEB_VIEW = "Lcom/zing/zalo/ui/zviews/ZaloWebView;"
+private const val MINIMIZABLE_ACTION_BAR = "Lcom/zing/zalo/zview/actionbar/MinimizableActionBar;"
 private const val ROBOTO_TEXT_VIEW = "Lcom/zing/zalo/ui/widget/RobotoTextView;"
 private const val PARSE_COLOR = "Landroid/graphics/Color;->parseColor(Ljava/lang/String;)I"
 private const val RED_DOT_IMAGE_BUTTON = "Lcom/zing/zalo/uicomponents/reddot/RedDotImageButton;"
@@ -331,6 +333,33 @@ private val ZdsTitleColorFingerprint = ZdsHeaderTextColorFingerprint("setMiddleT
 private val ZdsSubtitleColorFingerprint = ZdsHeaderTextColorFingerprint("setMiddleSubTitleTextColor")
 
 /**
+ * In-app browser header styling (ZaloWebView `g9()`): ZDS header (`d3.a`) or legacy ActionBar (`I`,
+ * inside MinimizableActionBar `Z2`), each with a white-page path (`ActionBarInAppBrowserColor`,
+ * status bar request TRUE) and an accent path (`stencil_bg_action_bar`, white text, request FALSE).
+ * Matched: the ZDS bar read, the ZDS accent path's `dsp.m(Boolean.FALSE)`, the legacy bar read, and
+ * the legacy accent path's `dsp.m(Boolean.FALSE)`; both paths then reach `f6()` and `return-void`.
+ */
+private object WebHeaderStyleFingerprint : Fingerprint(
+    definingClass = ZALO_WEB_VIEW,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = emptyList(),
+    filters = listOf(
+        fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = ZALO_WEB_VIEW, location = MatchFirst()),
+        fieldAccess(opcode = Opcode.IGET_OBJECT, type = ZDS_ACTION_BAR),
+        methodCall(definingClass = ZDS_ACTION_BAR, name = "setMiddleSubTitleTextColor"),
+        fieldAccess(opcode = Opcode.SGET_OBJECT, definingClass = "Ljava/lang/Boolean;", name = "FALSE"),
+        methodCall(parameters = listOf("Ljava/lang/Boolean;"), returnType = "V", location = MatchAfterImmediately()),
+        fieldAccess(opcode = Opcode.IGET_OBJECT, type = ACTION_BAR),
+        fieldAccess(opcode = Opcode.IGET_OBJECT, type = MINIMIZABLE_ACTION_BAR),
+        methodCall(definingClass = "Landroid/view/View;", name = "setBackgroundResource"),
+        methodCall(definingClass = ACTION_BAR, name = "setSubTitleColor"),
+        fieldAccess(opcode = Opcode.SGET_OBJECT, definingClass = "Ljava/lang/Boolean;", name = "FALSE"),
+        methodCall(parameters = listOf("Ljava/lang/Boolean;"), returnType = "V", location = MatchAfterImmediately()),
+    ),
+)
+
+/**
  * ChatViewActionBarButton.setIconDrawable / setIconResId (call, video, menu): set the icon, tint it
  * with `btn_icon_tertiary_alpha` (white), then `e()`, `requestLayout()`, `return-void`.
  */
@@ -476,6 +505,7 @@ val customAccentColorPatch = patch(
         check(ChatSubtitleIconFingerprint.matchAll(1..1).size == 1)
         check(ZdsTitleColorFingerprint.matchAll(1..1).size == 1)
         check(ZdsSubtitleColorFingerprint.matchAll(1..1).size == 1)
+        check(WebHeaderStyleFingerprint.matchAll(1..1).size == 1)
         check(ChatHeaderButtonDrawableFingerprint.matchAll(1..1).size == 1)
         check(ChatHeaderButtonResIdFingerprint.matchAll(1..1).size == 1)
         check(ZinstantImageTintFingerprint.matchAll(1..1).size == 1)
@@ -486,6 +516,7 @@ val customAccentColorPatch = patch(
         hookHeaderButtons()
         hookChatHeader()
         hookZdsHeaderText()
+        hookWebHeader()
         hookZinstantTint()
         hookTabIcons()
         hookStatusBar()
@@ -681,6 +712,47 @@ private fun hookZdsHeaderText() {
         """.trimIndent())
         registerHooks(PatchId.CUSTOM_ACCENT_COLOR, method)
     }
+}
+
+/**
+ * In-app browser header on the accent: both accent paths' status bar request (FALSE, white icons)
+ * goes through the header rule, and the legacy path syncs its bar (title/subtitle set white on the
+ * views, white icons set in code). The ZDS path's text and buttons are covered by the ZDS setters.
+ */
+private fun hookWebHeader() {
+    val method = WebHeaderStyleFingerprint.method
+    val matches = WebHeaderStyleFingerprint.instructionMatches
+    val original = WebHeaderStyleFingerprint.originalMethod.implementation!!.instructions.toList()
+    fun field(index: Int) = matches[index].getInstruction<ReferenceInstruction>().reference as FieldReference
+    // Scratch: the highest local (FeatureId / text colors earlier), dead at both sites: each request is
+    // followed directly by f6() (its own copy per path) and return-void.
+    val scratch = method.implementation!!.registerCount - 2
+    val targets = branchTargets(original)
+    val finish = original[original.size - 2] as ReferenceInstruction // f6(), then return-void
+    check(scratch < 16 && original.last().opcode == Opcode.RETURN_VOID && finish.opcode == Opcode.INVOKE_VIRTUAL) {
+        "Accent color: ZaloWebView.${method.name} no longer ends with f6() and return-void"
+    }
+
+    // Filter indexes: legacy FALSE request (9) with its bar I (5); ZDS FALSE request (3) with d3.a (0, 1).
+    // Legacy first: it is the higher index.
+    for ((request, bar) in listOf(9 to listOf(5), 3 to listOf(0, 1))) {
+        val flag = matches[request].getInstruction<OneRegisterInstruction>().registerA
+        val call = matches[request + 1]
+        val next = original[call.index + 1]
+        check(call.getInstruction<FiveRegisterInstruction>().registerD == flag && call.index !in targets &&
+            (next as? ReferenceInstruction)?.reference == finish.reference) {
+            "Accent color: unexpected status bar request in ZaloWebView.${method.name} at ${call.index}"
+        }
+        val smali = bar.mapIndexed { step, index ->
+            "iget-object v$scratch, ${if (step == 0) "p0" else "v$scratch"}, ${field(index)}"
+        } + listOfNotNull(
+            "invoke-static {v$scratch}, $ACCENT_COLOR->syncActionBar(Landroid/view/View;)V".takeIf { request == 9 },
+            "invoke-static {v$scratch, v$flag}, $ACCENT_COLOR->lightStatusBarOnHeader(Landroid/view/View;Ljava/lang/Boolean;)Ljava/lang/Boolean;",
+            "move-result-object v$flag",
+        )
+        method.addInstructions(call.index, smali.joinToString("\n"))
+    }
+    registerHooks(PatchId.CUSTOM_ACCENT_COLOR, method)
 }
 
 /** Zinstant image tints: brand blues follow the accent. */
