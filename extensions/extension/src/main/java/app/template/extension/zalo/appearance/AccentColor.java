@@ -86,7 +86,7 @@ public final class AccentColor {
 
     // ==================== chosen colors ====================
 
-    /** The saved choice, or null for Zalo's own colors. */
+    /** The saved choice, or null for Zalo's own colors (none stored, or the switch is off). */
     static final class Choice {
         final int accent;
         final boolean customEnd;
@@ -102,6 +102,7 @@ public final class AccentColor {
             if (context == null) return null;
             SharedPreferences prefs = NezumiPrefs.of(context);
             if (!prefs.contains(NezumiPrefs.ACCENT_COLOR)) return null;
+            if (!prefs.getBoolean(NezumiPrefs.ACCENT_ENABLED, prefs.contains(NezumiPrefs.ACCENT_COLOR))) return null;
             int accent = NezumiPrefs.integer(context, NezumiPrefs.ACCENT_COLOR, AccentPalette.ZALO_BLUE);
             boolean custom = prefs.getBoolean(NezumiPrefs.ACCENT_HEADER_END_CUSTOM, false);
             int end = NezumiPrefs.integer(context, NezumiPrefs.ACCENT_HEADER_END, AccentPalette.autoHeaderEnd(accent));

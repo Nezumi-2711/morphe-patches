@@ -96,6 +96,11 @@ public final class NezumiPrefs {
     public static final String APP_ICON = "app_icon";
     /** Accent color (opaque ARGB int); absent means Zalo's own blue and no accent resources at all. */
     public static final String ACCENT_COLOR = "accent_color";
+    /**
+     * "Custom accent color" switch. Off keeps the stored colors but shows Zalo's own. When absent it
+     * defaults to whether {@link #ACCENT_COLOR} is stored, so existing users stay on.
+     */
+    public static final String ACCENT_ENABLED = "accent_enabled";
     /** Light header gradient end (opaque ARGB int), used while {@link #ACCENT_HEADER_END_CUSTOM} is on. */
     public static final String ACCENT_HEADER_END = "accent_header_end";
     /** Header end follows {@link #ACCENT_HEADER_END} instead of being derived from the accent ("Auto"). */
