@@ -38,7 +38,10 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 import app.template.extension.zalo.appearance.AccentColor;
 import app.template.extension.zalo.appearance.CustomFont;
@@ -62,6 +65,12 @@ public final class ZaloUi {
     private static final int ROW_DIVIDER_KEY = 0x7E4E5A02;
 
     private static final int ROW_ANIMATOR_KEY = 0x7E4E5A03;
+
+    private static final int ROW_ICON_KEY = 0x7E4E5A04;
+
+    /** Drawables made by {@link #zdsIcon}: child rows re-tint only these, not swatches or avatars. */
+    private static final Set<Drawable> ZDS_ICONS = Collections.synchronizedSet(
+        Collections.newSetFromMap(new WeakHashMap<>()));
 
     private static final int CHILD_SLIDE_DP = 12;
 
@@ -212,6 +221,7 @@ public final class ZaloUi {
             LinearLayout.LayoutParams leadingParams = new LinearLayout.LayoutParams(dp(context, 24), dp(context, 24));
             leadingParams.rightMargin = dp(context, 18);
             content.addView(leading, leadingParams);
+            wrapper.setTag(ROW_ICON_KEY, leading);
         }
         TextView text = nativeTitle == null ? label(context, title, darkMode) : new TextView(context);
         if (nativeTitle != null) {
@@ -331,9 +341,10 @@ public final class ZaloUi {
      * Adds a container to {@code list} that links a parent row with its dependent rows: add the rows
      * to it with {@link #toggleRow}. While more than one of its rows is visible, a blue bar runs down
      * the left edge and the dividers between the linked rows are hidden (see {@link #trimGroupDividers}).
+     * Every row after the first is drawn as a child row (see {@link #styleChildRow}).
      */
     public static LinearLayout linkedRows(LinearLayout list, Context context, boolean darkMode) {
-        LinkedRows group = new LinkedRows(context, accentColor(darkMode));
+        LinkedRows group = new LinkedRows(context, accentColor(darkMode), darkMode);
         list.addView(group, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return group;
@@ -344,12 +355,20 @@ public final class ZaloUi {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path bar = new Path();
         private final RectF bounds = new RectF();
+        private final boolean darkMode;
         private boolean linked;
 
-        LinkedRows(Context context, int color) {
+        LinkedRows(Context context, int color, boolean darkMode) {
             super(context);
+            this.darkMode = darkMode;
             setOrientation(VERTICAL);
             paint.setColor(color);
+        }
+
+        @Override
+        public void onViewAdded(View child) {
+            super.onViewAdded(child);
+            if (indexOfChild(child) >= 1) styleChildRow(child, darkMode);
         }
 
         void setLinked(boolean value) {
@@ -369,6 +388,35 @@ public final class ZaloUi {
             bar.addRoundRect(bounds, new float[] { 0, 0, width, width, width, width, 0, 0 }, Path.Direction.CW);
             canvas.drawPath(bar, paint);
         }
+    }
+
+    /**
+     * Restyles a {@link #row} as a dependent row under its parent: the content is indented 58dp so the
+     * icon starts where the parent's title starts, the icon shrinks to 20dp with a 14dp gap, and Zalo
+     * icons from {@link #zdsIcon} turn the muted secondary colour (other drawables keep their colours).
+     * Views that are not rows are left alone.
+     */
+    private static void styleChildRow(View row, boolean darkMode) {
+        Object title = row.getTag(ROW_TITLE_KEY);
+        if (!(title instanceof View) || !(((View) title).getParent() instanceof ViewGroup)) return;
+        Context context = row.getContext();
+        ViewGroup content = (ViewGroup) ((View) title).getParent();
+        content.setPadding(dp(context, 58), content.getPaddingTop(), content.getPaddingRight(),
+            content.getPaddingBottom());
+        Object icon = row.getTag(ROW_ICON_KEY);
+        if (!(icon instanceof View)) return;
+        View leading = (View) icon;
+        ViewGroup.LayoutParams params = leading.getLayoutParams();
+        if (params != null) {
+            params.width = dp(context, 20);
+            params.height = dp(context, 20);
+            if (params instanceof ViewGroup.MarginLayoutParams) {
+                ((ViewGroup.MarginLayoutParams) params).rightMargin = dp(context, 14);
+            }
+            leading.setLayoutParams(params);
+        }
+        Drawable drawable = leading.getBackground();
+        if (drawable != null && ZDS_ICONS.contains(drawable)) drawable.setTint(secondaryText(darkMode));
     }
 
     /**
@@ -503,6 +551,7 @@ public final class ZaloUi {
             if (icon == null) return null;
             icon = icon.mutate();
             icon.setTint(accentColor(darkMode));
+            ZDS_ICONS.add(icon);
             return icon;
         } catch (RuntimeException failure) {
             NezumiLog.swallowedOnce(Patch.CORE, "ZaloUi", "icon " + name + " unavailable", failure);
