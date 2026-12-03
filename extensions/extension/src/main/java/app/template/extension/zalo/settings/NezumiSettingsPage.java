@@ -20,6 +20,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import app.template.extension.zalo.appearance.AccentColor;
@@ -398,125 +400,6 @@ public final class NezumiSettingsPage {
         if ((features & (FEATURE_CALL_RECORDING | FEATURE_CALL_BACKGROUND)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Cuộc gọi" : "Calls", darkMode);
         }
-        if ((features & FEATURE_CALL_RECORDING) != 0) {
-            ZaloUi.toggleRow(list, context, vietnamese ? "Hiện nút ghi âm" : "Show record button", "call",
-                prefs.getBoolean(NezumiPrefs.CALL_RECORDING, true), darkMode,
-                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING, checked).apply());
-            String progressLabel = vietnamese ? "Hiện tiến trình xử lý bản ghi" : "Show recording progress";
-            View progressRow = ZaloUi.toggleRow(list, context, progressLabel, "info_circle",
-                prefs.getBoolean(NezumiPrefs.CALL_RECORDING_PROGRESS, true), darkMode,
-                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_PROGRESS, checked).apply());
-            ZaloUi.setRowNote(ZaloUi.rowTitle(progressRow), progressLabel, vietnamese
-                ? "Popup khi lưu và gửi bản ghi cuộc gọi. Tắt để chỉ hiện thông báo ngắn như trước"
-                : "Popup while a call recording is saved and sent. Off shows the short toasts as before", darkMode);
-            String audioFormatTitle = vietnamese ? "Định dạng âm thanh" : "Audio format";
-            View audioFormat = ZaloUi.row(context, audioFormatTitle, ZaloUi.zdsIcon(context, "mic", darkMode), true, darkMode, null);
-            TextView audioFormatLabel = ZaloUi.rowTitle(audioFormat);
-            Runnable updateAudioFormat = () -> {
-                boolean[] warning = { false };
-                String note = AudioFormatDialog.summary(context, vietnamese, warning);
-                ZaloUi.setRowNote(audioFormatLabel, audioFormatTitle, note,
-                    warning[0] ? CodecChoice.WARNING : ZaloUi.secondaryText(darkMode));
-            };
-            audioFormat.setOnClickListener(view -> AudioFormatDialog.show(context, darkMode, vietnamese, updateAudioFormat));
-            list.addView(audioFormat);
-            updateAudioFormat.run();
-            boolean autoRecord = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO, false);
-            LinearLayout autoGroup = ZaloUi.linkedRows(list, context, darkMode);
-            View[] autoChildren = { null, null };
-            ZaloUi.toggleRow(autoGroup, context, vietnamese ? "Tự động ghi âm cuộc gọi" : "Auto-record calls", "mic",
-                autoRecord, darkMode, (button, checked) -> {
-                    prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO, checked).apply();
-                    for (View child : autoChildren) {
-                        if (child != null) ZaloUi.setChildRowVisible(list, child, checked, true);
-                    }
-                });
-            autoChildren[0] = ZaloUi.toggleRow(autoGroup, context, vietnamese ? "Cuộc gọi thoại" : "Voice calls", "call",
-                prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VOICE, true), darkMode,
-                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VOICE, checked).apply());
-            autoChildren[1] = ZaloUi.toggleRow(autoGroup, context, vietnamese ? "Cuộc gọi video" : "Video calls", "video",
-                prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VIDEO, true), darkMode,
-                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VIDEO, checked).apply());
-            for (View child : autoChildren) child.setVisibility(autoRecord ? View.VISIBLE : View.GONE);
-            boolean videoRecord = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_VIDEO, true);
-            LinearLayout videoGroup = ZaloUi.linkedRows(list, context, darkMode);
-            View[] qualityItem = { null };
-            String videoLabel = vietnamese ? "Ghi hình video call" : "Record video of video calls";
-            View videoRow = ZaloUi.toggleRow(videoGroup, context, videoLabel, "video", videoRecord, darkMode,
-                (button, checked) -> {
-                    prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_VIDEO, checked).apply();
-                    if (qualityItem[0] != null) ZaloUi.setChildRowVisible(list, qualityItem[0], checked, true);
-                });
-            ZaloUi.setRowNote(ZaloUi.rowTitle(videoRow), videoLabel, vietnamese
-                ? "Lưu mp4 có hình và tiếng, chỉ ghi khi đang mở màn hình cuộc gọi. Có thể gây giật lag trên máy yếu. Tắt để chỉ ghi âm"
-                : "Saves an mp4 with picture and sound, only while the call screen is open. May lag on weak phones. Off records audio only", darkMode);
-            String qualityTitle = vietnamese ? "Chất lượng video" : "Video quality";
-            View quality = ZaloUi.row(context, qualityTitle, ZaloUi.zdsIcon(context, "video", darkMode), true, darkMode, null);
-            TextView qualityLabel = ZaloUi.rowTitle(quality);
-            Runnable updateQuality = () -> {
-                boolean[] warning = { false };
-                String note = VideoQualityDialog.summary(context, vietnamese, warning);
-                ZaloUi.setRowNote(qualityLabel, qualityTitle, note,
-                    warning[0] ? CodecChoice.WARNING : ZaloUi.secondaryText(darkMode));
-            };
-            quality.setOnClickListener(view -> VideoQualityDialog.show(context, darkMode, vietnamese, updateQuality));
-            videoGroup.addView(quality);
-            qualityItem[0] = quality;
-            updateQuality.run();
-            quality.setVisibility(videoRecord ? View.VISIBLE : View.GONE);
-            boolean autoSend = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO_SEND, false);
-            LinearLayout sendGroup = ZaloUi.linkedRows(list, context, darkMode);
-            View[] deleteItem = { null };
-            String autoSendLabel = vietnamese ? "Tự động gửi bản ghi cho người nhận" : "Auto-send recording to the other person";
-            View autoSendRow = ZaloUi.toggleRow(sendGroup, context, autoSendLabel, "share", autoSend, darkMode,
-                (button, checked) -> {
-                    prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO_SEND, checked).apply();
-                    if (deleteItem[0] != null) ZaloUi.setChildRowVisible(list, deleteItem[0], checked, true);
-                });
-            ZaloUi.setRowNote(ZaloUi.rowTitle(autoSendRow), autoSendLabel,
-                vietnamese ? "Gửi dạng file vào cuộc trò chuyện khi kết thúc cuộc gọi" : "Sent as a file to your chat when the call ends", darkMode);
-            String deleteLabel = vietnamese ? "Xóa bản ghi trên máy sau khi gửi" : "Delete recording after sending";
-            deleteItem[0] = ZaloUi.toggleRow(sendGroup, context, deleteLabel, "delete",
-                prefs.getBoolean(NezumiPrefs.CALL_RECORDING_DELETE_AFTER_SEND, false), darkMode,
-                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_DELETE_AFTER_SEND, checked).apply());
-            ZaloUi.setRowNote(ZaloUi.rowTitle(deleteItem[0]), deleteLabel,
-                vietnamese ? "Chỉ xóa khi đã gửi thành công" : "Only after the send succeeds", darkMode);
-            deleteItem[0].setVisibility(autoSend ? View.VISIBLE : View.GONE);
-            String saveFolderTitle = vietnamese ? "Thư mục lưu bản ghi" : "Recordings folder";
-            View saveFolder = ZaloUi.row(context, saveFolderTitle, ZaloUi.zdsIcon(context, "my_documents", darkMode),
-                true, darkMode, null);
-            TextView saveFolderLabel = ZaloUi.rowTitle(saveFolder);
-            View resetFolder = ZaloUi.row(context, vietnamese ? "Dùng thư mục mặc định" : "Use default folder",
-                ZaloUi.zdsIcon(context, "auto_counter_clockwise", darkMode), false, darkMode, null);
-            Runnable updateFolder = () -> {
-                String custom = RecordingFolder.describe(context);
-                String note = custom != null ? custom
-                    : "Music/ + Movies/ZaloRecordings" + (vietnamese ? " (mặc định)" : " (default)");
-                ZaloUi.setRowNote(saveFolderLabel, saveFolderTitle, note, custom != null
-                    ? ZaloUi.accentColor(darkMode) : (ZaloUi.secondaryText(darkMode)));
-                resetFolder.setVisibility(custom != null ? View.VISIBLE : View.GONE);
-                ZaloUi.trimGroupDividers(list);
-            };
-            saveFolder.setOnClickListener(view -> {
-                if (!RecordingFolder.pick(context, updateFolder)) {
-                    Toast.makeText(context, vietnamese ? "Không thể mở trình chọn thư mục" : "Cannot open folder picker",
-                        Toast.LENGTH_SHORT).show();
-                }
-            });
-            resetFolder.setOnClickListener(view -> {
-                RecordingFolder.reset(context);
-                updateFolder.run();
-                Toast.makeText(context, vietnamese ? "Đã quay về thư mục mặc định" : "Back to the default folder",
-                    Toast.LENGTH_SHORT).show();
-            });
-            list.addView(saveFolder);
-            list.addView(resetFolder);
-            updateFolder.run();
-            View folder = ZaloUi.row(context, vietnamese ? "Mở thư mục bản ghi" : "Open recordings folder",
-                ZaloUi.zdsIcon(context, "grid_view", darkMode), true, darkMode, null);
-            folder.setOnClickListener(view -> CallRecorder.openFolder(context));
-            list.addView(folder);
-        }
         if ((features & FEATURE_CALL_BACKGROUND) != 0) {
             String callBackgroundLabel = vietnamese ? "Nền đen cho màn hình cuộc gọi" : "True-black call screen";
             String callBackgroundNote = vietnamese ? "Chỉ áp dụng khi dùng giao diện tối" : "Dark theme only";
@@ -525,6 +408,7 @@ public final class NezumiSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.TRUE_BLACK_CALL_SCREEN, checked).apply());
             ZaloUi.setRowNote(ZaloUi.rowTitle(callBackground), callBackgroundLabel, callBackgroundNote, darkMode);
         }
+        if ((features & FEATURE_CALL_RECORDING) != 0) addCallRecordingRows(list, context, prefs, darkMode, vietnamese);
         if ((features & FEATURE_ZVAULT) != 0) ZVaultSettings.addRows(list, context, darkMode, vietnamese);
         // Always present with the page, not gated by a feature bit.
         try {
@@ -718,6 +602,161 @@ public final class NezumiSettingsPage {
 
     private static void openLink(Context context, String url) {
         Browser.open(context, url, Patch.CORE);
+    }
+
+    /**
+     * Call recording rows of the "Calls" group: the record button, auto-record with its voice/video
+     * children, then the recording options. The options only show while recording can happen (record
+     * button shown or auto-record on); hidden rows keep their stored values.
+     */
+    private static void addCallRecordingRows(LinearLayout list, Context context, SharedPreferences prefs,
+            boolean darkMode, boolean vietnamese) {
+        List<View> options = new ArrayList<>();
+        Runnable updateOptions = () -> {
+            boolean recording = prefs.getBoolean(NezumiPrefs.CALL_RECORDING, true)
+                || prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO, false);
+            for (View option : options) ZaloUi.setChildRowVisible(list, option, recording, true);
+        };
+        ZaloUi.toggleRow(list, context, vietnamese ? "Hiện nút ghi âm" : "Show record button", "mic",
+            prefs.getBoolean(NezumiPrefs.CALL_RECORDING, true), darkMode,
+            (button, checked) -> {
+                prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING, checked).apply();
+                updateOptions.run();
+            });
+        boolean autoRecord = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO, false);
+        LinearLayout autoGroup = ZaloUi.linkedRows(list, context, darkMode);
+        View[] autoChildren = { null, null };
+        ZaloUi.toggleRow(autoGroup, context, vietnamese ? "Tự động ghi âm cuộc gọi" : "Auto-record calls", "auto_clockwise",
+            autoRecord, darkMode, (button, checked) -> {
+                prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO, checked).apply();
+                for (View child : autoChildren) {
+                    if (child != null) ZaloUi.setChildRowVisible(list, child, checked, true);
+                }
+                updateOptions.run();
+            });
+        autoChildren[0] = ZaloUi.toggleRow(autoGroup, context, vietnamese ? "Cuộc gọi thoại" : "Voice calls", "call",
+            prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VOICE, true), darkMode,
+            (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VOICE, checked).apply());
+        autoChildren[1] = ZaloUi.toggleRow(autoGroup, context, vietnamese ? "Cuộc gọi video" : "Video calls", "video",
+            prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VIDEO, true), darkMode,
+            (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO_VIDEO, checked).apply());
+        for (View child : autoChildren) child.setVisibility(autoRecord ? View.VISIBLE : View.GONE);
+
+        // Recording options.
+        String audioFormatTitle = vietnamese ? "Định dạng âm thanh" : "Audio format";
+        View audioFormat = ZaloUi.row(context, audioFormatTitle, ZaloUi.zdsIcon(context, "voice_to_text", darkMode), true,
+            darkMode, null);
+        TextView audioFormatLabel = ZaloUi.rowTitle(audioFormat);
+        Runnable updateAudioFormat = () -> {
+            boolean[] warning = { false };
+            String note = AudioFormatDialog.summary(context, vietnamese, warning);
+            ZaloUi.setRowNote(audioFormatLabel, audioFormatTitle, note,
+                warning[0] ? CodecChoice.WARNING : ZaloUi.secondaryText(darkMode));
+        };
+        audioFormat.setOnClickListener(view -> AudioFormatDialog.show(context, darkMode, vietnamese, updateAudioFormat));
+        list.addView(audioFormat);
+        updateAudioFormat.run();
+        options.add(audioFormat);
+
+        boolean videoRecord = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_VIDEO, true);
+        LinearLayout videoGroup = ZaloUi.linkedRows(list, context, darkMode);
+        View[] qualityItem = { null };
+        String videoLabel = vietnamese ? "Ghi hình video call" : "Record video of video calls";
+        View videoRow = ZaloUi.toggleRow(videoGroup, context, videoLabel, "video", videoRecord, darkMode,
+            (button, checked) -> {
+                prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_VIDEO, checked).apply();
+                if (qualityItem[0] != null) ZaloUi.setChildRowVisible(list, qualityItem[0], checked, true);
+            });
+        ZaloUi.setRowNote(ZaloUi.rowTitle(videoRow), videoLabel, vietnamese
+            ? "Lưu mp4 có hình và tiếng, chỉ ghi khi đang mở màn hình cuộc gọi. Có thể gây giật lag trên máy yếu. Tắt để chỉ ghi âm"
+            : "Saves an mp4 with picture and sound, only while the call screen is open. May lag on weak phones. Off records audio only", darkMode);
+        String qualityTitle = vietnamese ? "Chất lượng video" : "Video quality";
+        View quality = ZaloUi.row(context, qualityTitle, ZaloUi.zdsIcon(context, "setting", darkMode), true, darkMode, null);
+        TextView qualityLabel = ZaloUi.rowTitle(quality);
+        Runnable updateQuality = () -> {
+            boolean[] warning = { false };
+            String note = VideoQualityDialog.summary(context, vietnamese, warning);
+            ZaloUi.setRowNote(qualityLabel, qualityTitle, note,
+                warning[0] ? CodecChoice.WARNING : ZaloUi.secondaryText(darkMode));
+        };
+        quality.setOnClickListener(view -> VideoQualityDialog.show(context, darkMode, vietnamese, updateQuality));
+        videoGroup.addView(quality);
+        qualityItem[0] = quality;
+        updateQuality.run();
+        quality.setVisibility(videoRecord ? View.VISIBLE : View.GONE);
+        options.add(videoGroup);
+
+        boolean autoSend = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO_SEND, false);
+        LinearLayout sendGroup = ZaloUi.linkedRows(list, context, darkMode);
+        View[] deleteItem = { null };
+        String autoSendLabel = vietnamese ? "Tự động gửi bản ghi cho người nhận" : "Auto-send recording to the other person";
+        View autoSendRow = ZaloUi.toggleRow(sendGroup, context, autoSendLabel, "share", autoSend, darkMode,
+            (button, checked) -> {
+                prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_AUTO_SEND, checked).apply();
+                if (deleteItem[0] != null) ZaloUi.setChildRowVisible(list, deleteItem[0], checked, true);
+            });
+        ZaloUi.setRowNote(ZaloUi.rowTitle(autoSendRow), autoSendLabel,
+            vietnamese ? "Gửi dạng file vào cuộc trò chuyện khi kết thúc cuộc gọi" : "Sent as a file to your chat when the call ends", darkMode);
+        String deleteLabel = vietnamese ? "Xóa bản ghi trên máy sau khi gửi" : "Delete recording after sending";
+        deleteItem[0] = ZaloUi.toggleRow(sendGroup, context, deleteLabel, "delete",
+            prefs.getBoolean(NezumiPrefs.CALL_RECORDING_DELETE_AFTER_SEND, false), darkMode,
+            (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_DELETE_AFTER_SEND, checked).apply());
+        ZaloUi.setRowNote(ZaloUi.rowTitle(deleteItem[0]), deleteLabel,
+            vietnamese ? "Chỉ xóa khi đã gửi thành công" : "Only after the send succeeds", darkMode);
+        deleteItem[0].setVisibility(autoSend ? View.VISIBLE : View.GONE);
+        options.add(sendGroup);
+
+        String progressLabel = vietnamese ? "Hiện tiến trình xử lý bản ghi" : "Show recording progress";
+        View progressRow = ZaloUi.toggleRow(list, context, progressLabel, "info_circle",
+            prefs.getBoolean(NezumiPrefs.CALL_RECORDING_PROGRESS, true), darkMode,
+            (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_PROGRESS, checked).apply());
+        ZaloUi.setRowNote(ZaloUi.rowTitle(progressRow), progressLabel, vietnamese
+            ? "Popup khi lưu và gửi bản ghi cuộc gọi. Tắt để chỉ hiện thông báo ngắn như trước"
+            : "Popup while a call recording is saved and sent. Off shows the short toasts as before", darkMode);
+        options.add(progressRow);
+
+        String saveFolderTitle = vietnamese ? "Thư mục lưu bản ghi" : "Recordings folder";
+        View saveFolder = ZaloUi.row(context, saveFolderTitle, ZaloUi.zdsIcon(context, "my_documents", darkMode),
+            true, darkMode, null);
+        TextView saveFolderLabel = ZaloUi.rowTitle(saveFolder);
+        View resetFolder = ZaloUi.row(context, vietnamese ? "Dùng thư mục mặc định" : "Use default folder",
+            ZaloUi.zdsIcon(context, "auto_counter_clockwise", darkMode), false, darkMode, null);
+        Runnable updateFolder = () -> {
+            String custom = RecordingFolder.describe(context);
+            String note = custom != null ? custom
+                : "Music/ + Movies/ZaloRecordings" + (vietnamese ? " (mặc định)" : " (default)");
+            ZaloUi.setRowNote(saveFolderLabel, saveFolderTitle, note, custom != null
+                ? ZaloUi.accentColor(darkMode) : (ZaloUi.secondaryText(darkMode)));
+            resetFolder.setVisibility(custom != null ? View.VISIBLE : View.GONE);
+            ZaloUi.trimGroupDividers(list);
+        };
+        saveFolder.setOnClickListener(view -> {
+            if (!RecordingFolder.pick(context, updateFolder)) {
+                Toast.makeText(context, vietnamese ? "Không thể mở trình chọn thư mục" : "Cannot open folder picker",
+                    Toast.LENGTH_SHORT).show();
+            }
+        });
+        resetFolder.setOnClickListener(view -> {
+            RecordingFolder.reset(context);
+            updateFolder.run();
+            Toast.makeText(context, vietnamese ? "Đã quay về thư mục mặc định" : "Back to the default folder",
+                Toast.LENGTH_SHORT).show();
+        });
+        LinearLayout folderGroup = ZaloUi.linkedRows(list, context, darkMode);
+        folderGroup.addView(saveFolder);
+        folderGroup.addView(resetFolder);
+        updateFolder.run();
+        options.add(folderGroup);
+
+        View folder = ZaloUi.row(context, vietnamese ? "Mở thư mục bản ghi" : "Open recordings folder",
+            ZaloUi.zdsIcon(context, "grid_view", darkMode), true, darkMode, null);
+        folder.setOnClickListener(view -> CallRecorder.openFolder(context));
+        list.addView(folder);
+        options.add(folder);
+
+        // First render: plain visibility, the page is not attached yet so nothing animates.
+        boolean recording = prefs.getBoolean(NezumiPrefs.CALL_RECORDING, true) || autoRecord;
+        for (View option : options) option.setVisibility(recording ? View.VISIBLE : View.GONE);
     }
 
     private static View addLiquidGlassCustomizeRow(LinearLayout group, Context context, boolean darkMode, boolean vietnamese) {
