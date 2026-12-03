@@ -89,6 +89,7 @@ final class RecordingSaver {
         long when;
         long minDurationMs;
         long peerUid;          // the call peer's Zalo uid, or 0 when unknown
+        RecordingProgress.Job progress; // what the progress popup shows for this recording
     }
 
     /**
@@ -99,12 +100,14 @@ final class RecordingSaver {
      */
     static void save(Job job) {
         Context context = ZaloEnv.appContext(Patch.CALL_RECORDING);
+        RecordingProgress.Job progress = job.progress;
         File wav = job.wav;
         boolean haveWav = wav != null && wav.isFile();
         if (context == null || (!haveWav && job.video == null)) {
             NezumiLog.w(Patch.CALL_RECORDING, TAG, "nothing to save");
             deleteAll(wav, job.video);
-            CallRecorder.toast("Không có dữ liệu ghi âm");
+            progress.noData();
+            RecordingProgressUi.toastIfHidden("Không có dữ liệu ghi âm");
             return;
         }
         Wav info = null;
@@ -125,25 +128,30 @@ final class RecordingSaver {
             if (durationMs < job.minDurationMs) {
                 NezumiLog.i(Patch.CALL_RECORDING, TAG, "too short (" + durationMs + " ms), dropped");
                 deleteAll(wav, job.video);
+                progress.dropped();
                 return;
             }
         } else if (job.recordedMs >= 0 && job.recordedMs < job.minDurationMs) {
             NezumiLog.i(Patch.CALL_RECORDING, TAG, "too short (" + job.recordedMs + " ms), dropped");
             deleteAll(wav, job.video);
+            progress.dropped();
             return;
         } else if (job.video == null && wav.length() < 44 + 16000L * 2 * 2) { // unparsable and under ~2 s at 16 kHz
             deleteAll(wav);
+            progress.dropped();
             return;
         }
         File audio = null;
         if (info != null) {
+            progress.start(RecordingProgress.Step.ENCODE);
             try {
                 audio = File.createTempFile("nezumi-recording-", ".m4a", context.getCacheDir());
-                encode(wav, info, segments, new MediaMuxer(audio.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4));
+                encode(wav, info, segments, new MediaMuxer(audio.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4), progress);
             } catch (Throwable failure) {
                 NezumiLog.e(Patch.CALL_RECORDING, TAG, "m4a encode failed, falling back to wav", failure);
                 deleteAll(audio);
                 audio = null;
+                progress.warn(RecordingProgress.Step.ENCODE);
             }
         }
         boolean videoLost = job.videoFailed;
@@ -155,15 +163,17 @@ final class RecordingSaver {
                 extension = "mp4";
             } else if (audio != null) {
                 File muxed = null;
+                progress.start(RecordingProgress.Step.MUX);
                 try {
                     muxed = File.createTempFile("nezumi-recording-", ".mp4", context.getCacheDir());
-                    remux(job.video, audio, muxed);
+                    remux(job.video, audio, muxed, progress);
                     source = muxed;
                     extension = "mp4";
                 } catch (Throwable failure) {
                     NezumiLog.e(Patch.CALL_RECORDING, TAG, "mp4 mux failed, saving the audio only", failure);
                     deleteAll(muxed);
                     videoLost = true;
+                    progress.warn(RecordingProgress.Step.MUX);
                 }
             } else {
                 videoLost = true;
@@ -177,11 +187,16 @@ final class RecordingSaver {
         String name = fileBase(job.peerName, job.outgoing, job.when) + "." + extension;
         Saved saved = null;
         String savedNote = null;
+        String folder = relativePath(mime);
         Uri tree = RecordingFolder.tree(context);
+        if (videoLost && !"mp4".equals(extension)) progress.markVideoLost();
+        progress.folder(tree != null ? describeFolder(context, folder) : folder);
+        progress.start(RecordingProgress.Step.SAVE);
         if (tree != null) {
             try {
                 Uri document = RecordingFolder.write(context, tree, source, name, RecordingFolder.mimeFor(extension, mime));
                 saved = new Saved(document, null, name);
+                folder = describeFolder(context, folder);
             } catch (Throwable failure) {
                 NezumiLog.e(Patch.CALL_RECORDING, TAG, "writing to the chosen folder failed, using the default folder", failure);
                 boolean vietnamese = ZaloEnv.isVietnamese(Patch.CALL_RECORDING, context);
@@ -198,25 +213,39 @@ final class RecordingSaver {
                 if (source != wav) deleteAll(source);
                 if (source != audio) deleteAll(audio);
                 if (source != job.video) deleteAll(job.video);
-                CallRecorder.toast("Lưu bản ghi thất bại (giữ tại " + (haveWav ? wav : source).getAbsolutePath() + ")");
+                String kept = (haveWav ? wav : source).getAbsolutePath();
+                progress.saveFailed(kept);
+                RecordingProgressUi.toastIfHidden("Lưu bản ghi thất bại (giữ tại " + kept + ")");
                 return;
             }
         }
+        progress.saved(name, folder, saved, savedNote != null);
         if (videoLost && !"mp4".equals(extension)) {
-            CallRecorder.toast("Không ghi được hình, đã lưu âm thanh");
+            RecordingProgressUi.toastIfHidden("Không ghi được hình, đã lưu âm thanh");
         } else {
-            CallRecorder.toast(savedNote != null ? savedNote
+            RecordingProgressUi.toastIfHidden(savedNote != null ? savedNote
                 : !"wav".equals(extension) ? "Đã lưu: " + name : "Không chuyển được m4a, đã lưu WAV: " + name);
         }
         if (source != wav) deleteAll(wav);
         if (source != audio) deleteAll(audio);
         if (source != job.video) deleteAll(job.video);
         // The sender takes over the cache copy (moves or deletes it).
-        RecordingSender.sendIfEnabled(context, source, name, extension, job.peerUid, saved);
+        RecordingSender.sendIfEnabled(context, source, name, extension, job.peerUid, saved, progress);
     }
 
     private static String relativePath(String mime) {
         return mime.startsWith("video/") ? VIDEO_RELATIVE_PATH : RELATIVE_PATH;
+    }
+
+    /** The chosen folder's display path, or {@code fallback} when it cannot be read. */
+    private static String describeFolder(Context context, String fallback) {
+        try {
+            String described = RecordingFolder.describe(context);
+            return described != null ? described : fallback;
+        } catch (RuntimeException failure) {
+            NezumiLog.swallowedOnce(Patch.CALL_RECORDING, TAG, "chosen folder name unavailable", failure);
+            return fallback;
+        }
     }
 
     /**
@@ -408,7 +437,8 @@ final class RecordingSaver {
     // ---- PCM16 -> AAC/m4a ----
 
     /** Encodes the kept {@code segments} ({offset, length} pairs in the data chunk) back to back. */
-    private static void encode(File wav, Wav info, long[] segments, MediaMuxer muxer) throws IOException {
+    private static void encode(File wav, Wav info, long[] segments, MediaMuxer muxer, RecordingProgress.Job progress)
+            throws IOException {
         MediaFormat format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, info.sampleRate, info.channels);
         format.setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC);
         format.setInteger(MediaFormat.KEY_BIT_RATE, info.channels == 1 ? 64000 : 96000);
@@ -425,6 +455,8 @@ final class RecordingSaver {
             if (segments.length >= 2) in.seek(info.dataOffset + segments[0]);
             long bytesPerSecond = (long) info.sampleRate * info.channels * 2;
             long fed = 0;
+            long total = 0;
+            for (int index = 1; index < segments.length; index += 2) total += segments[index];
             byte[] chunk = new byte[8192];
             MediaCodec.BufferInfo bufferInfo = new MediaCodec.BufferInfo();
             int track = -1;
@@ -452,6 +484,7 @@ final class RecordingSaver {
                             codec.queueInputBuffer(index, 0, read, fed * 1_000_000L / bytesPerSecond, 0);
                             fed += read;
                             remaining -= read;
+                            if (total > 0) progress.progress(RecordingProgress.Step.ENCODE, (double) fed / total);
                         }
                     }
                 }
@@ -493,7 +526,7 @@ final class RecordingSaver {
     // ---- video-only mp4 + m4a -> mp4 ----
 
     /** Copies the video track of {@code video} and the audio track of {@code audio} into {@code out}. */
-    private static void remux(File video, File audio, File out) throws IOException {
+    private static void remux(File video, File audio, File out, RecordingProgress.Job progress) throws IOException {
         MediaExtractor videoIn = new MediaExtractor();
         MediaExtractor audioIn = new MediaExtractor();
         MediaMuxer muxer = null;
@@ -505,6 +538,7 @@ final class RecordingSaver {
             int audioTrack = selectTrack(audioIn, "audio/");
             MediaFormat videoFormat = videoIn.getTrackFormat(videoTrack);
             MediaFormat audioFormat = audioIn.getTrackFormat(audioTrack);
+            long totalUs = Math.max(durationUs(videoFormat), durationUs(audioFormat));
             muxer = new MediaMuxer(out.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
             int videoOut = muxer.addTrack(videoFormat);
             int audioOut = muxer.addTrack(audioFormat);
@@ -540,6 +574,7 @@ final class RecordingSaver {
                 info.set(0, size, in.getSampleTime(), flags);
                 muxer.writeSampleData(takeVideo ? videoOut : audioOut, buffer, info);
                 in.advance();
+                if (totalUs > 0) progress.progress(RecordingProgress.Step.MUX, (double) Math.min(videoTime, audioTime) / totalUs);
             }
         } finally {
             videoIn.release();
@@ -563,6 +598,10 @@ final class RecordingSaver {
             }
         }
         throw new IOException("no " + mimePrefix + " track");
+    }
+
+    private static long durationUs(MediaFormat format) {
+        return format.containsKey(MediaFormat.KEY_DURATION) ? format.getLong(MediaFormat.KEY_DURATION) : 0;
     }
 
     private static int maxInput(MediaFormat format) {

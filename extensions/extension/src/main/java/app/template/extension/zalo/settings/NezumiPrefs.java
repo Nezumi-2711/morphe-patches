@@ -72,6 +72,8 @@ public final class NezumiPrefs {
     public static final String CALL_RECORDING_AUTO_SEND = "call_recording_auto_send";
     /** With auto-send: delete the saved recording once Zalo confirms the send; default off. */
     public static final String CALL_RECORDING_DELETE_AFTER_SEND = "call_recording_delete_after_send";
+    /** Popup with the processing progress of a finished call recording; default on. Off = the old toasts. */
+    public static final String CALL_RECORDING_PROGRESS = "call_recording_progress";
     /** SAF tree URI of the chosen recordings folder; absent or empty means Music/ZaloRecordings. */
     public static final String CALL_RECORDING_FOLDER = "call_recording_folder";
     /** Cache of the selected launcher icon key (original, nature, glitch, pixel, custom); the enabled alias is the source of truth. */

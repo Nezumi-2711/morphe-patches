@@ -402,6 +402,13 @@ public final class NezumiSettingsPage {
             ZaloUi.toggleRow(list, context, vietnamese ? "Hiện nút ghi âm" : "Show record button", "call",
                 prefs.getBoolean(NezumiPrefs.CALL_RECORDING, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING, checked).apply());
+            String progressLabel = vietnamese ? "Hiện tiến trình xử lý bản ghi" : "Show recording progress";
+            View progressRow = ZaloUi.toggleRow(list, context, progressLabel, "info_circle",
+                prefs.getBoolean(NezumiPrefs.CALL_RECORDING_PROGRESS, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_PROGRESS, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(progressRow), progressLabel, vietnamese
+                ? "Popup khi lưu và gửi bản ghi cuộc gọi. Tắt để chỉ hiện thông báo ngắn như trước"
+                : "Popup while a call recording is saved and sent. Off shows the short toasts as before", darkMode);
             boolean autoRecord = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO, false);
             LinearLayout autoGroup = ZaloUi.linkedRows(list, context, darkMode);
             View[] autoChildren = { null, null };
