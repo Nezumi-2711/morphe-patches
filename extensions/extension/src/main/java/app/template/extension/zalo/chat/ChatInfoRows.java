@@ -58,6 +58,15 @@ public final class ChatInfoRows {
             return ChatInfoBridge.conversation(builder);
         }
 
+        /** Rebuilds the ChatInfo list (any thread; Zalo posts the rebuild). */
+        public void refresh() {
+            try {
+                ChatInfoBridge.refresh(builder);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.swallowedOnce(Patch.CORE, TAG, "ChatInfo refresh failed", failure);
+            }
+        }
+
         /** Zalo's display name for the conversation (alias-aware for users), or null. */
         public String name() {
             try {
