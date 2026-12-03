@@ -34,7 +34,15 @@ public final class NezumiPrefs {
     public static final String HIDE_ZALO_VIDEO_ADS = "hide_zalo_video_ads";
     public static final String KEEP_RECALLED_MESSAGES = "keep_recalled_messages";
     public static final String HIDE_ONLINE_STATUS = "hide_online_status";
+    /* Customize navigation tabs: which hideable tabs are hidden and the tab order. Applied on Settings dismiss. */
+    /** Hide the Contacts (PHONEBOOK) tab; default off. */
+    public static final String HIDE_CONTACTS = "hide_contacts";
+    /** Hide the Discovery tab; default on (key kept from the former Hide Discovery tab patch). */
     public static final String HIDE_DISCOVERY = "hide_discovery";
+    /** Hide the Timeline tab; default off. */
+    public static final String HIDE_TIMELINE = "hide_timeline";
+    /** Tab order: comma-separated tab enum names; unknown names are ignored, missing tabs appended. Absent means Zalo's order. */
+    public static final String NAV_TAB_ORDER = "nav_tab_order";
     /** Liquid glass navigation bar; default on. Read when the main screen is created (the Activity is recreated on change). */
     public static final String LIQUID_GLASS_NAV = "liquid_glass_nav";
     /*

@@ -35,7 +35,8 @@ import app.template.extension.zalo.chat.MuteMentionAll;
 import app.template.extension.zalo.chat.OnlineStatus;
 import app.template.extension.zalo.messages.MessagesTab;
 import app.template.extension.zalo.messages.OfficialAccounts;
-import app.template.extension.zalo.navigation.DiscoveryTab;
+import app.template.extension.zalo.navigation.NavigationTabs;
+import app.template.extension.zalo.navigation.NavigationTabsPage;
 import app.template.extension.zalo.navigation.LiquidGlassDialog;
 import app.template.extension.zalo.navigation.LiquidGlassNav;
 import app.template.extension.zalo.shared.Browser;
@@ -73,7 +74,7 @@ public final class NezumiSettingsPage {
 
     static final int FEATURE_CUSTOM_FONT = 1 << 6;
 
-    static final int FEATURE_DISCOVERY = 1 << 7;
+    static final int FEATURE_NAVIGATION_TABS = 1 << 7;
 
     static final int FEATURE_CUSTOM_SOUNDS = 1 << 9;
 
@@ -160,19 +161,18 @@ public final class NezumiSettingsPage {
         String recalledMessagesLabel = vietnamese ? "Giữ tin nhắn đã thu hồi" :
             "Keep recalled messages";
         String onlineLabel = vietnamese ? "Ẩn trạng thái hoạt động" : "Hide activity status";
-        String discoveryLabel = vietnamese ? "Ẩn tab Khám phá" : "Hide Discovery tab";
         String messageAdsLabel = vietnamese ? "Ẩn quảng cáo trong Messages" : "Hide ads in Messages";
         SharedPreferences prefs = NezumiPrefs.of(context);
         if ((features & FEATURE_CUSTOM_FONT) != 0) CustomFont.trackForRestart(context);
         if ((features & FEATURE_ACCENT_COLOR) != 0) AccentColor.trackForRestart(context);
         Map<String, Object> restartSnapshot = RestartPrompt.snapshot();
         Dialog page = ZaloUi.page(context, SettingsLabel.current(context), darkMode);
-        boolean[] discoveryChanged = { false };
+        boolean[] navigationTabsChanged = { false };
         boolean[] liquidGlassChanged = { false };
         page.setOnDismissListener(dialog -> {
             Runnable rebuildTabs = () -> {
-                // One recreate covers both; the Discovery path also refreshes the tab configuration.
-                if (discoveryChanged[0]) DiscoveryTab.recreateAfterChange(context);
+                // One rebuild covers both: the tabs path rebuilds the tab list and relaunches the screen.
+                if (navigationTabsChanged[0]) NavigationTabs.applyAfterChange(context);
                 else if (liquidGlassChanged[0]) LiquidGlassNav.recreateAfterChange(context);
             };
             if (RestartPrompt.changedSince(restartSnapshot)) RestartPrompt.ask(context, darkMode, rebuildTabs);
@@ -267,16 +267,16 @@ public final class NezumiSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.RICH_TEXT, checked).apply());
             ZaloUi.setRowNote(ZaloUi.rowTitle(richText), richTextLabel, richTextNote, darkMode);
         }
-        if ((features & (FEATURE_DISCOVERY | FEATURE_LIQUID_GLASS_NAV)) != 0) {
+        if ((features & (FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Điều hướng" : "Navigation", darkMode);
         }
-        if ((features & FEATURE_DISCOVERY) != 0) {
-            ZaloUi.toggleRow(list, context, discoveryLabel, "grid_view", prefs.getBoolean(NezumiPrefs.HIDE_DISCOVERY, true), darkMode,
-                (button, checked) -> {
-                if (prefs.getBoolean(NezumiPrefs.HIDE_DISCOVERY, true) == checked) return;
-                prefs.edit().putBoolean(NezumiPrefs.HIDE_DISCOVERY, checked).apply();
-                discoveryChanged[0] = true;
-            });
+        if ((features & FEATURE_NAVIGATION_TABS) != 0) {
+            try {
+                list.addView(NavigationTabsPage.settingsRow(context, darkMode, vietnamese,
+                    () -> navigationTabsChanged[0] = true));
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.CUSTOMIZE_NAVIGATION_TABS, "NezumiSettingsPage", "navigation tabs row failed", failure);
+            }
         }
         if ((features & FEATURE_LIQUID_GLASS_NAV) != 0) {
             String liquidGlassLabel = vietnamese ? "Thanh điều hướng kính lỏng" : "Liquid glass navigation bar";
