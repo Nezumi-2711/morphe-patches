@@ -50,9 +50,9 @@ import app.template.extension.zalo.ui.ZaloUi;
  *
  * <p>Also called from Zalo hooks for hardcoded colors: brand {@code Color.parseColor} literals, two
  * int literals, the call notification title, the legacy ActionBar title/icons (including the main
- * tab's search and notification buttons), the chat screen's ZDS header, Zinstant image tints and
- * the main screen's status bar icons. Nezumi's own screens take their blues from here too. Every entry point is a no-op below
- * Android 11 and never throws.
+ * tab's search and notification buttons), ZDS headers (chat screen, in-app browser), Zinstant image
+ * tints and the main screen's status bar icons. Nezumi's own screens take their blues from here too.
+ * Every entry point is a no-op below Android 11 and never throws.
  */
 @SuppressWarnings("unused")
 public final class AccentColor {
@@ -515,13 +515,13 @@ public final class AccentColor {
         return color == current.headerStart || color == current.headerEnd;
     }
 
-    // ==================== ZDS chat header ====================
+    // ==================== ZDS header ====================
 
     /**
-     * The one rule for the chat header's foreground (back button, title, subtitle, trailing icons):
-     * the on-header color on the accent header, stock white on any other background (chat theme
-     * gradient, gray, postfeed), or {@link #STOCK} when the accent never darkens the header
-     * foreground (no accent, light text on the accent, dark theme).
+     * The one rule for a ZDS header's foreground (back button, title, subtitle, trailing icons): the
+     * on-header color on the accent header, stock white on any other background (chat theme gradient,
+     * gray, postfeed), or {@link #STOCK} when the accent never darkens the header foreground (no
+     * accent, light text on the accent, dark theme).
      */
     private static int headerForeground(View view) {
         State current = state();
@@ -530,9 +530,9 @@ public final class AccentColor {
     }
 
     /**
-     * ChatView's header styling (ChatView.Pb, after the subtitle color): applies the foreground to the
-     * whole ZdsActionBar. Runs again once Pb returns, since Pb clears the subtitle chip background after
-     * this hook and trailing buttons may be swapped meanwhile.
+     * Applies the foreground to a whole ZdsActionBar. From ChatView.Pb (after the subtitle color) it
+     * runs again once Pb returns, since Pb clears the subtitle chip background after the hook and
+     * trailing buttons may be swapped meanwhile.
      */
     public static void syncHeader(View bar) {
         try {
@@ -540,7 +540,26 @@ public final class AccentColor {
             applyHeader(bar);
             bar.post(() -> applyHeader(bar));
         } catch (Throwable failure) {
-            swallow("chat header sync failed", failure);
+            swallow("header sync failed", failure);
+        }
+    }
+
+    /**
+     * ZdsActionBar.setMiddleTitleTextColor / setMiddleSubTitleTextColor, before the color is stored.
+     * Only Zalo's white means "foreground on a colored header" (in-app browser on the accent): other
+     * colors are a theme's own (dark text on a white header may equal the black on-header color), so
+     * they pass. The bar's buttons follow once the caller has finished styling it.
+     */
+    public static int zdsHeaderTextColor(View bar, int color) {
+        try {
+            if (!isWhite(color)) return color;
+            int foreground = headerForeground(bar);
+            if (foreground == STOCK) return color;
+            bar.post(() -> applyHeader(bar));
+            return zdsTextColor(color, foreground);
+        } catch (Throwable failure) {
+            swallow("header text color failed", failure);
+            return color;
         }
     }
 
@@ -564,42 +583,91 @@ public final class AccentColor {
         }
     }
 
-    private static void applyHeader(View bar) {
-        try {
-            int foreground = headerForeground(bar);
-            if (foreground == STOCK) return;
-            recolorText(middleText(bar, "getMiddleTitleItem"), foreground);
-            TextView subtitle = middleText(bar, "getMiddleSubTitleItem");
-            if (!isChip(subtitle)) recolorText(subtitle, foreground);
-            tintButtons(bar, foreground);
-        } catch (Throwable failure) {
-            swallow("chat header sync failed", failure);
-        }
-    }
-
     /**
      * ChatView's subtitle color setter (vc), used for the plain subtitle and after a typing/status
      * chip ends: the color Zalo is about to set, moved onto the header foreground.
      */
     public static int chatSubtitleColor(TextView subtitle, int color) {
         try {
-            if (subtitle == null || isChip(subtitle)) return color;
-            return chatHeaderTextColor(color, headerForeground(subtitle));
+            int foreground = headerForeground(subtitle);
+            if (foreground == STOCK || isChip(subtitle)) return color;
+            tintSubtitleIcon(subtitle, foreground);
+            return zdsTextColor(color, foreground);
         } catch (Throwable failure) {
             swallow("chat subtitle color failed", failure);
             return color;
         }
     }
 
-    /** A subtitle with a background is a chip (typing, status) that keeps its own colors. */
+    /** a410's crossfade (350 ms) plus margin: by then the subtitle text and background have settled. */
+    private static final long SUBTITLE_SETTLE_MS = 400;
+
+    /**
+     * ChatView's subtitle text (tc, e.g. a group's member count) and icon (uc, the disappearing
+     * messages countdown) setters, which change the subtitle without vc. Called at their start; the
+     * sync runs after them, and again once a410's animated text/background change has landed.
+     */
+    public static void syncChatSubtitle(TextView subtitle) {
+        try {
+            if (subtitle == null || state() == null) return;
+            Runnable sync = () -> {
+                try {
+                    recolorSubtitle(subtitle, headerForeground(subtitle));
+                } catch (Throwable failure) {
+                    swallow("chat subtitle sync failed", failure);
+                }
+            };
+            subtitle.post(sync);
+            subtitle.postDelayed(sync, SUBTITLE_SETTLE_MS);
+        } catch (Throwable failure) {
+            swallow("chat subtitle sync failed", failure);
+        }
+    }
+
+    private static void applyHeader(View bar) {
+        try {
+            int foreground = headerForeground(bar);
+            if (foreground == STOCK) return;
+            recolorText(middleText(bar, "actionbar_txtTitle"), foreground);
+            recolorSubtitle(middleText(bar, "actionbar_txtSubTitle"), foreground);
+            tintButtons(bar, foreground);
+        } catch (Throwable failure) {
+            swallow("header sync failed", failure);
+        }
+    }
+
+    /** Subtitle text and its left icon (the white countdown vector), unless it is a chip. */
+    private static void recolorSubtitle(TextView subtitle, int foreground) {
+        if (subtitle == null || foreground == STOCK || isChip(subtitle)) return;
+        recolorText(subtitle, foreground);
+        tintSubtitleIcon(subtitle, foreground);
+    }
+
+    /**
+     * A subtitle chip (typing, status, chat bot) draws its own background and keeps its colors. Zalo's
+     * a410 subtitle setter also gives a plain subtitle a background: a transparent ColorDrawable(0),
+     * crossfaded from the previous background with a TransitionDrawable whose last layer is the
+     * background it settles on. So only a background that actually draws counts.
+     */
     private static boolean isChip(TextView subtitle) {
-        return subtitle != null && subtitle.getBackground() != null;
+        return subtitle != null && draws(subtitle.getBackground());
+    }
+
+    private static boolean draws(Drawable background) {
+        if (background == null) return false;
+        if (background instanceof LayerDrawable) {
+            LayerDrawable layers = (LayerDrawable) background;
+            int count = layers.getNumberOfLayers();
+            return count > 0 && draws(layers.getDrawable(count - 1));
+        }
+        if (background instanceof ColorDrawable) return (((ColorDrawable) background).getColor() >>> 24) != 0;
+        return true;
     }
 
     private static void recolorText(TextView text, int foreground) {
         if (text == null) return;
         int color = text.getCurrentTextColor();
-        int recolored = chatHeaderTextColor(color, foreground);
+        int recolored = zdsTextColor(color, foreground);
         if (recolored != color) text.setTextColor(recolored);
     }
 
@@ -607,17 +675,40 @@ public final class AccentColor {
      * Header text color under {@code foreground}: Zalo's white (or text already following the
      * on-header color) takes the foreground, keeping its alpha. Other colors are Zalo's own states.
      */
-    private static int chatHeaderTextColor(int color, int foreground) {
+    private static int zdsTextColor(int color, int foreground) {
         State current = state();
         if (current == null || foreground == STOCK) return color;
-        int rgb = color & 0xFFFFFF;
-        if (rgb != (WHITE & 0xFFFFFF) && rgb != (current.onHeader & 0xFFFFFF)) return color;
+        if (!isWhite(color) && (color & 0xFFFFFF) != (current.onHeader & 0xFFFFFF)) return color;
         return AccentPalette.withAlpha(foreground, color >>> 24);
     }
 
-    /** ZdsActionBar's title/subtitle getters (public Kotlin getters; the views exist once Pb ran). */
-    private static TextView middleText(View bar, String getter) throws ReflectiveOperationException {
-        Object view = bar.getClass().getMethod(getter).invoke(bar);
+    private static boolean isWhite(int color) {
+        return (color & 0xFFFFFF) == (WHITE & 0xFFFFFF);
+    }
+
+    /** Subtitle icon (uc sets only ic_countdown_actionbar, a white vector); mutated, it is shared. */
+    private static void tintSubtitleIcon(TextView subtitle, int foreground) {
+        Drawable[] drawables = subtitle.getCompoundDrawables();
+        if (drawables[0] == null) return;
+        Drawable icon = drawables[0].mutate();
+        icon.setTint(foreground);
+        if (icon != drawables[0]) subtitle.setCompoundDrawables(icon, drawables[1], drawables[2], drawables[3]);
+    }
+
+    /** Ids of ZdsActionBar's title/subtitle views, resolved once by name. */
+    private static final Map<String, Integer> VIEW_IDS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** A ZdsActionBar title/subtitle by view id: only views already in the bar (its getters would create them). */
+    private static TextView middleText(View bar, String idName) {
+        Integer id = VIEW_IDS.get(idName);
+        if (id == null) {
+            Context context = bar.getContext();
+            int found = context.getResources().getIdentifier(idName, "id", context.getPackageName());
+            if (found == 0) found = context.getResources().getIdentifier(idName, "id", ORIGINAL_PACKAGE);
+            id = found;
+            VIEW_IDS.put(idName, id);
+        }
+        View view = id == 0 ? null : bar.findViewById(id);
         return view instanceof TextView ? (TextView) view : null;
     }
 
