@@ -48,6 +48,7 @@ public enum Patch {
     MUTE_ALL_NOTIFICATIONS("mute-all-notifications", "chat.MuteMentionAll"),
     NATIVE_SIGNATURE_FIX("native-signature-fix"),
     OPEN_LINKS_IN_EXTERNAL_BROWSER("open-links-in-external-browser", "chat.ExternalLinks"),
+    PASSCODE_RELOCK_GRACE("passcode-relock-grace", "passcode."),
     RICH_TEXT_FORMATTING("rich-text-formatting", "chat.richtext.", "chat.ChatOptions#isRichTextEnabled"),
     SAVE_MEDIA("save-media", "media."),
     SEND_PHOTOS_IN_ORIGINAL_QUALITY("send-photos-in-original-quality"),

@@ -130,6 +130,10 @@ public final class Hits {
         NezumiLog.hit(Patch.OPEN_LINKS_IN_EXTERNAL_BROWSER);
     }
 
+    public static void passcodeRelockGrace() {
+        NezumiLog.hit(Patch.PASSCODE_RELOCK_GRACE);
+    }
+
     public static void richTextFormatting() {
         NezumiLog.hit(Patch.RICH_TEXT_FORMATTING);
     }
