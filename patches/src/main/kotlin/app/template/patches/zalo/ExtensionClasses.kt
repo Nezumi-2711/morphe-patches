@@ -17,6 +17,7 @@ internal const val NOTIFICATION_MARK_AS_READ = "$EXTENSION/chat/NotificationMark
 internal const val ONLINE_STATUS = "$EXTENSION/chat/OnlineStatus;"
 internal const val RECALLED_MESSAGES = "$EXTENSION/chat/RecalledMessages;"
 internal const val EXTERNAL_LINKS = "$EXTENSION/chat/ExternalLinks;"
+internal const val MESSAGE_INPUT_LINES = "$EXTENSION/chat/MessageInputLines;"
 internal const val RICH_TEXT_SEND = "$EXTENSION/chat/richtext/RichTextSend;"
 internal const val RICH_TEXT_CONFIG = "$EXTENSION/chat/richtext/RichTextConfig;"
 internal const val RICH_TEXT_TOOLBAR = "$EXTENSION/chat/richtext/RichTextToolbar;"

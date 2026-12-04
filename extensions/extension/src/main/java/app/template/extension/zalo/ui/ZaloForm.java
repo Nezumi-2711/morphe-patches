@@ -206,17 +206,18 @@ public final class ZaloForm {
         return numberRow(group, context, dark, vi, prefs, key, label, icon,
             (vi ? "Từ " : "From ") + min + (vi ? " đến " : " to ") + max + unit + ".",
             (vi ? "Giá trị" : "Value") + " (" + unit.trim() + ")",
-            value -> value + unit, fallback, min, max, patch, tag);
+            value -> value + unit, fallback, min, max, false, patch, tag);
     }
 
     /**
      * A row whose note is {@code note} of the stored int (default {@code fallback}); tapping it opens a
      * one-field number form titled {@code label} with {@code message} above a {@code fieldLabel} input.
-     * Values outside {@code min..max} are rejected. Returns the row, already added to {@code group}.
+     * Values outside {@code min..max} are clamped into it when {@code clamp}, otherwise rejected.
+     * Returns the row, already added to {@code group}.
      */
     public static View numberRow(LinearLayout group, Context context, boolean dark, boolean vi, SharedPreferences prefs,
             String key, String label, String icon, String message, String fieldLabel, NumberNote note,
-            int fallback, int min, int max, Patch patch, String tag) {
+            int fallback, int min, int max, boolean clamp, Patch patch, String tag) {
         View row = ZaloUi.row(context, label, ZaloUi.zdsIcon(context, icon, dark), true, dark, null);
         Runnable update = () -> ZaloUi.setRowNote(ZaloUi.rowTitle(row), label, note.of(prefs.getInt(key, fallback)),
             ZaloUi.secondaryText(dark));
@@ -226,7 +227,7 @@ public final class ZaloForm {
             new String[] { Integer.toString(prefs.getInt(key, fallback)) },
             new String[] { Integer.toString(fallback) }, new int[] { InputType.TYPE_CLASS_NUMBER },
             vi, patch, tag, values -> {
-                Integer value = parseInt(values[0], min, max);
+                Integer value = clamp ? parseClamped(values[0], min, max) : parseInt(values[0], min, max);
                 if (value == null) return (vi ? "Nhập số từ " : "Enter a number from ") + min + " – " + max;
                 prefs.edit().putInt(key, value).apply();
                 update.run();
@@ -241,6 +242,16 @@ public final class ZaloForm {
         try {
             int value = Integer.parseInt(raw.trim());
             return value < min || value > max ? null : value;
+        } catch (NumberFormatException invalid) {
+            return null;
+        }
+    }
+
+    /** The trimmed decimal {@code raw} moved into {@code min..max}, or null when it is not a number. */
+    public static Integer parseClamped(String raw, int min, int max) {
+        try {
+            long value = Long.parseLong(raw.trim());
+            return (int) Math.max(min, Math.min(max, value));
         } catch (NumberFormatException invalid) {
             return null;
         }
