@@ -1,3 +1,14 @@
+## [1.10.0-dev.5](https://github.com/Nezumi-2711/morphe-patches/compare/v1.10.0-dev.4...v1.10.0-dev.5) (2026-12-04)
+
+### ✨ New Features
+
+* **zalo:** add message input lines setting ([79a061b](https://github.com/Nezumi-2711/morphe-patches/commit/79a061b1495bbe1bc67b1915d89eb3f61ad80d6f)), closes [#71](https://github.com/Nezumi-2711/morphe-patches/issues/71)
+
+### 🐛 Bug Fixes
+
+* **zalo:** apply accent color to the chat jump pill chevrons ([b21cb2b](https://github.com/Nezumi-2711/morphe-patches/commit/b21cb2b6e884269aea4c523d76b39f336d01606a)), closes [#76](https://github.com/Nezumi-2711/morphe-patches/issues/76)
+* **zalo:** keep the liquid glass pill from stretching on an edge swipe ([4347026](https://github.com/Nezumi-2711/morphe-patches/commit/4347026e11d894316be9f10fcd5e027844441df3)), closes [#72](https://github.com/Nezumi-2711/morphe-patches/issues/72)
+
 ## [1.10.0-dev.4](https://github.com/Nezumi-2711/morphe-patches/compare/v1.10.0-dev.3...v1.10.0-dev.4) (2026-12-03)
 
 ### ✨ New Features
