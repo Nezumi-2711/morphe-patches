@@ -87,6 +87,11 @@ final class CallScreen {
         return activity != null && GROUP_CALL_ACTIVITY.equals(activity.getClass().getName());
     }
 
+    /** The current in-call activity (1-1 or group), or null. */
+    static Activity currentActivity() {
+        return current.get();
+    }
+
     /** True while the call screen is visible full screen. Call on the main thread. */
     static boolean isForeground(Context context) {
         Activity activity = current.get();

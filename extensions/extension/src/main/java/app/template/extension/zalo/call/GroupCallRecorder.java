@@ -25,7 +25,7 @@ import app.template.extension.zalo.settings.NezumiPrefs;
 import app.template.extension.zalo.shared.ZaloEnv;
 
 /**
- * Process-wide group call recorder (audio only).
+ * Process-wide group call recorder.
  *
  * <p>Zalo's native recorder (PeerJNI.zrtc_peer_start_record_audio) only exists for 1-1 calls, and the
  * group handle must never be passed to it (it is a GroupCallPeer, not a zrtc Peer: memory corruption).
@@ -33,6 +33,13 @@ import app.template.extension.zalo.shared.ZaloEnv;
  * and taps the two Java buffers: the playout buffer (remote voices, mixed) and the mic buffer (own
  * voice). A writer thread mixes them with {@link GroupAudioMixer} into a WAV in the cache, which then
  * goes through the same {@link RecordingSaver} pipeline as 1-1 recordings (folder, codec, progress popup).
+ *
+ * <p>Video (option "Ghi hình video call", shared with 1-1): when a camera shows on the group call screen at
+ * the start, the tiles on screen are recorded with {@link GroupVideoScene} and the recording is saved as
+ * mp4. A camera that turns on later saves the audio so far as m4a and continues as a new mp4 (right after
+ * the start the video is simply added to the running recording instead). Like 1-1 video recordings, a
+ * video recording pauses while the call screen is not shown full screen. The WAV is kept on the wall
+ * clock (gaps of WebRTC's audio re-inits are filled with silence) so it stays in sync with the video.
  *
  * <p>The audio taps run on WebRTC's audio threads every 10 ms: while nothing records they return after
  * one volatile read; while recording they only copy the buffer into a lock-free queue. They never throw
@@ -86,6 +93,21 @@ public final class GroupCallRecorder {
     private static final Runnable AUTO_START = GroupCallRecorder::maybeAutoStart;
 
     private static volatile Field groupFlagField;
+
+    /** A camera turning on this soon after the start joins the running recording instead of splitting it. */
+    private static final long VIDEO_JOIN_WINDOW_MS = 10_000;
+    private static final long VIDEO_CHECK_INTERVAL_NS = 1_000_000_000L;
+    private static volatile long lastVideoCheck;
+    private static final Runnable VIDEO_CHECK = GroupCallRecorder::checkVideoSwitch;
+    /** Render hook thread: a frame arrived while an audio-only recording waits for a camera. */
+    private static final Runnable FRAME_LISTENER = () -> {
+        Session current = session;
+        if (current == null || !current.awaitingVideo) return;
+        long now = System.nanoTime();
+        if (now - lastVideoCheck < VIDEO_CHECK_INTERVAL_NS) return;
+        lastVideoCheck = now;
+        MAIN.post(VIDEO_CHECK);
+    };
 
     // ---- Java audio switch (WebRtcAudioManager / WebRtcAudioUtils hooks) ----
 
@@ -160,6 +182,7 @@ public final class GroupCallRecorder {
     public static void onGroupConnected() {
         try {
             trackCallScreen();
+            listenForVideo(true);
             synchronized (GroupCallRecorder.class) {
                 autoAttempts = 0;
             }
@@ -174,6 +197,7 @@ public final class GroupCallRecorder {
     public static void onGroupCallEnd() {
         try {
             stop();
+            listenForVideo(false);
             resetAuto();
             RecordingProgressUi.onCallEnded();
         } catch (Throwable failure) {
@@ -184,6 +208,7 @@ public final class GroupCallRecorder {
     /** Safety net from CallService.onDestroy (through {@link CallRecorder#onCallEnded()}). */
     static void onCallEnded() {
         stop();
+        listenForVideo(false);
         resetAuto();
     }
 
@@ -191,6 +216,12 @@ public final class GroupCallRecorder {
         autoHandled = false;
         autoAttempts = 0;
         MAIN.removeCallbacks(AUTO_START);
+    }
+
+    /** Tracks which tile renderers get frames during the whole group call, so the start knows about cameras. */
+    private static void listenForVideo(boolean on) {
+        GroupVideoScene.setFrameListener(on ? FRAME_LISTENER : null);
+        GroupVideoScene.setListening(on);
     }
 
     private static void trackCallScreen() {
@@ -243,9 +274,19 @@ public final class GroupCallRecorder {
         return session != null;
     }
 
+    /** Recording time so far; for video recordings only the time actually recorded (pauses excluded). */
     public static long elapsedMs() {
         Session current = session;
-        return current == null ? 0 : System.currentTimeMillis() - current.startedAt;
+        if (current == null) return 0;
+        PauseTimeline pauses = current.timeline;
+        if (pauses != null && current.capture != null) return pauses.recordedNs(System.nanoTime()) / 1_000_000L;
+        return System.currentTimeMillis() - current.startedAt;
+    }
+
+    /** A video recording waiting for the call screen to be full screen again. */
+    public static boolean isPaused() {
+        Session current = session;
+        return current != null && current.capture != null && current.timeline.isPaused();
     }
 
     /** Tap handler of the record button on GroupCallActivity. */
@@ -274,21 +315,69 @@ public final class GroupCallRecorder {
             return;
         }
         try {
-            File dir = new File(app.getCacheDir(), "nezumi_call_rec");
-            if (!dir.isDirectory() && !dir.mkdirs()) throw new IllegalStateException("cache dir");
-            String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
-            File file = new File(dir, "group_" + stamp + ".wav");
-            for (int suffix = 2; file.exists(); suffix++) file = new File(dir, "group_" + stamp + "_" + suffix + ".wav");
             CallScreen.ensureRegistered(app);
-            Session started = new Session(file, playoutRate, groupName(), groupOutgoing());
+            if (!GroupVideoScene.isListening()) listenForVideo(true); // connected hook missed
+            boolean videoOption = NezumiPrefs.bool(app, NezumiPrefs.CALL_RECORDING_VIDEO, true);
+            Session started = new Session(newWav(app), playoutRate, groupName(), groupOutgoing());
             started.begin();
+            if (videoOption) {
+                if (GroupVideoScene.anyCameraOn()) started.startVideo(app);
+                else started.awaitingVideo = true;
+            }
             session = started;
             // A manual stop later in this call must not be undone by auto-record.
             autoHandled = true;
-            NezumiLog.i(Patch.CALL_RECORDING, TAG, "start " + file + " at " + started.mixer.outRate() + "Hz");
+            NezumiLog.i(Patch.CALL_RECORDING, TAG, "start " + started.file + " at " + started.mixer.outRate() + "Hz"
+                + (started.capture != null ? " with video" : started.awaitingVideo ? ", waiting for a camera" : ""));
         } catch (Throwable failure) {
             NezumiLog.e(Patch.CALL_RECORDING, TAG, "start failed", failure);
             CallRecorder.toast("Không thể bắt đầu ghi âm");
+        }
+    }
+
+    private static File newWav(Context app) {
+        File dir = new File(app.getCacheDir(), "nezumi_call_rec");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IllegalStateException("cache dir");
+        String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
+        // Unique: a switch to video starts a new file while the previous one is still being saved.
+        File file = new File(dir, "group_" + stamp + ".wav");
+        for (int suffix = 2; file.exists(); suffix++) file = new File(dir, "group_" + stamp + "_" + suffix + ".wav");
+        return file;
+    }
+
+    /**
+     * An audio-only recording and a camera now shows (main thread): shortly after the start the video joins
+     * the running recording; later the audio so far is saved as m4a and a new mp4 recording continues.
+     */
+    private static void checkVideoSwitch() {
+        try {
+            Session current = session;
+            if (current == null || !current.awaitingVideo || !GroupVideoScene.anyCameraOn()) return;
+            Context app = ZaloEnv.appContext(Patch.CALL_RECORDING);
+            if (app == null) return;
+            if (System.currentTimeMillis() - current.startedAt < VIDEO_JOIN_WINDOW_MS) {
+                synchronized (GroupCallRecorder.class) {
+                    if (session != current || !current.awaitingVideo) return;
+                    current.awaitingVideo = false;
+                    current.startVideo(app);
+                }
+                NezumiLog.i(Patch.CALL_RECORDING, TAG, "camera on right after the start, recording video too");
+                return;
+            }
+            Session next;
+            synchronized (GroupCallRecorder.class) {
+                if (session != current || !current.awaitingVideo) return;
+                current.awaitingVideo = false;
+                next = new Session(newWav(app), current.mixer.outRate(), current.name, current.outgoing);
+                next.begin();
+                next.startVideo(app);
+                session = next;
+            }
+            NezumiLog.i(Patch.CALL_RECORDING, TAG, "camera turned on, saving the audio so far and continuing as mp4");
+            finish(current);
+            CallRecorder.toast("Đã chuyển sang ghi hình cuộc gọi nhóm");
+        } catch (Throwable failure) {
+            NezumiLog.e(Patch.CALL_RECORDING, TAG, "switch to video failed", failure);
         }
     }
 
@@ -299,6 +388,16 @@ public final class GroupCallRecorder {
             if (stopped == null) return;
             session = null;
         }
+        MAIN.removeCallbacks(VIDEO_CHECK);
+        finish(stopped);
+    }
+
+    /** Stops a session that no longer gets audio and saves it (video muxed in when it has one). */
+    private static void finish(Session stopped) {
+        long stopNs = System.nanoTime();
+        CallVideoCapture capture = stopped.capture;
+        PauseTimeline pauses = stopped.timeline;
+        if (capture != null) capture.halt();
         long duration = System.currentTimeMillis() - stopped.startedAt;
         NezumiLog.i(Patch.CALL_RECORDING, TAG, "stop after " + duration + " ms");
         RecordingSaver.Job job = new RecordingSaver.Job();
@@ -308,13 +407,40 @@ public final class GroupCallRecorder {
         job.outgoing = stopped.outgoing;
         job.when = System.currentTimeMillis();
         job.minDurationMs = MIN_DURATION_MS;
+        job.videoFailed = stopped.videoFailed;
+        if (capture != null) {
+            if (pauses.isPaused()) pauses.resume(stopNs); // close the last pause at the stop
+            job.cuts = pauses.cuts();
+            job.recordedMs = pauses.recordedNs(stopNs) / 1_000_000L;
+            if (job.cuts.length > 0 && job.cuts[job.cuts.length - 1] >= stopNs - pauses.startNs()) {
+                job.cuts[job.cuts.length - 1] = Long.MAX_VALUE; // paused until the end: cut the WAV tail too
+            }
+        }
         Context context = ZaloEnv.appContext(Patch.CALL_RECORDING);
         RecordingProgressUi.ensureStarted(context);
         // Group recordings are not auto-sent (yet), so the popup does not announce a send step.
-        RecordingProgress.Job progress = RecordingProgress.INSTANCE.begin(false, stopped.name, duration, false);
-        progress.start(RecordingProgress.Step.FINISH_AUDIO);
+        RecordingProgress.Job progress = RecordingProgress.INSTANCE.begin(capture != null, stopped.name,
+            job.recordedMs >= 0 ? job.recordedMs : duration, false);
+        progress.start(capture != null ? RecordingProgress.Step.FINISH_VIDEO : RecordingProgress.Step.FINISH_AUDIO);
         job.progress = progress;
-        stopped.finish(job);
+        if (capture == null) {
+            stopped.finish(job);
+            return;
+        }
+        new Thread(() -> {
+            try {
+                CallVideoCapture.Result result = capture.finish();
+                if (capture.codecFallback() && result.file != null) {
+                    progress.codecFallback(RecordingProgress.Step.FINISH_VIDEO);
+                }
+                job.video = result.file;
+                job.videoFailed |= result.failed;
+            } catch (Throwable failure) {
+                NezumiLog.e(Patch.CALL_RECORDING, TAG, "finishing the group video failed", failure);
+                job.videoFailed = true;
+            }
+            stopped.finish(job);
+        }, "NezumiGroupVideoStop").start();
     }
 
     // ---- Zalo bridge (reflection) ----
@@ -419,6 +545,7 @@ public final class GroupCallRecorder {
         final byte[] data;
         final int rate;
         final int channels;
+        final long atNs = System.nanoTime();
 
         Chunk(int kind, byte[] data, int rate, int channels) {
             this.kind = kind;
@@ -430,14 +557,23 @@ public final class GroupCallRecorder {
 
     /**
      * One continuous recording. It outlives WebRTC's audio-module re-inits (2-3 per call): stop/init only
-     * pause the buffers, the gap is joined, and a changed rate is converted to the rate chosen at start.
+     * pause the buffers, the gap is filled with silence, and a changed rate is converted to the rate chosen
+     * at start.
      */
     private static final class Session implements Runnable {
         final File file;
         final String name;
         final boolean outgoing;
         final long startedAt = System.currentTimeMillis();
+        /** WAV time zero ({@link System#nanoTime()}); the video timeline uses the same origin. */
+        final long startNs = System.nanoTime();
         final GroupAudioMixer mixer;
+        /** Video track, or null (audio only). Set once, before or while the session records. */
+        volatile CallVideoCapture capture;
+        volatile PauseTimeline timeline;
+        volatile boolean videoFailed;
+        /** Audio-only so far; a camera turning on switches to video ({@link #checkVideoSwitch}). */
+        volatile boolean awaitingVideo;
         private final ConcurrentLinkedQueue<Chunk> queue = new ConcurrentLinkedQueue<>();
         private final AtomicInteger pending = new AtomicInteger();
         private final AtomicInteger dropped = new AtomicInteger();
@@ -449,6 +585,23 @@ public final class GroupCallRecorder {
             this.name = name;
             this.outgoing = outgoing;
             this.mixer = new GroupAudioMixer(rate >= 8000 && rate <= 192000 ? rate : DEFAULT_RATE);
+        }
+
+        /** Starts the video track: the tiles on screen, paused while the call screen is not full screen. */
+        void startVideo(Context app) {
+            PauseTimeline pauses = new PauseTimeline(startNs, !CallScreen.isForeground(app));
+            // Same origin as the WAV: a video joining after the start begins at its offset in the audio.
+            int quality = NezumiPrefs.integer(app, NezumiPrefs.CALL_RECORDING_VIDEO_QUALITY,
+                CallVideoCapture.DEFAULT_QUALITY);
+            CallVideoCapture started = CallVideoCapture.start(app, quality, CodecSupport.storedVideoCodec(app), name,
+                pauses, new GroupVideoScene());
+            if (started == null) {
+                videoFailed = true;
+                NezumiLog.w(Patch.CALL_RECORDING, TAG, "group video encoder failed, recording audio only");
+                return;
+            }
+            timeline = pauses;
+            capture = started;
         }
 
         /** Creates the WAV (header patched at the end) and starts the writer. */
@@ -505,6 +658,9 @@ public final class GroupCallRecorder {
             long data = 0;
             long playoutChunks = 0;
             long micChunks = 0;
+            long padded = 0;
+            boolean afterStop = false;
+            int rate = mixer.outRate();
             try (OutputStream out = new BufferedOutputStream(new FileOutputStream(file, true), 64 * 1024)) {
                 while (true) {
                     Chunk chunk = queue.poll();
@@ -516,6 +672,24 @@ public final class GroupCallRecorder {
                     pending.decrementAndGet();
                     switch (chunk.kind) {
                         case Chunk.PLAYOUT: {
+                            // Keep the WAV on the wall clock: fill the gap of an audio re-init (or a lag
+                            // of a video recording) with silence, so audio and video stay in sync.
+                            long samples = chunk.data.length / 2L / Math.max(1, chunk.channels) * rate
+                                / Math.max(1, chunk.rate);
+                            long expected = (chunk.atNs - startNs) * rate / 1_000_000_000L - samples;
+                            long lag = expected - data / 2;
+                            if (lag > 0 && (afterStop ? lag > rate / 50 : capture != null && lag > rate / 2)) {
+                                long bytes = lag * 2;
+                                padded += bytes;
+                                data += bytes;
+                                byte[] zeros = new byte[(int) Math.min(bytes, 64 * 1024)];
+                                while (bytes > 0) {
+                                    int part = (int) Math.min(bytes, zeros.length);
+                                    out.write(zeros, 0, part);
+                                    bytes -= part;
+                                }
+                            }
+                            afterStop = false;
                             int length = mixer.mixPlayout(chunk.data, chunk.data.length, chunk.rate, chunk.channels);
                             out.write(mixer.output(), 0, length);
                             data += length;
@@ -529,6 +703,9 @@ public final class GroupCallRecorder {
                         case Chunk.MIC_STOP:
                             mixer.clearMic();
                             break;
+                        case Chunk.PLAYOUT_STOP:
+                            afterStop = true;
+                            break;
                         default:
                             break;
                     }
@@ -538,7 +715,7 @@ public final class GroupCallRecorder {
             }
             NezumiLog.i(Patch.CALL_RECORDING, TAG, "wrote " + data + " bytes (" + playoutChunks + " playout, "
                 + micChunks + " mic chunks, " + mixer.micDropped() + " mic samples and " + dropped.get()
-                + " chunks dropped)");
+                + " chunks dropped, " + padded + " bytes of silence)");
             try (RandomAccessFile wav = new RandomAccessFile(file, "rw")) {
                 wav.seek(0);
                 wav.write(GroupAudioMixer.wavHeader(mixer.outRate(), data));

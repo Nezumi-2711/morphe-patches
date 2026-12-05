@@ -96,7 +96,7 @@ public final class CallRecordingUi {
             tick[0] = () -> {
                 try {
                     boolean recording = group ? GroupCallRecorder.isRecording() : CallRecorder.isRecording();
-                    boolean paused = !group && recording && CallRecorder.isPaused();
+                    boolean paused = recording && (group ? GroupCallRecorder.isPaused() : CallRecorder.isPaused());
                     icon.setState(recording, paused);
                     int visibility = minimize.getVisibility() == View.VISIBLE ? View.VISIBLE : View.INVISIBLE;
                     button.setVisibility(visibility);
