@@ -56,6 +56,7 @@ private const val ROBOTO_TEXT_VIEW = "Lcom/zing/zalo/ui/widget/RobotoTextView;"
 private const val PARSE_COLOR = "Landroid/graphics/Color;->parseColor(Ljava/lang/String;)I"
 private const val RED_DOT_IMAGE_BUTTON = "Lcom/zing/zalo/uicomponents/reddot/RedDotImageButton;"
 private const val ZOM_IMAGE = "Lcom/zing/zalo/zinstant/zom/node/ZOMImage;"
+private const val CHAT_ROW_MSG_INFO = "Lcom/zing/zalo/ui/chat/chatrow/ChatRowMsgInfo;"
 
 /** Indexes of the instructions that some branch, goto or switch case jumps to. */
 private fun branchTargets(instructions: List<Instruction>): Set<Int> {
@@ -404,6 +405,23 @@ private object ZinstantImageTintFingerprint : Fingerprint(
 )
 
 /**
+ * ChatRowMsgInfo's icon draw (centered info rows such as "Group call ended"): the downloaded-icon
+ * branch translates the canvas, loads the image holder and draws it with `holder.a(Canvas)`. The
+ * avatar-group branch translates too, but draws straight from a register.
+ */
+private object InfoIconDrawFingerprint : Fingerprint(
+    definingClass = CHAT_ROW_MSG_INFO,
+    accessFlags = listOf(AccessFlags.PUBLIC), // the ChatRow draw override; the text helpers are final
+    returnType = "V",
+    parameters = listOf("Landroid/graphics/Canvas;"),
+    filters = listOf(
+        methodCall(definingClass = "Landroid/graphics/Canvas;", name = "translate"),
+        fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = CHAT_ROW_MSG_INFO, location = MatchAfterImmediately()),
+        methodCall(parameters = listOf("Landroid/graphics/Canvas;"), returnType = "V", location = MatchAfterImmediately()),
+    ),
+)
+
+/**
  * Bottom-tab icon cache (`b4q.d(tab, state, context)`): each case loads the normal and selected
  * icons into a holder; the Messages case is last, then the holder is cached with SparseArray.put.
  * The selected Messages/Contacts/Group/More icons are density bitmaps, so they are tinted here.
@@ -519,6 +537,7 @@ val customAccentColorPatch = patch(
         check(ChatHeaderButtonResIdFingerprint.matchAll(1..1).size == 1)
         check(ZinstantImageTintFingerprint.matchAll(1..1).size == 1)
         check(TabIconFingerprint.matchAll(1..1).size == 1)
+        check(InfoIconDrawFingerprint.matchAll(1..1).size == 1)
 
         hookThemeFunnel()
         hookActionBar()
@@ -528,6 +547,7 @@ val customAccentColorPatch = patch(
         hookWebHeader()
         hookZinstantTint()
         hookTabIcons()
+        hookInfoIcon()
         hookStatusBar()
         hookLiteralSites()
         attachNezumiSettings("attachAccentColor")
@@ -799,6 +819,29 @@ private fun hookTabIcons() {
         invoke-static {v$scratch}, $ACCENT_COLOR->tabIcon(Landroid/graphics/drawable/Drawable;)Landroid/graphics/drawable/Drawable;
         move-result-object v$scratch
         iput-object v$scratch, v$holder, $selected
+    """.trimIndent())
+    registerHooks(PatchId.CUSTOM_ACCENT_COLOR, method)
+}
+
+/**
+ * Chat info row icons: right before the image holder draws, its current drawable (the only plain
+ * Drawable field of the holder) goes through the accent. The translate's x register is dead here.
+ */
+private fun hookInfoIcon() {
+    val method = InfoIconDrawFingerprint.method
+    val matches = InfoIconDrawFingerprint.instructionMatches
+    val translate = matches[0].getInstruction<FiveRegisterInstruction>()
+    val load = matches[1].getInstruction<com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction>()
+    val draw = matches[2]
+    val holderType = (draw.instruction as ReferenceInstruction).reference.let { (it as MethodReference).definingClass }
+    check(draw.getInstruction<FiveRegisterInstruction>().registerC == load.registerA) { "Accent color: info icon holder register" }
+    val field = mutableClassDefBy(holderType).fields.single { it.type == "Landroid/graphics/drawable/Drawable;" }
+    val holder = load.registerA
+    val scratch = translate.registerD
+    check(scratch != holder && scratch < 16 && holder < 16) { "Accent color: info icon registers" }
+    method.addInstructions(draw.index, """
+        iget-object v$scratch, v$holder, $holderType->${field.name}:Landroid/graphics/drawable/Drawable;
+        invoke-static {v$scratch}, $ACCENT_COLOR->infoIcon(Landroid/graphics/drawable/Drawable;)V
     """.trimIndent())
     registerHooks(PatchId.CUSTOM_ACCENT_COLOR, method)
 }
