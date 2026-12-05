@@ -86,6 +86,8 @@ private val BRAND_RGB = setOf(
     0x008cff, 0x0077d9, 0x00abff, 0x0091d9, 0x29a5ff, 0x5ca0ff, 0x297eff, 0x005ae0, 0x0045ad, 0x4c8ae5,
     0x66b3ff, 0x4c9dff, 0x5491e7, 0x3295f4, 0x248bc2, 0x1d79bc, 0x4184f2,
     0x1a98fe,
+    // Group call bubble icon (ic_outgoing/incoming_group_call_bubble): camera glyph and circles.
+    0x3386ff, 0xc0e2ff, 0xe5f0ff,
 )
 
 /** Zalo's brand palette, generated from the accent (b55 is where the accent sits). */
