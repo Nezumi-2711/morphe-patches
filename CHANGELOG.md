@@ -1,3 +1,9 @@
+## [1.10.0-dev.6](https://github.com/Nezumi-2711/morphe-patches/compare/v1.10.0-dev.5...v1.10.0-dev.6) (2026-12-05)
+
+### ✨ New Features
+
+* **zalo:** add Passcode relock grace patch ([ad8257d](https://github.com/Nezumi-2711/morphe-patches/commit/ad8257ddfe629903222d947873ef9d72de855c59)), closes [#75](https://github.com/Nezumi-2711/morphe-patches/issues/75)
+
 ## [1.10.0-dev.5](https://github.com/Nezumi-2711/morphe-patches/compare/v1.10.0-dev.4...v1.10.0-dev.5) (2026-12-04)
 
 ### ✨ New Features
