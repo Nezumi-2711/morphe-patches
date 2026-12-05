@@ -1,3 +1,16 @@
+## [1.10.0-dev.7](https://github.com/Nezumi-2711/morphe-patches/compare/v1.10.0-dev.6...v1.10.0-dev.7) (2026-12-05)
+
+### ✨ New Features
+
+* **zalo:** record group calls ([f49ba03](https://github.com/Nezumi-2711/morphe-patches/commit/f49ba03db1fb25a77fe705f8481ab0932e1f5015)), closes [#63](https://github.com/Nezumi-2711/morphe-patches/issues/63)
+* **zalo:** record group video calls as mp4 ([de82378](https://github.com/Nezumi-2711/morphe-patches/commit/de82378d9f8bbcd3dc735c0631bc6f70f7d843a2)), closes [#63](https://github.com/Nezumi-2711/morphe-patches/issues/63)
+
+### 🐛 Bug Fixes
+
+* **zalo:** apply accent color to chat info row icons ([d6212fe](https://github.com/Nezumi-2711/morphe-patches/commit/d6212fedc0aa3a73a85a890ac371310b72412dbf))
+* **zalo:** apply accent color to sent message bubbles ([9f8250a](https://github.com/Nezumi-2711/morphe-patches/commit/9f8250af216c41984fa7482c8f8565085d4cb10e))
+* **zalo:** apply accent color to the group call bubble icon ([37bbe19](https://github.com/Nezumi-2711/morphe-patches/commit/37bbe19125aecf2fcc1b0593392b6f96ed22eb8d))
+
 ## [1.10.0-dev.6](https://github.com/Nezumi-2711/morphe-patches/compare/v1.10.0-dev.5...v1.10.0-dev.6) (2026-12-05)
 
 ### ✨ New Features
