@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-05T06:13:21",
-  "description": "## [1.10.0-dev.6](https://github.com/Nezumi-2711/morphe-patches/compare/v1.10.0-dev.5...v1.10.0-dev.6) (2026-12-05)\n\n### ✨ New Features\n\n* **zalo:** add Passcode relock grace patch ([ad8257d](https://github.com/Nezumi-2711/morphe-patches/commit/ad8257ddfe629903222d947873ef9d72de855c59)), closes [#75](https://github.com/Nezumi-2711/morphe-patches/issues/75)",
-  "download_url": "https://github.com/Nezumi-2711/morphe-patches/releases/download/v1.10.0-dev.6/patches-1.10.0-dev.6.mpp",
+  "created_at": "2026-12-05T09:38:21",
+  "description": "## [1.10.0-dev.7](https://github.com/Nezumi-2711/morphe-patches/compare/v1.10.0-dev.6...v1.10.0-dev.7) (2026-12-05)\n\n### ✨ New Features\n\n* **zalo:** record group calls ([f49ba03](https://github.com/Nezumi-2711/morphe-patches/commit/f49ba03db1fb25a77fe705f8481ab0932e1f5015)), closes [#63](https://github.com/Nezumi-2711/morphe-patches/issues/63)\n* **zalo:** record group video calls as mp4 ([de82378](https://github.com/Nezumi-2711/morphe-patches/commit/de82378d9f8bbcd3dc735c0631bc6f70f7d843a2)), closes [#63](https://github.com/Nezumi-2711/morphe-patches/issues/63)\n\n### 🐛 Bug Fixes\n\n* **zalo:** apply accent color to chat info row icons ([d6212fe](https://github.com/Nezumi-2711/morphe-patches/commit/d6212fedc0aa3a73a85a890ac371310b72412dbf))\n* **zalo:** apply accent color to sent message bubbles ([9f8250a](https://github.com/Nezumi-2711/morphe-patches/commit/9f8250af216c41984fa7482c8f8565085d4cb10e))\n* **zalo:** apply accent color to the group call bubble icon ([37bbe19](https://github.com/Nezumi-2711/morphe-patches/commit/37bbe19125aecf2fcc1b0593392b6f96ed22eb8d))",
+  "download_url": "https://github.com/Nezumi-2711/morphe-patches/releases/download/v1.10.0-dev.7/patches-1.10.0-dev.7.mpp",
   "signature_download_url": "",
-  "version": "1.10.0-dev.6",
+  "version": "1.10.0-dev.7",
   "public_key": "J4il01PimTxcsoXMjicePUw8vlERpIstmPM//DBkd5k="
 }
