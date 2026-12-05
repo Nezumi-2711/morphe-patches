@@ -38,6 +38,10 @@ public final class Hits {
         NezumiLog.hit(Patch.CLONE_PACKAGE);
     }
 
+    public static void customAccentColor() {
+        NezumiLog.hit(Patch.CUSTOM_ACCENT_COLOR);
+    }
+
     public static void customAppIcon() {
         NezumiLog.hit(Patch.CUSTOM_APP_ICON);
     }
@@ -50,16 +54,20 @@ public final class Hits {
         NezumiLog.hit(Patch.CUSTOM_SOUNDS);
     }
 
+    public static void customizeNavigationTabs() {
+        NezumiLog.hit(Patch.CUSTOMIZE_NAVIGATION_TABS);
+    }
+
+    public static void fixVideoCallVolume() {
+        NezumiLog.hit(Patch.FIX_VIDEO_CALL_VOLUME);
+    }
+
     public static void driveBackupViaMicrog() {
         NezumiLog.hit(Patch.DRIVE_BACKUP_VIA_MICROG);
     }
 
     public static void hideBusinessBoxInMessages() {
         NezumiLog.hit(Patch.HIDE_BUSINESS_BOX_IN_MESSAGES);
-    }
-
-    public static void hideDiscoveryTab() {
-        NezumiLog.hit(Patch.HIDE_DISCOVERY_TAB);
     }
 
     public static void hideMediaBoxInMessages() {
@@ -106,6 +114,10 @@ public final class Hits {
         NezumiLog.hit(Patch.MARK_AS_READ_FROM_NOTIFICATIONS);
     }
 
+    public static void messageInputLines() {
+        NezumiLog.hit(Patch.MESSAGE_INPUT_LINES);
+    }
+
     public static void muteAllNotifications() {
         NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }
@@ -116,6 +128,10 @@ public final class Hits {
 
     public static void openLinksInExternalBrowser() {
         NezumiLog.hit(Patch.OPEN_LINKS_IN_EXTERNAL_BROWSER);
+    }
+
+    public static void passcodeRelockGrace() {
+        NezumiLog.hit(Patch.PASSCODE_RELOCK_GRACE);
     }
 
     public static void richTextFormatting() {
@@ -136,5 +152,9 @@ public final class Hits {
 
     public static void viewOnlineStatusPrivately() {
         NezumiLog.hit(Patch.VIEW_ONLINE_STATUS_PRIVATELY);
+    }
+
+    public static void chatFileKeeper() {
+        NezumiLog.hit(Patch.CHAT_FILE_KEEPER);
     }
 }

@@ -4,10 +4,6 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.RelativeSizeSpan;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,10 +20,6 @@ import app.template.extension.zalo.ui.ZaloUi;
 public final class AppIconPage {
     private AppIconPage() { }
 
-    private static final int BLUE = 0xFF0068FF;
-
-    private static final int BLUE_DARK = 0xFF3D8BFF;
-
     private static int dp(Context context, int value) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value,
             context.getResources().getDisplayMetrics());
@@ -39,14 +31,7 @@ public final class AppIconPage {
         View row = ZaloUi.row(context, title, ZaloUi.zdsIcon(context, "more_grid", darkMode), true, darkMode, null);
         TextView label = ZaloUi.rowTitle(row);
         Runnable update = () -> {
-            String current = CustomIcon.NAMES[safeSelected(context)];
-            SpannableString text = new SpannableString(title + "\n" + current);
-            text.setSpan(new RelativeSizeSpan(0.8f), title.length() + 1, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            text.setSpan(new ForegroundColorSpan(darkMode ? 0xFFA3A9B1 : 0xFF6B7280), title.length() + 1, text.length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            label.setSingleLine(false);
-            label.setMaxLines(2);
-            label.setText(text);
+            ZaloUi.setRowNote(label, title, CustomIcon.NAMES[safeSelected(context)], darkMode);
         };
         update.run();
         row.setOnClickListener(view -> show(context, darkMode, vietnamese, update));
@@ -112,15 +97,7 @@ public final class AppIconPage {
         View row = ZaloUi.row(context, title, ZaloUi.zdsIcon(context, "more_grid", darkMode), false, darkMode, null, 72);
         decorate(context, row, darkMode);
         TextView label = ZaloUi.rowTitle(row);
-        if (label != null) {
-            SpannableString text = new SpannableString(title + "\n" + hint);
-            text.setSpan(new RelativeSizeSpan(0.8f), title.length() + 1, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            text.setSpan(new ForegroundColorSpan(darkMode ? 0xFFA3A9B1 : 0xFF6B7280), title.length() + 1, text.length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            label.setSingleLine(false);
-            label.setMaxLines(3);
-            label.setText(text);
-        }
+        ZaloUi.setRowNote(label, title, hint, darkMode);
         row.setAlpha(0.6f);
         row.setOnClickListener(view -> Toast.makeText(context,
             vietnamese ? "Icon riêng phải được thêm khi patch" : "A custom icon must be added when patching",
@@ -133,7 +110,7 @@ public final class AppIconPage {
         ImageView check = new ImageView(context);
         int checkId = context.getResources().getIdentifier("zds_ic_check_line_24", "drawable", context.getPackageName());
         if (checkId != 0) check.setImageResource(checkId);
-        check.setImageTintList(ColorStateList.valueOf(darkMode ? BLUE_DARK : BLUE));
+        check.setImageTintList(ColorStateList.valueOf(ZaloUi.accentColor(darkMode)));
         check.setVisibility(View.INVISIBLE);
         if (!(row instanceof ViewGroup) || ((ViewGroup) row).getChildCount() == 0
                 || !(((ViewGroup) row).getChildAt(0) instanceof LinearLayout)) {

@@ -33,6 +33,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_RICH_TEXT);
     }
 
+    public static void attachMessageInputLines(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_MESSAGE_INPUT_LINES);
+    }
+
     public static void attachMediaBox(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_MEDIA_BOX);
     }
@@ -69,8 +73,8 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ONLINE_STATUS);
     }
 
-    public static void attachDiscovery(View root, View anchor) {
-        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_DISCOVERY);
+    public static void attachNavigationTabs(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_NAVIGATION_TABS);
     }
 
     public static void attachLiquidGlassNav(View root, View anchor) {
@@ -83,6 +87,10 @@ public final class NezumiSettings {
 
     public static void attachAppIcon(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_APP_ICON);
+    }
+
+    public static void attachAccentColor(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ACCENT_COLOR);
     }
 
     public static void attachCustomSounds(View root, View anchor) {
@@ -99,5 +107,9 @@ public final class NezumiSettings {
 
     public static void attachBugLog(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_BUG_LOG);
+    }
+
+    public static void attachZVault(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ZVAULT);
     }
 }
