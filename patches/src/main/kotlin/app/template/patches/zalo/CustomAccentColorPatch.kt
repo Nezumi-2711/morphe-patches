@@ -97,6 +97,12 @@ private val PALETTE = listOf("b10", "b15", "b20", "b25", "b30", "b40", "b50", "b
 private val HEADER_START = setOf("Light_HeaderStartColor", "Light_HeaderStartColor_alpha_70", "Light_GCallChatRowBGStart", "header_blue_light_start")
 private val HEADER_END = setOf("Light_HeaderEndColor", "Light_HeaderEndColor_alpha_70", "Light_GCallChatRowBGEnd", "header_blue_light_end")
 
+/**
+ * Light sent-message bubbles (fills and borders: normal, pressed, jump, search, admin, secret): Zalo's
+ * light blues, remapped onto the accent's palette like the brand literals. Dark bubbles are neutral.
+ */
+private const val LIGHT_SENT_BUBBLE = "Light_SenderBubbleChat"
+
 /** Dedicated foreground colors drawn on the light header. */
 private val ON_HEADER = setOf("Light_HeaderTitleColor", "Light_HeaderPrimaryButton")
 
@@ -1050,10 +1056,11 @@ private fun normalizeResources(): LinkedHashMap<String, String> {
                 in ON_HEADER -> "oh"
                 in ON_ACCENT -> "oa"
                 in PALETTE -> "p"
-                else -> if (isBrandLiteral(color.textContent)) "p" else null
+                else -> if (name.startsWith(LIGHT_SENT_BUBBLE) || isBrandLiteral(color.textContent)) "p" else null
             } ?: continue
             spec[name] = role
         }
+        check(spec.keys.count { it.startsWith(LIGHT_SENT_BUBBLE) } >= 10) { "Accent color: light sent-bubble colors not found" }
         val missing = (PALETTE + HEADER_START + HEADER_END + ON_HEADER + ON_ACCENT).filter { it !in spec }
         check(missing.isEmpty()) { "Accent color: colors not found: $missing" }
         fun add(name: String, value: String) {
