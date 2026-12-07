@@ -258,9 +258,9 @@ private fun Method.invokes(predicate: (MethodReference) -> Boolean) =
     } == true
 
 @Suppress("unused")
-val driveBackupMicroGPatch = patch(
-    name = "Drive backup via microG",
-    description = "Enable Google Drive photo backup and use microG for Drive accounts, authentication and Google Maps.",
+val replaceGoogleServicesMicroGPatch = patch(
+    name = "Replace Google services via microG",
+    description = "Use microG for Google Drive photo backup and Google Maps. Requires microG (app.revanced.android.gms).",
     default = true,
 ) {
     compatibleWith(driveCompatibility)
@@ -269,7 +269,7 @@ val driveBackupMicroGPatch = patch(
     extendWith("extensions/extension.mpe")
 
     execute {
-        registerApplied(PatchId.DRIVE_BACKUP_VIA_MICROG)
+        registerApplied(PatchId.REPLACE_GOOGLE_SERVICES_VIA_MICROG)
         check(BackupConfiguration.matchAll(1..1).size == 1)
         check(BackupEligibility.matchAll(1..1).size == 1)
         enableDriveMediaBackup(BackupConfiguration.method)
@@ -367,8 +367,8 @@ val driveBackupMicroGPatch = patch(
         installMapLocationSource(GoogleMapConstructor.method)
         check(GoogleMapGetMyLocation.matchAll(1..1).size == 1)
         returnNullMyLocationOnFailure(GoogleMapGetMyLocation.method)
-        registerTouched(PatchId.DRIVE_BACKUP_VIA_MICROG, GoogleMapGetMyLocation.method)
-        registerHooks(PatchId.DRIVE_BACKUP_VIA_MICROG, BackupConfiguration.method, eligibility, *modified.toTypedArray(),
+        registerTouched(PatchId.REPLACE_GOOGLE_SERVICES_VIA_MICROG, GoogleMapGetMyLocation.method)
+        registerHooks(PatchId.REPLACE_GOOGLE_SERVICES_VIA_MICROG, BackupConfiguration.method, eligibility, *modified.toTypedArray(),
             DriveTokenGetter.method, DriveTokenRefresher.method, MapsContainerContext.method,
             GoogleMapConstructor.method)
     }
