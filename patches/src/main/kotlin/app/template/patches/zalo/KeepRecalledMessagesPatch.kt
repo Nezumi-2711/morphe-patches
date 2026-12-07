@@ -18,6 +18,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 
@@ -162,8 +163,42 @@ val keepRecalledMessagesPatch = patch(
         }
         bind.addInstructions(0, "invoke-static {p0}, $RECALLED_MESSAGES->trackRecallRow(Landroid/view/View;)V")
 
+        // ChatRow.c0(Canvas, Z): draws the footer time string (field A2, which carries the recall
+        // label) with one drawText per branch: in-bubble (paint T6) and pill (paint V6). Route both
+        // through the extension so only the label is drawn in the accent color.
+        val drawText = "Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V"
+        fun drawTextIndices(method: MutableMethod) = method.implementation!!.instructions
+            .withIndex().filter { (_, instruction) ->
+                instruction.opcode == Opcode.INVOKE_VIRTUAL &&
+                    ((instruction as ReferenceInstruction).reference as MethodReference).let {
+                        "${it.definingClass}->${it.name}(${it.parameterTypes.joinToString("")})${it.returnType}" == drawText
+                    }
+            }.map { it.index }
+        val footerDraw = row.methods.single { method ->
+            AccessFlags.FINAL.isSet(method.accessFlags) &&
+                method.parameterTypes == listOf("Landroid/graphics/Canvas;", "Z") && method.returnType == "V" &&
+                method.implementation != null && drawTextIndices(method).size == 2 &&
+                method.implementation!!.instructions.any { instruction ->
+                    instruction.opcode == Opcode.IGET_OBJECT &&
+                        ((instruction as ReferenceInstruction).reference as FieldReference).let {
+                            it.definingClass == "Lcom/zing/zalo/ui/chat/chatrow/ChatRow;" && it.name == "A2" &&
+                                it.type == "Ljava/lang/String;"
+                        }
+                }
+        }
+        var footerDraws = 0
+        drawTextIndices(footerDraw).sortedDescending().forEach { index ->
+            val invoke = footerDraw.implementation!!.instructions.elementAt(index) as FiveRegisterInstruction
+            check(invoke.registerCount == 5)
+            footerDraw.replaceInstruction(index, "invoke-static {v${invoke.registerC}, v${invoke.registerD}, " +
+                "v${invoke.registerE}, v${invoke.registerF}, v${invoke.registerG}}, " +
+                "$RECALLED_MESSAGES->drawFooterTime(Landroid/graphics/Canvas;Ljava/lang/String;FFLandroid/graphics/Paint;)V")
+            footerDraws++
+        }
+        check(footerDraws == 2) { "Expected two footer drawText calls, found $footerDraws" }
+
         registerHooks(PatchId.KEEP_RECALLED_MESSAGES, undo, control, deleteBatch, *timeTextCallers.toTypedArray(),
-            timeVisible, bind)
+            timeVisible, bind, footerDraw)
 
         attachNezumiSettings("attachRecalledMessages")
     }
