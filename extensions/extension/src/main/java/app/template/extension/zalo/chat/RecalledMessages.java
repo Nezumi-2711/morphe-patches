@@ -3,7 +3,10 @@ package app.template.extension.zalo.chat;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextPaint;
+import android.text.style.ForegroundColorSpan;
 import android.util.Base64;
 import android.view.View;
 import java.nio.charset.StandardCharsets;
@@ -214,6 +217,37 @@ public final class RecalledMessages {
         NezumiLog.i(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages", "footer hit");
         String label = recalledLabel(row.getContext());
         return original == null || original.isEmpty() ? label : original + " - " + label;
+    }
+
+    /**
+     * Footer time for rows that set their own time TextView instead of drawing {@code ChatRow}'s
+     * footer ({@code ChatLeftRichMessageMC}). Appends the recall label in the accent color.
+     */
+    public static CharSequence labelRecallTime(Object message, CharSequence original) {
+        return isIncomingRecall(message) ? recallTimeText(original) : original;
+    }
+
+    /** Same as {@link #labelRecallTime} for rows that expose {@code getMessage()} ({@code ChatRowWebContentPlus}). */
+    public static CharSequence labelRecallRowTime(Object row, CharSequence original) {
+        return hasRecallLabel(row) ? recallTimeText(original) : original;
+    }
+
+    private static CharSequence recallTimeText(CharSequence original) {
+        try {
+            Context context = labelContext;
+            if (context == null) context = labelContext = ZaloEnv.appContext(Patch.KEEP_RECALLED_MESSAGES);
+            if (context == null) return original;
+            String label = recalledLabel(context);
+            String prefix = original == null || original.length() == 0 ? "" : original + LABEL_SEPARATOR;
+            SpannableString text = new SpannableString(prefix + label);
+            text.setSpan(new ForegroundColorSpan(ZaloUi.accentColor(ZaloUi.isDarkMode(context))),
+                prefix.length(), text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            NezumiLog.i(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages", "text footer hit");
+            return text;
+        } catch (Throwable failure) {
+            NezumiLog.swallowedOnce(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages", "text footer label failed", failure);
+            return original;
+        }
     }
 
     public static void trackRecallRow(View row) {
