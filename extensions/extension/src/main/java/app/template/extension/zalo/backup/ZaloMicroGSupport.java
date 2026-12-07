@@ -20,7 +20,7 @@ import app.template.extension.zalo.buglog.Patch;
 import app.template.extension.zalo.shared.Browser;
 
 public final class ZaloMicroGSupport {
-    private static final String PACKAGE = "app.revanced.android.gms";
+    static final String PACKAGE = "app.revanced.android.gms";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private ZaloMicroGSupport() {}
