@@ -252,7 +252,14 @@ private fun parameterRegisters(method: Method): Int =
     (if (AccessFlags.STATIC.isSet(method.accessFlags)) 0 else 1) +
         method.parameterTypes.sumOf { if (it.toString() == "J" || it.toString() == "D") 2.toInt() else 1.toInt() }
 
-/** Replaces the body of the `ZVaultBridge` placeholder [name] with [body], using [locals] local registers. */
+/**
+ * Replaces the body of the `ZVaultBridge` placeholder [name] with [body], using [locals] local registers.
+ *
+ * When the stub declares a specific reference return type (e.g. `String`), [body] must not merge
+ * registers of different reference types before a shared `return-object`. Older ART (Android 10)
+ * does not narrow a register to null after `if-eqz`, so the merged type becomes `Object` and the
+ * whole `ZVaultBridge` class is rejected. Return from each branch instead.
+ */
 private fun rewriteBridge(name: String, locals: Int, body: String) {
     val stub = mutableClassDefBy(ZVAULT_BRIDGE).methods.single { it.name == name }
     val implementation = stub.implementation as MutableMethodImplementation
@@ -896,9 +903,11 @@ val mediaVaultPatch = patch(
         rewriteBridge("groupName", 1, """
             invoke-static {p0}, ${groupLookup.smali()}
             move-result-object v0
-            if-eqz v0, :zvault_unknown
+            if-nez v0, :zvault_known
+            const/4 v0, 0x0
+            return-object v0
+            :zvault_known
             iget-object v0, v0, ${groupNameField.smali()}
-            :zvault_unknown
             return-object v0
         """)
 
