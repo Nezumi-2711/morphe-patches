@@ -15,6 +15,7 @@ import app.morphe.patcher.patch.imageOption
 import app.morphe.patcher.patch.listDecodableFiles
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceFile
+import app.morphe.patcher.patch.stringOption
 import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -26,8 +27,13 @@ import org.w3c.dom.Element
 
 // Launcher icon presets: one LAUNCHER activity-alias per preset, switched at runtime by the
 // extension (appearance/CustomIcon). Alias names are a contract with the extension and with
-// already-installed builds: never rename them.
-private const val ALIAS_PREFIX = "com.zing.zalo.nezumi.icon."
+// already-installed builds: never rename them. With an alternate app name, each preset also gets a
+// "<Alias>.Alt" sibling labelled with that name; Clone package keeps those labels.
+internal const val ICON_ALIAS_PREFIX = "com.zing.zalo.nezumi.icon."
+internal const val ALT_NAME_ALIAS_SUFFIX = ".Alt"
+private const val ALT_NAME_STRING = "nezumi_alt_app_name"
+internal const val ALT_NAME_LABEL = "@string/$ALT_NAME_STRING"
+private const val ALT_NAME_MAX_LENGTH = 30
 private const val LAUNCHER_TARGET = "com.zing.zalo.ui.ZaloLauncherActivity"
 private const val STOCK_LAUNCHER_ALIAS = "com.zing.zalo.ui.SplashActivity"
 private const val SHORTCUTS_META_DATA = "android.app.shortcuts"
@@ -83,6 +89,15 @@ private val customBackgroundColorOption = colorOption(
     default = null,
     title = "Custom icon: background color",
     description = "Solid adaptive icon background. Set this or the background image, not both.",
+    required = false,
+)
+
+private val alternateAppNameOption = stringOption(
+    key = "alternateAppName",
+    default = null,
+    title = "Alternate app name",
+    description = "Optional second launcher name (up to $ALT_NAME_MAX_LENGTH characters), switchable in Nezumi's " +
+        "Settings. When set, App info, notifications and the share sheet always show it.",
     required = false,
 )
 
@@ -142,11 +157,13 @@ private class CustomImages(
 )
 
 @Suppress("unused")
-val customAppIconPatch = patch(
-    name = "Custom app icon",
+val customAppIconAndNamePatch = patch(
+    name = "Custom app icon and name",
     description = "Adds launcher icon presets (Original, Nature, Glitch, Pixel, and an optional Custom icon from your " +
         "own images) that can be switched in Nezumi's Settings. The splash screen and Zalo notifications follow the " +
-        "selected icon. When a Custom icon is supplied, App info shows it regardless of the selected preset.",
+        "selected icon. When a Custom icon is supplied, App info shows it regardless of the selected preset. An optional " +
+        "alternate app name can be switched there too; when one is supplied, App info, notifications and the share " +
+        "sheet always show it. Text inside Zalo is not changed.",
     default = false,
 ) {
     compatibleWith(appIconCompatibility)
@@ -157,14 +174,20 @@ val customAppIconPatch = patch(
     customNotificationOption()
     customBackgroundImageOption()
     customBackgroundColorOption()
+    alternateAppNameOption()
 
     execute {
         val custom = readCustomImages()
+        val altName = readAlternateAppName()
         addIconResources(custom)
-        rewriteManifest(custom != null)
+        if (altName != null) {
+            addValue(resourceFile("res/values/strings.xml"), "res/values/strings.xml", "string", ALT_NAME_STRING,
+                resourceStringText(altName))
+        }
+        rewriteManifest(custom != null, altName != null)
         neutralizeSplash()
 
-        registerApplied(PatchId.CUSTOM_APP_ICON, mapOf("custom" to (custom != null)))
+        registerApplied(PatchId.CUSTOM_APP_ICON_AND_NAME, mapOf("custom" to (custom != null), "alternateName" to (altName != null)))
         check(LauncherShortcutFingerprint.matchAll(1..1).size == 1)
         check(LauncherBadgeFingerprint.matchAll(1..1).size == 1)
         check(NotificationBuildFingerprint.matchAll(1..1).size == 1)
@@ -216,7 +239,7 @@ val customAppIconPatch = patch(
             iput v1, p0, $builderType->${colorField.name}:I
         """.trimIndent())
 
-        registerHooks(PatchId.CUSTOM_APP_ICON, shortcut, badge, build)
+        registerHooks(PatchId.CUSTOM_APP_ICON_AND_NAME, shortcut, badge, build)
         attachNezumiSettings("attachAppIcon")
     }
 }
@@ -231,7 +254,7 @@ private fun readCustomImages(): CustomImages? {
     if (supplied.all { it == null }) return null
 
     check(backgroundImage == null || backgroundColor == null) {
-        "Custom app icon: set either the background image or the background color, not both."
+        "Custom app icon and name: set either the background image or the background color, not both."
     }
     val missing = buildList {
         if (foreground == null) add("foreground")
@@ -240,18 +263,18 @@ private fun readCustomImages(): CustomImages? {
         if (backgroundImage == null && backgroundColor == null) add("background image or background color")
     }
     check(missing.isEmpty()) {
-        "Custom app icon: the Custom icon needs a foreground, monochrome, notification and background. " +
+        "Custom app icon and name: the Custom icon needs a foreground, monochrome, notification and background. " +
             "Missing: ${missing.joinToString()}. Supply all of them, or none to skip the Custom icon."
     }
     if (backgroundColor != null) {
         check(customBackgroundColorOption.colorInt != null) {
-            "Custom app icon: background color \"$backgroundColor\" is not a #RRGGBB or #AARRGGBB color."
+            "Custom app icon and name: background color \"$backgroundColor\" is not a #RRGGBB or #AARRGGBB color."
         }
     }
     fun image(path: String, what: String): File {
         val file = File(path)
-        check(file.isFile) { "Custom app icon: $what image not found: $path" }
-        check(imageExtension(file) != null) { "Custom app icon: $what image must be PNG, JPEG or WebP: $path" }
+        check(file.isFile) { "Custom app icon and name: $what image not found: $path" }
+        check(imageExtension(file) != null) { "Custom app icon and name: $what image must be PNG, JPEG or WebP: $path" }
         return file
     }
     return CustomImages(
@@ -261,6 +284,32 @@ private fun readCustomImages(): CustomImages? {
         backgroundImage = backgroundImage?.let { image(it, "background") },
         backgroundColor = backgroundColor,
     )
+}
+
+/** Trimmed alternate app name, or null when none is set (the feature is off). */
+private fun readAlternateAppName(): String? {
+    val name = alternateAppNameOption.value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val length = name.codePointCount(0, name.length)
+    check(length <= ALT_NAME_MAX_LENGTH) {
+        "Custom app icon and name: the alternate app name is $length characters long; the limit is $ALT_NAME_MAX_LENGTH."
+    }
+    check(name.none(Char::isISOControl)) {
+        "Custom app icon and name: the alternate app name must not contain line breaks or other control characters."
+    }
+    return name
+}
+
+/**
+ * Text of a values `<string>` for [value], as the patcher's resource encoder (ARSCLib) reads it back.
+ * Unlike aapt it keeps quotes, apostrophes and backslashes verbatim; it only strips a backslash before
+ * a leading `@`, `?`, `#` or backslash, and the quotes around an all-blank quoted string.
+ * XML escaping (`&`, `<`) is left to the DOM.
+ */
+private fun resourceStringText(value: String): String = when {
+    value.startsWith('\\') || (value.length >= 2 && value[0] in "@?#") -> "\\$value"
+    value.length >= 3 && value.first() == '"' && value.last() == '"' &&
+        value.substring(1, value.length - 1).all { it == ' ' } -> "\"$value\""
+    else -> value
 }
 
 /** File extension Android will accept for the image's actual content, or null. */
@@ -283,8 +332,8 @@ private fun resDirectory(qualifier: String): File {
 
 private fun bundled(key: String, name: String): ByteArray {
     val path = "/zalo/icon/$key/$name.png"
-    val stream = CustomAppIconMarker::class.java.getResourceAsStream(path)
-        ?: error("Custom app icon: bundled asset $path is missing from the patches file")
+    val stream = CustomAppIconAndNameMarker::class.java.getResourceAsStream(path)
+        ?: error("Custom app icon and name: bundled asset $path is missing from the patches file")
     return stream.use { it.readBytes() }
 }
 
@@ -302,7 +351,7 @@ private fun addIconResources(custom: CustomImages?) {
     val adaptive = resDirectory("mipmap-anydpi-v26")
     val notifications = resDirectory("drawable-xxxhdpi")
 
-    fun requireNew(file: File) = check(!file.exists()) { "Custom app icon: ${file.name} already exists; applied twice?" }
+    fun requireNew(file: File) = check(!file.exists()) { "Custom app icon and name: ${file.name} already exists; applied twice?" }
 
     for ((key, _) in bundledPresets) {
         val base = "nezumi_icon_$key"
@@ -355,20 +404,23 @@ private fun legacyIcon(background: String, foreground: String) = """
 private fun argb(color: Int) = "#%08x".format(color)
 
 /** Adds `<color name=name>value</color>` to a values file, creating the file if the config does not exist yet. */
-private fun addColor(file: File, path: String, name: String, value: String) {
+private fun addColor(file: File, path: String, name: String, value: String) = addValue(file, path, "color", name, value)
+
+/** Adds `<tag name=name>value</tag>` to a values file, creating the file if the config does not exist yet. */
+private fun addValue(file: File, path: String, tag: String, name: String, value: String) {
     if (!file.exists()) {
         file.parentFile.mkdirs()
         file.writeText("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n</resources>\n")
     }
     document(path).use { document ->
-        val colors = document.getElementsByTagName("color")
-        check((0 until colors.length).none { (colors.item(it) as Element).getAttribute("name") == name }) {
-            "Custom app icon: color/$name already exists"
+        val values = document.getElementsByTagName(tag)
+        check((0 until values.length).none { (values.item(it) as Element).getAttribute("name") == name }) {
+            "Custom app icon and name: $tag/$name already exists"
         }
-        val color = document.createElement("color")
-        color.setAttribute("name", name)
-        color.textContent = value
-        document.documentElement.appendChild(color)
+        val element = document.createElement(tag)
+        element.setAttribute("name", name)
+        element.textContent = value
+        document.documentElement.appendChild(element)
     }
 }
 
@@ -377,22 +429,24 @@ private fun Element.childElements(tag: String): List<Element> {
     return (0 until nodes.length).mapNotNull { nodes.item(it) as? Element }.filter { it.tagName == tag }
 }
 
-private fun rewriteManifest(hasCustom: Boolean) {
+private fun rewriteManifest(hasCustom: Boolean, hasAltName: Boolean) {
     document("AndroidManifest.xml").use { document ->
         val application = document.getElementsByTagName("application").item(0) as Element
+        // App info, notifications and the share sheet read the application label, which cannot follow the alias.
+        if (hasAltName) application.setAttribute("android:label", ALT_NAME_LABEL)
         if (hasCustom) {
             // App info, package installers and file managers read the application icon, not the alias icon.
             for (attribute in listOf("android:icon", "android:roundIcon")) {
-                check(application.hasAttribute(attribute)) { "Custom app icon: <application> has no $attribute" }
+                check(application.hasAttribute(attribute)) { "Custom app icon and name: <application> has no $attribute" }
                 application.setAttribute(attribute, "@mipmap/nezumi_icon_custom")
             }
         }
         val aliases = application.childElements("activity-alias")
         val stock = aliases.singleOrNull {
             it.getAttribute("android:name") == STOCK_LAUNCHER_ALIAS || it.getAttribute("android:name") == ".ui.SplashActivity"
-        } ?: error("Custom app icon: $STOCK_LAUNCHER_ALIAS alias not found")
-        check(aliases.none { it.getAttribute("android:name").startsWith(ALIAS_PREFIX) }) {
-            "Custom app icon: icon aliases already exist; applied twice?"
+        } ?: error("Custom app icon and name: $STOCK_LAUNCHER_ALIAS alias not found")
+        check(aliases.none { it.getAttribute("android:name").startsWith(ICON_ALIAS_PREFIX) }) {
+            "Custom app icon and name: icon aliases already exist; applied twice?"
         }
 
         // Keep SplashActivity enabled and exported (Zalo's own launcher shortcut intent targets it),
@@ -406,11 +460,11 @@ private fun rewriteManifest(hasCustom: Boolean) {
                 }
             }
         }
-        check(removed == 1) { "Custom app icon: expected one LAUNCHER category on SplashActivity, found $removed" }
+        check(removed == 1) { "Custom app icon and name: expected one LAUNCHER category on SplashActivity, found $removed" }
 
         val shortcuts = stock.childElements("meta-data").singleOrNull {
             it.getAttribute("android:name") == SHORTCUTS_META_DATA
-        } ?: error("Custom app icon: android.app.shortcuts meta-data not found on SplashActivity")
+        } ?: error("Custom app icon and name: android.app.shortcuts meta-data not found on SplashActivity")
         val label = stock.getAttribute("android:label").ifEmpty { "@string/app_name" }
 
         val presets = buildList {
@@ -419,14 +473,15 @@ private fun rewriteManifest(hasCustom: Boolean) {
             if (hasCustom) add(Triple("Custom", "@mipmap/nezumi_icon_custom", "@mipmap/nezumi_icon_custom"))
         }
         val enabledAlias = if (hasCustom) "Custom" else "Original"
+        val nameVariants = if (hasAltName) listOf(false, true) else listOf(false)
         var anchor: org.w3c.dom.Node = stock
-        for ((alias, icon, roundIcon) in presets) {
+        for ((alias, icon, roundIcon) in presets) for (alt in nameVariants) {
             val element = document.createElement("activity-alias")
-            element.setAttribute("android:name", ALIAS_PREFIX + alias)
+            element.setAttribute("android:name", ICON_ALIAS_PREFIX + alias + if (alt) ALT_NAME_ALIAS_SUFFIX else "")
             element.setAttribute("android:targetActivity", LAUNCHER_TARGET)
-            element.setAttribute("android:enabled", (alias == enabledAlias).toString())
+            element.setAttribute("android:enabled", (alias == enabledAlias && alt == hasAltName).toString())
             element.setAttribute("android:exported", "true")
-            element.setAttribute("android:label", label)
+            element.setAttribute("android:label", if (alt) ALT_NAME_LABEL else label)
             element.setAttribute("android:icon", icon)
             element.setAttribute("android:roundIcon", roundIcon)
             val filter = document.createElement("intent-filter")
@@ -482,7 +537,7 @@ private fun neutralizeSplash() {
                 when (style.getAttribute("name")) {
                     "ThemeDefault.Splash" -> {
                         check(set("windowSplashScreenAnimatedIcon", "@android:color/transparent")) {
-                            "Custom app icon: ThemeDefault.Splash in $path has no windowSplashScreenAnimatedIcon"
+                            "Custom app icon and name: ThemeDefault.Splash in $path has no windowSplashScreenAnimatedIcon"
                         }
                         set("windowSplashScreenBackground", "@color/$SPLASH_BACKGROUND_COLOR")
                         set("android:navigationBarColor", "@color/$SPLASH_BACKGROUND_COLOR")
@@ -497,17 +552,17 @@ private fun neutralizeSplash() {
             }
         }
     }
-    check(splashStyles >= 1) { "Custom app icon: ThemeDefault.Splash style not found" }
+    check(splashStyles >= 1) { "Custom app icon and name: ThemeDefault.Splash style not found" }
     check(removedIcons >= 2) {
-        "Custom app icon: expected android:windowSplashScreenAnimatedIcon in Theme.SplashScreen and ThemeDefault.Start (v31), removed $removedIcons"
+        "Custom app icon and name: expected android:windowSplashScreenAnimatedIcon in Theme.SplashScreen and ThemeDefault.Start (v31), removed $removedIcons"
     }
-    check(startBackgrounds >= 1) { "Custom app icon: ThemeDefault.Start (v31) splash background not found" }
+    check(startBackgrounds >= 1) { "Custom app icon and name: ThemeDefault.Start (v31) splash background not found" }
 
     // Starting window before Android 12 (and the window background behind the app): a plain color.
     val windowBackgrounds = listDecodableFiles("res/drawable*/splash_window_background.xml")
         .map { resourceFile(it) }.filter { it.isFile }
     check(windowBackgrounds.size == 1) {
-        "Custom app icon: expected one splash_window_background.xml, found ${windowBackgrounds.size}"
+        "Custom app icon and name: expected one splash_window_background.xml, found ${windowBackgrounds.size}"
     }
     windowBackgrounds.single().writeText("""
         <?xml version="1.0" encoding="utf-8"?>
@@ -517,4 +572,4 @@ private fun neutralizeSplash() {
     """.trimIndent() + "\n")
 }
 
-private object CustomAppIconMarker
+private object CustomAppIconAndNameMarker

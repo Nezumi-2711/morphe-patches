@@ -98,6 +98,8 @@ public final class NezumiPrefs {
     public static final String CALL_RECORDING_FOLDER = "call_recording_folder";
     /** Cache of the selected launcher icon key (original, nature, glitch, pixel, custom); the enabled alias is the source of truth. */
     public static final String APP_ICON = "app_icon";
+    /** Cache of whether the launcher shows the alternate app name (a ".Alt" alias is enabled); the enabled alias is the source of truth. */
+    public static final String APP_NAME_ALT = "app_name_alt";
     /** Accent color (opaque ARGB int); absent means Zalo's own blue and no accent resources at all. */
     public static final String ACCENT_COLOR = "accent_color";
     /**

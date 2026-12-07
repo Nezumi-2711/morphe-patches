@@ -360,7 +360,7 @@ public final class NezumiSettingsPage {
             ZaloUi.addGroup(list, context, vietnamese ? "Giao diện" : "Appearance", darkMode);
         }
         if ((features & FEATURE_APP_ICON) != 0) {
-            list.addView(AppIconPage.settingsRow(context, darkMode, vietnamese));
+            AppIconPage.addRows(list, context, darkMode, vietnamese);
         }
         if ((features & FEATURE_ACCENT_COLOR) != 0) {
             try {
