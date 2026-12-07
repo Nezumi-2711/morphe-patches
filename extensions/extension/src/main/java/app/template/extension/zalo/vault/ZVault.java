@@ -113,17 +113,23 @@ public final class ZVault {
 
     // ==================== hook health ====================
 
-    /** Last time a hook failed in this process; 0 when none did. */
+    /** Last time a hook failed to link in this process; 0 when none did. */
     private static volatile long lastHookFailure;
     /** {@link VaultConfig#HOOK_FAILING_SINCE} is known to be set: skips the preference read on hot paths. */
     private static volatile boolean hookFailureSaved;
+    /** The bridge failed to link this session (e.g. the system verifier rejected ZVaultBridge). */
+    private static volatile boolean bridgeBroken;
 
     /**
-     * Every hook's catch: logs the failure once and records when hooks started failing. Media is only
-     * queued from these hooks, so a later start backfills what arrived meanwhile ({@link VaultBackfill}).
+     * Every hook's catch: logs the failure once. A {@link LinkageError} (e.g. the system verifier
+     * rejected ZVaultBridge) breaks every hook, so it also records when hooks started failing: media
+     * is only queued from these hooks, so a later start backfills what arrived meanwhile
+     * ({@link VaultBackfill}). Any other failure is one odd message and is only logged.
      */
     private static void hookFailed(String message, Throwable failure) {
         NezumiLog.swallowedOnce(Patch.CHAT_FILE_KEEPER, TAG, message, failure);
+        if (!(failure instanceof LinkageError)) return;
+        bridgeBroken = true;
         long now = System.currentTimeMillis();
         lastHookFailure = now;
         if (hookFailureSaved) return;
@@ -142,6 +148,15 @@ public final class ZVault {
 
     static long lastHookFailure() {
         return lastHookFailure;
+    }
+
+    static boolean bridgeBroken() {
+        return bridgeBroken;
+    }
+
+    /** A bridge call outside the hooks failed to link (the backfill); shown in the status line. */
+    static void bridgeFailed() {
+        bridgeBroken = true;
     }
 
     /** The backfill cleared {@link VaultConfig#HOOK_FAILING_SINCE}: the next failure records it again. */

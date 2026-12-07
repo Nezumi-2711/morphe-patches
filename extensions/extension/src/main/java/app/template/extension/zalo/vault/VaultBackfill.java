@@ -36,6 +36,12 @@ final class VaultBackfill {
     private static final long[] MEDIA_TYPES = {3, 4, 6, 19, 22};
 
     private static boolean scheduled;
+    /** A scan is running in this process (the stored start time may be left over from a killed one). */
+    private static volatile boolean running;
+
+    static boolean running() {
+        return running;
+    }
 
     /** From {@link VaultWorker#scheduleStart}, main process only: one attempt per process start. */
     static synchronized void scheduleStart() {
@@ -59,9 +65,13 @@ final class VaultBackfill {
             run(context, prefs);
         } catch (Aborted aborted) {
             NezumiLog.i(Patch.CHAT_FILE_KEEPER, TAG, "backfill aborted: " + aborted.getMessage());
-        } catch (RuntimeException | LinkageError failure) {
+        } catch (LinkageError failure) {
+            ZVault.bridgeFailed();
+            NezumiLog.e(Patch.CHAT_FILE_KEEPER, TAG, "backfill failed", failure);
+        } catch (RuntimeException failure) {
             NezumiLog.e(Patch.CHAT_FILE_KEEPER, TAG, "backfill failed", failure);
         } finally {
+            running = false;
             try {
                 if (prefs.getLong(VaultConfig.BACKFILL_RUNNING_SINCE, 0) != 0) {
                     prefs.edit().putLong(VaultConfig.BACKFILL_RUNNING_SINCE, 0).apply();
@@ -97,6 +107,7 @@ final class VaultBackfill {
         if (uid == null || uid.isEmpty()) throw new Aborted("not logged in");
 
         long started = System.currentTimeMillis();
+        running = true;
         prefs.edit().putLong(VaultConfig.BACKFILL_RUNNING_SINCE, started).apply();
         NezumiLog.i(Patch.CHAT_FILE_KEEPER, TAG, "backfill start (" + reason + "), "
             + (started - since) / HOUR + " h back");
