@@ -133,6 +133,12 @@ public final class NezumiPrefs {
     public static final String UPDATE_LAST_CHECK = "update_last_check";
     /** Version the user chose to skip; the automatic check does not offer it again. */
     public static final String UPDATE_SKIPPED_VERSION = "update_skipped_version";
+    /** Wall-clock millis of the first launch with the patch (set once); the star prompt is due 14 days after it. */
+    public static final String STAR_FIRST_LAUNCH = "star_first_launch";
+    /** Wall-clock millis after which the star prompt may show again. */
+    public static final String STAR_NEXT_DUE = "star_next_due";
+    /** Set once the user starred or chose "Don't ask again"; the star prompt never shows again. */
+    public static final String STAR_DONE = "star_done";
     /** Custom name of the Nezumi's Settings entry and page title; absent means the default. See {@link SettingsLabel}. */
     public static final String SETTINGS_LABEL = "settings_label";
     static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
