@@ -46,7 +46,7 @@ public final class Hits {
         NezumiLog.hit(Patch.CUSTOM_ACCENT_COLOR);
     }
 
-    public static void customAppIcon() {
+    public static void customAppIconAndName() {
         NezumiLog.hit(Patch.CUSTOM_APP_ICON_AND_NAME);
     }
 
