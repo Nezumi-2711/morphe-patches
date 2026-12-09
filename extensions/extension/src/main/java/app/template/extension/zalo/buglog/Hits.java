@@ -126,6 +126,10 @@ public final class Hits {
         NezumiLog.hit(Patch.NATIVE_SIGNATURE_FIX);
     }
 
+    public static void notificationKeywordFilter() {
+        NezumiLog.hit(Patch.NOTIFICATION_KEYWORD_FILTER);
+    }
+
     public static void openLinksInExternalBrowser() {
         NezumiLog.hit(Patch.OPEN_LINKS_IN_EXTERNAL_BROWSER);
     }
