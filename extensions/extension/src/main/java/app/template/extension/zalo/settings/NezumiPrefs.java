@@ -30,6 +30,10 @@ public final class NezumiPrefs {
     public static final String MUTE_ALL_IN_MUTED_GROUPS = "mute_mention_all_muted_groups";
     /** Prefix of a per-group override, followed by "account:group_id"; value "block" or "allow". Local only. */
     public static final String MUTE_ALL_GROUP_OVERRIDE = "mute_all_override:";
+    /** Notification keyword filter master switch; default on (the patch itself is opt-in). */
+    public static final String NOTIFICATION_KEYWORD_FILTER = "notification_keyword_filter";
+    /** Notification keyword filter keywords, one per line (trimmed, no empty or 1-character lines). */
+    public static final String NOTIFICATION_KEYWORDS = "notification_keywords";
     public static final String HIDE_MESSAGE_ADS = "hide_message_ads";
     public static final String HIDE_FEED_ADS = "hide_feed_ads";
     /** Hide Zalo Video ads; default on. */
