@@ -34,6 +34,7 @@ import java.util.WeakHashMap
 internal object PatchId {
     const val CORE = "core"
     const val AMOLED_DARK_THEME = "amoled-dark-theme"
+    const val BACKUP_FREQUENCY = "backup-frequency"
     const val BUG_LOG = "bug-log"
     const val BYPASS_CONVERSATION_PROTECTION = "bypass-conversation-protection"
     const val CALL_RECORDING = "call-recording"
