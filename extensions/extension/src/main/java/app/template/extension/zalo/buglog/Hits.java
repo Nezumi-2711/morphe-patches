@@ -173,4 +173,8 @@ public final class Hits {
     public static void lockChats() {
         NezumiLog.hit(Patch.LOCK_CHATS);
     }
+
+    public static void exportChatHistory() {
+        NezumiLog.hit(Patch.EXPORT_CHAT_HISTORY);
+    }
 }
