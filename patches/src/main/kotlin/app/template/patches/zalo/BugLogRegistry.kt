@@ -72,6 +72,7 @@ internal object PatchId {
     const val UNLIMITED_QUICK_MESSAGES = "unlimited-quick-messages"
     const val VIEW_ONLINE_STATUS_PRIVATELY = "view-online-status-privately"
     const val CHAT_FILE_KEEPER = "chat-file-keeper"
+    const val SHARE_SHEET_PINNED_CHATS = "share-sheet-pinned-chats"
 }
 
 private class BugLogRegistry {

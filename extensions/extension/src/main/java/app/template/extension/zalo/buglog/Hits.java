@@ -165,4 +165,8 @@ public final class Hits {
     public static void chatFileKeeper() {
         NezumiLog.hit(Patch.CHAT_FILE_KEEPER);
     }
+
+    public static void shareSheetPinnedChats() {
+        NezumiLog.hit(Patch.SHARE_SHEET_PINNED_CHATS);
+    }
 }

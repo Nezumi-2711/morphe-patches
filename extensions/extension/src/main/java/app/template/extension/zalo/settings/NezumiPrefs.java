@@ -141,6 +141,10 @@ public final class NezumiPrefs {
     public static final String STAR_DONE = "star_done";
     /** Custom name of the Nezumi's Settings entry and page title; absent means the default. See {@link SettingsLabel}. */
     public static final String SETTINGS_LABEL = "settings_label";
+    /** Share sheet pinned chats: conversation ids (string set) pinned by hand on top of Zalo's own pins. */
+    public static final String SHARE_PINNED_ADDED = "share_pinned_added";
+    /** Share sheet pinned chats: conversation ids (string set) hidden from the section although Zalo pins them. */
+    public static final String SHARE_PINNED_REMOVED = "share_pinned_removed";
     static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {

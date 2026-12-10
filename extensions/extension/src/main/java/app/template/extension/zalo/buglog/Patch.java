@@ -57,7 +57,8 @@ public enum Patch {
     SEND_PHOTOS_IN_ORIGINAL_QUALITY("send-photos-in-original-quality"),
     UNLIMITED_QUICK_MESSAGES("unlimited-quick-messages", "quickmessage."),
     VIEW_ONLINE_STATUS_PRIVATELY("view-online-status-privately", "chat.OnlineStatus"),
-    CHAT_FILE_KEEPER("chat-file-keeper", "vault.");
+    CHAT_FILE_KEEPER("chat-file-keeper", "vault."),
+    SHARE_SHEET_PINNED_CHATS("share-sheet-pinned-chats", "share.");
 
     static final String EXTENSION_PACKAGE = "app.template.extension.zalo.";
 
