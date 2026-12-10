@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.11.0-dev.3** (`dev`) · **39 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.11.0-dev.4** (`dev`) · **42 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -24,6 +24,7 @@
 | **Custom font** | Choose a font in Nezumi's Settings for Zalo's text, chat messages, info card, options, and contacts. |
 | **Custom sounds** | Choose custom notification and incoming-call sounds in Nezumi's Settings. |
 | **Customize navigation tabs** | Hide and reorder the tabs of Zalo's main navigation bar in Nezumi Settings. The first tab opens when Zalo starts. |
+| **Export chat history** | Adds an Export chat row to chat info that saves the messages stored on this device as a text file you choose. |
 | **Fix video call volume** | Fixes very low incoming voice volume on video calls by re-applying the speaker route after the call connects. Only enable this if your video calls are too quiet on speaker. |
 | **Hide Business Box in Messages** | Hide the Business Box row in Messages when enabled in Nezumi Settings. |
 | **Hide Media Box in Messages** | Hide the Media Box row in Messages when enabled in Nezumi Settings. |
@@ -36,6 +37,7 @@
 | **Hide text typing** | Hide outgoing text typing in direct and group chats when enabled in Nezumi Settings. |
 | **Keep recalled messages** | Keep received messages and locally available photos after another user recalls them, when enabled in Nezumi Settings. |
 | **Liquid glass navigation bar** | Turn the main-screen tab bar into a floating glass pill that content scrolls behind. Can be switched off in Nezumi Settings. |
+| **Lock chats** | Lock individual chats behind your fingerprint or screen lock. Locked chats open only after you authenticate, and stay open until you leave the app or turn the screen off (optionally a few minutes longer). Adds a Lock chat row to chat info and a Locked chats list to Nezumi's Settings. |
 | **Mark as read from notifications** | Adds Mark as read to chat, reaction, message error and missed Zalo call notifications, and Mark all as read when two or more conversations have notifications. Read receipts follow the Hide read receipts setting. |
 | **Message input lines** | Adds a setting to change how many lines the chat message input shows before scrolling. |
 | **Mute @All notifications** | Block @All and forced notifications in muted group chats. Configurable in Nezumi Settings and per group in the group options. |
@@ -47,6 +49,7 @@
 | **Rich text formatting** | Adds a formatting toolbar (Aa) to the message composer and sends bold, italic, underline, strikethrough, size, color, lists and indent as rich text that the Zalo app and Zalo Web display. Copying a formatted message or composer text and pasting it into the composer keeps the formatting. Toggle in Nezumi's Settings. |
 | **Save media** | Adds Save to Gallery for profile avatar, profile cover, Story, Zalo Video, feed videos, and post videos and photos. |
 | **Send photos in original quality** | Unlocks Zalo's native original-photo quality option and selects it by default while preserving its normal quality picker. |
+| **Share sheet pinned chats** | Adds a Pinned section at the top of the share and forward sheet with your pinned chats (Zalo's own pins plus chats you pin by hand). Adds a Pin to share sheet switch to chat info. |
 | **Unlimited quick messages** | Remove the client-side limit on the number of quick messages, ignoring the server-provided cap. |
 | **View online status privately** | Hide your activity and show confirmed current-online status in the individual chat header when available. |
 

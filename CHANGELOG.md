@@ -1,3 +1,15 @@
+## [1.11.0-dev.4](https://github.com/Nezumi-2711/morphe-patches/compare/v1.11.0-dev.3...v1.11.0-dev.4) (2026-12-10)
+
+### ✨ New Features
+
+* **Zalo:** add export chat history patch ([bbfeca2](https://github.com/Nezumi-2711/morphe-patches/commit/bbfeca2bcd95f38aabc1345bbf4ba3090fd05171)), closes [#85](https://github.com/Nezumi-2711/morphe-patches/issues/85)
+* **Zalo:** add lock chats patch ([c5fd273](https://github.com/Nezumi-2711/morphe-patches/commit/c5fd273e590cc5ea81afe8c1be92226c046711a5)), closes [#85](https://github.com/Nezumi-2711/morphe-patches/issues/85)
+* **Zalo:** add share sheet pinned chats patch ([f208088](https://github.com/Nezumi-2711/morphe-patches/commit/f208088eb62328d4c9682f129ce55b85e8f15f2e)), closes [#85](https://github.com/Nezumi-2711/morphe-patches/issues/85)
+
+### 🐛 Bug Fixes
+
+* **Zalo:** never let the keyword filter touch call notifications ([83b8f09](https://github.com/Nezumi-2711/morphe-patches/commit/83b8f09fd2cd13663660ab721408ccc6566c980e)), closes [#84](https://github.com/Nezumi-2711/morphe-patches/issues/84)
+
 ## [1.11.0-dev.3](https://github.com/Nezumi-2711/morphe-patches/compare/v1.11.0-dev.2...v1.11.0-dev.3) (2026-12-09)
 
 ### ✨ New Features
