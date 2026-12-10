@@ -11,6 +11,7 @@ import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
@@ -116,7 +117,24 @@ public final class CustomSounds extends Fragment {
 
     public static void setRingtoneDataSource(MediaPlayer player, Context context, Uri original)
             throws IOException {
+        logRingtoneStart(context, original);
         setDataSource(player, context, original, RINGTONE);
+    }
+
+    /** One line per ring start so a silent incoming call can be told apart from a muted device. */
+    private static void logRingtoneStart(Context context, Uri original) {
+        try {
+            AudioManager audio = context.getSystemService(AudioManager.class);
+            NotificationManager notifications = context.getSystemService(NotificationManager.class);
+            NezumiLog.i(Patch.CUSTOM_SOUNDS, "CustomSounds", "incoming ringtone start: custom="
+                + isSelected(context, RINGTONE) + " uri=" + original
+                + " ringerMode=" + audio.getRingerMode()
+                + " interruptionFilter=" + notifications.getCurrentInterruptionFilter()
+                + " ringVolume=" + audio.getStreamVolume(AudioManager.STREAM_RING)
+                + "/" + audio.getStreamMaxVolume(AudioManager.STREAM_RING));
+        } catch (Exception failure) {
+            NezumiLog.w(Patch.CUSTOM_SOUNDS, "CustomSounds", "could not log ringtone state");
+        }
     }
 
     public static void setNotificationDataSource(MediaPlayer player, Context context, Uri original)
@@ -224,4 +242,4 @@ public final class CustomSounds extends Fragment {
             if (!saved) file.delete();
         }
     }
-}
+}
