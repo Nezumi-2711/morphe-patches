@@ -73,6 +73,7 @@ internal object PatchId {
     const val VIEW_ONLINE_STATUS_PRIVATELY = "view-online-status-privately"
     const val CHAT_FILE_KEEPER = "chat-file-keeper"
     const val SHARE_SHEET_PINNED_CHATS = "share-sheet-pinned-chats"
+    const val LOCK_CHATS = "lock-chats"
 }
 
 private class BugLogRegistry {

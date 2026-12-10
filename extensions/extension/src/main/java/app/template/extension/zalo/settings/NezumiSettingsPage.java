@@ -51,6 +51,7 @@ import app.template.extension.zalo.sound.CustomSounds;
 import app.template.extension.zalo.ui.ZaloForm;
 import app.template.extension.zalo.ui.ZaloUi;
 import app.template.extension.zalo.update.UpdateChecker;
+import app.template.extension.zalo.lock.LockedChatsSettings;
 import app.template.extension.zalo.vault.ZVaultSettings;
 
 /** The Nezumi's Settings entry row and the full-screen settings page it opens. */
@@ -112,6 +113,8 @@ public final class NezumiSettingsPage {
     static final int FEATURE_BACKUP_FREQUENCY = 1 << 26;
 
     static final int FEATURE_NOTIFICATION_KEYWORD_FILTER = 1 << 27;
+
+    static final int FEATURE_LOCKED_CHATS = 1 << 28;
 
     static void attach(View root, View anchor, int feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
@@ -443,6 +446,7 @@ public final class NezumiSettingsPage {
             }
         }
         if ((features & FEATURE_ZVAULT) != 0) ZVaultSettings.addRows(list, context, darkMode, vietnamese);
+        if ((features & FEATURE_LOCKED_CHATS) != 0) LockedChatsSettings.addRows(list, context, darkMode, vietnamese);
         // Always present with the page, not gated by a feature bit.
         try {
             addUpdateRows(list, context, darkMode, vietnamese);

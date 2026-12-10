@@ -169,4 +169,8 @@ public final class Hits {
     public static void shareSheetPinnedChats() {
         NezumiLog.hit(Patch.SHARE_SHEET_PINNED_CHATS);
     }
+
+    public static void lockChats() {
+        NezumiLog.hit(Patch.LOCK_CHATS);
+    }
 }

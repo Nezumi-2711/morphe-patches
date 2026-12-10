@@ -145,6 +145,10 @@ public final class NezumiPrefs {
     public static final String SHARE_PINNED_ADDED = "share_pinned_added";
     /** Share sheet pinned chats: conversation ids (string set) hidden from the section although Zalo pins them. */
     public static final String SHARE_PINNED_REMOVED = "share_pinned_removed";
+    /** Lock chats: string set of {@code <mode>:<thread id>} entries, see {@code lock.LockStore}. */
+    public static final String LOCKED_CHATS = "locked_chats";
+    /** Lock chats: minutes an unlocked chat stays unlocked after the app left the screen (0, 1 or 5; default 0). */
+    public static final String LOCK_GRACE_MINUTES = "lock_grace_minutes";
     static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {
