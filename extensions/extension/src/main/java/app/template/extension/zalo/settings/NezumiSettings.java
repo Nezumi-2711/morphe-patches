@@ -81,6 +81,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_NAVIGATION_TABS);
     }
 
+    public static void attachConversationFolders(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CONVERSATION_FOLDERS);
+    }
+
     public static void attachLiquidGlassNav(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV);
     }

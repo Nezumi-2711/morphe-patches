@@ -71,6 +71,12 @@ public final class NezumiPrefs {
     public static final String LIQUID_GLASS_DRAG = "liquid_glass_drag";
     /** Lens press depth and drop lift on touch. */
     public static final String LIQUID_GLASS_PRESS = "liquid_glass_press";
+    /** Conversation folders tab bar on the Messages tab; default on. Read when the screen is created (the Activity is recreated on change). */
+    public static final String CONVERSATION_FOLDERS = "conversation_folders";
+    /** Prefix of one account's folders, tab order and hidden tabs (FolderStore format), followed by the account id. */
+    public static final String CONVERSATION_FOLDERS_DATA = "conversation_folders_data:";
+    /** Prefix of one account's last selected Messages tab, followed by the account id. */
+    public static final String CONVERSATION_FOLDERS_SELECTED = "conversation_folders_selected:";
     public static final String CALL_RECORDING = "call_recording_button";
     /** Start recording calls automatically once they connect (1-1 by voice/video child, group by its own child). Independent of the button toggle. */
     public static final String CALL_RECORDING_AUTO = "call_recording_auto";

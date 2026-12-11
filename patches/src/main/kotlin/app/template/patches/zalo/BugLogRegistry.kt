@@ -75,6 +75,7 @@ internal object PatchId {
     const val SHARE_SHEET_PINNED_CHATS = "share-sheet-pinned-chats"
     const val LOCK_CHATS = "lock-chats"
     const val EXPORT_CHAT_HISTORY = "export-chat-history"
+    const val CONVERSATION_FOLDERS = "conversation-folders"
 }
 
 private class BugLogRegistry {

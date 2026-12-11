@@ -25,6 +25,7 @@ internal const val RICH_TEXT_TOOLBAR = "$EXTENSION/chat/richtext/RichTextToolbar
 internal const val RICH_TEXT_CLIPBOARD = "$EXTENSION/chat/richtext/RichTextClipboard;"
 internal const val MESSAGES_TAB = "$EXTENSION/messages/MessagesTab;"
 internal const val OFFICIAL_ACCOUNTS = "$EXTENSION/messages/OfficialAccounts;"
+internal const val CONVERSATION_FOLDERS = "$EXTENSION/folders/Folders;"
 internal const val FEED_ADS = "$EXTENSION/feed/FeedAds;"
 internal const val VIDEO_ADS = "$EXTENSION/video/VideoAds;"
 internal const val NAVIGATION_TABS = "$EXTENSION/navigation/NavigationTabs;"

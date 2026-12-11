@@ -44,6 +44,8 @@ import app.template.extension.zalo.messages.OfficialAccounts;
 import app.template.extension.zalo.navigation.NavigationTabs;
 import app.template.extension.zalo.navigation.NavigationTabsPage;
 import app.template.extension.zalo.navigation.LiquidGlassDialog;
+import app.template.extension.zalo.folders.Folders;
+import app.template.extension.zalo.folders.FoldersPage;
 import app.template.extension.zalo.navigation.LiquidGlassNav;
 import app.template.extension.zalo.shared.Browser;
 import app.template.extension.zalo.shared.ZaloEnv;
@@ -115,6 +117,8 @@ public final class NezumiSettingsPage {
     static final int FEATURE_NOTIFICATION_KEYWORD_FILTER = 1 << 27;
 
     static final int FEATURE_LOCKED_CHATS = 1 << 28;
+
+    static final int FEATURE_CONVERSATION_FOLDERS = 1 << 29;
 
     static void attach(View root, View anchor, int feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
@@ -327,8 +331,30 @@ public final class NezumiSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ZALO_VIDEO_ADS, checked).apply());
         }
         if ((features & (FEATURE_MEDIA_BOX | FEATURE_BUSINESS_BOX | FEATURE_OA_MESSAGES | FEATURE_MESSAGE_ADS
-                | FEATURE_MUTE_MENTION_ALL | FEATURE_NOTIFICATION_KEYWORD_FILTER)) != 0) {
+                | FEATURE_MUTE_MENTION_ALL | FEATURE_NOTIFICATION_KEYWORD_FILTER | FEATURE_CONVERSATION_FOLDERS)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Hội thoại" : "Conversation", darkMode);
+        }
+        if ((features & FEATURE_CONVERSATION_FOLDERS) != 0) {
+            try {
+                String foldersLabel = vietnamese ? "Thư mục hội thoại" : "Conversation folders";
+                String foldersNote = vietnamese ? "Thanh tab trên đầu danh sách tin nhắn" : "Tab bar above the Messages list";
+                LinearLayout foldersGroup = ZaloUi.linkedRows(list, context, darkMode);
+                View[] manageItem = { null };
+                View folders = ZaloUi.toggleRow(foldersGroup, context, foldersLabel, "tag_horizontal",
+                    prefs.getBoolean(NezumiPrefs.CONVERSATION_FOLDERS, true), darkMode, (button, checked) -> {
+                    if (manageItem[0] != null) ZaloUi.setChildRowVisible(list, manageItem[0], checked, true);
+                    if (prefs.getBoolean(NezumiPrefs.CONVERSATION_FOLDERS, true) == checked) return;
+                    prefs.edit().putBoolean(NezumiPrefs.CONVERSATION_FOLDERS, checked).apply();
+                    Folders.resetChatLabels();
+                    liquidGlassChanged[0] = true;
+                });
+                ZaloUi.setRowNote(ZaloUi.rowTitle(folders), foldersLabel, foldersNote, darkMode);
+                manageItem[0] = FoldersPage.settingsRow(context, darkMode, vietnamese);
+                foldersGroup.addView(manageItem[0]);
+                manageItem[0].setVisibility(prefs.getBoolean(NezumiPrefs.CONVERSATION_FOLDERS, true) ? View.VISIBLE : View.GONE);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.CONVERSATION_FOLDERS, "NezumiSettingsPage", "conversation folders rows failed", failure);
+            }
         }
         if ((features & FEATURE_MEDIA_BOX) != 0) {
             ZaloUi.toggleRow(list, context, mediaBoxLabel, "photo", prefs.getBoolean(NezumiPrefs.HIDE_MEDIA_BOX, false), darkMode,

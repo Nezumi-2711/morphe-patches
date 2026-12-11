@@ -177,4 +177,8 @@ public final class Hits {
     public static void exportChatHistory() {
         NezumiLog.hit(Patch.EXPORT_CHAT_HISTORY);
     }
+
+    public static void conversationFolders() {
+        NezumiLog.hit(Patch.CONVERSATION_FOLDERS);
+    }
 }
