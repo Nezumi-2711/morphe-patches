@@ -4,11 +4,13 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * Text layout of an exported chat: file name, header, one line per message and the placeholders for
- * non-text messages. Android-free so it is unit tested on the JVM; {@link ExportMessages} fills {@link Entry}
- * from Zalo's message objects.
+ * HTML layout of an exported chat: file name, page head, header, one bubble per message, day separators and
+ * the placeholders for non-text messages. Android-free so it is unit tested on the JVM; {@link ExportMessages}
+ * fills {@link Entry} from Zalo's message objects and {@link ExportJob} adds the photos.
  */
 final class ExportFormat {
     private ExportFormat() { }
@@ -46,7 +48,23 @@ final class ExportFormat {
 
     private static final int QUOTE_LIMIT = 80;
     private static final int FILE_NAME_LIMIT = 60;
-    private static final String CONTINUATION = "    ";
+    private static final Pattern URL = Pattern.compile("https?://[^\\s<>\"']+");
+    private static final String CSS = "body{margin:0;background:#e2e9f1;color:#081b3a;"
+        + "font:15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}"
+        + "header{background:#fff;padding:16px;border-bottom:1px solid #d6dbe1}"
+        + "header h1{margin:0 0 8px;font-size:18px}header p{margin:2px 0;color:#5a6981;font-size:13px}"
+        + "main{max-width:720px;margin:0 auto;padding:8px 12px 24px}"
+        + ".day{text-align:center;margin:16px 0 8px}"
+        + ".day span{background:#c3ccd7;color:#fff;border-radius:10px;padding:2px 10px;font-size:12px}"
+        + ".m{display:flex;flex-direction:column;align-items:flex-start;margin:4px 0}.m.me{align-items:flex-end}"
+        + ".n{font-size:12px;color:#5a6981;margin:0 4px 2px}"
+        + ".b{max-width:78%;background:#fff;border-radius:12px;padding:8px 12px;white-space:pre-wrap;"
+        + "overflow-wrap:anywhere}.me .b{background:#dbebff}"
+        + ".q{border-left:3px solid #0068ff;padding:2px 8px;margin-bottom:6px;color:#5a6981;font-size:13px}"
+        + ".r{color:#c0392b;font-size:12px}.t{font-size:11px;color:#7d8a9e;margin-top:4px}"
+        + ".b img{display:block;max-width:100%;max-height:320px;border-radius:8px}"
+        + ".s{text-align:center;color:#5a6981;font-size:12px;margin:8px 0;white-space:pre-wrap}"
+        + "footer{text-align:center;color:#5a6981;font-size:12px;padding:16px}a{color:#0068ff}";
 
     /** One message, as read from Zalo. Null strings are treated as empty. */
     static final class Entry {
@@ -68,6 +86,14 @@ final class ExportFormat {
         String quote;
         /** Recalled by the other side but kept on this device. */
         boolean recalledKept;
+        /** Local media path of a photo message as Zalo reports it (the file may be gone), else null. */
+        String localPath;
+        /** Path of the photo inside the ZIP (for example {@code media/1.jpg}) once it is added, else null. */
+        String photo;
+    }
+
+    static boolean isPhoto(int type) {
+        return type == PHOTO || type == PHOTO_ALT || type == PHOTO_GROUP;
     }
 
     static String sender(Entry entry, boolean vi) {
@@ -78,16 +104,8 @@ final class ExportFormat {
         return "uid:" + (uid.isEmpty() ? "?" : uid);
     }
 
-    /** The content part of a line: text, or a placeholder; reply and recall prefixes included. */
-    static String content(Entry entry, boolean vi) {
-        String body = body(entry, vi);
-        if (entry.recalledKept) body = (vi ? "[Đã thu hồi] " : "[Recalled] ") + body;
-        String quote = quote(entry.quote);
-        if (!quote.isEmpty()) body = "↪ \"" + quote + "\" " + body;
-        return body;
-    }
-
-    private static String body(Entry entry, boolean vi) {
+    /** The message content as plain text: text, or a placeholder for other message types. */
+    static String body(Entry entry, boolean vi) {
         String text = clean(entry.text);
         String title = clean(entry.title);
         switch (entry.type) {
@@ -169,60 +187,132 @@ final class ExportFormat {
         return note.isEmpty() ? label : label + " " + note;
     }
 
-    /** One line: {@code [yyyy-MM-dd HH:mm] Name: content}; extra lines of a multi-line message are indented. */
-    static String line(Entry entry, boolean vi, TimeZone zone) {
-        SimpleDateFormat stamp = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
-        stamp.setTimeZone(zone);
-        return line(entry, vi, stamp);
-    }
-
-    static String line(Entry entry, boolean vi, SimpleDateFormat stamp) {
-        String content = content(entry, vi).replace("\r\n", "\n").replace('\r', '\n');
-        content = content.replace("\n", "\n" + CONTINUATION);
-        return "[" + stamp.format(new Date(entry.timeMillis)) + "] " + sender(entry, vi) + ": " + content + "\n";
-    }
-
-    static SimpleDateFormat stampFormat(TimeZone zone) {
-        SimpleDateFormat stamp = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
-        stamp.setTimeZone(zone);
-        return stamp;
-    }
-
-    /** @param count messages stored for the chat on this device, or a negative number when unknown */
-    static String header(String chatName, boolean group, long exportTimeMillis, long count, boolean vi, TimeZone zone) {
-        SimpleDateFormat stamp = stampFormat(zone);
-        String when = stamp.format(new Date(exportTimeMillis)) + " (" + zone.getID() + ")";
-        String total = count < 0 ? "?" : String.valueOf(count);
-        StringBuilder out = new StringBuilder();
-        if (vi) {
-            out.append("Lịch sử chat Zalo\n");
-            out.append("Cuộc trò chuyện: ").append(clean(chatName)).append('\n');
-            out.append("Loại: ").append(group ? "Nhóm" : "1-1").append('\n');
-            out.append("Thời gian xuất: ").append(when).append('\n');
-            out.append("Số tin nhắn: ").append(total).append('\n');
-            out.append("Lưu ý: Chỉ gồm tin nhắn đã đồng bộ trên thiết bị này\n");
-        } else {
-            out.append("Zalo chat history\n");
-            out.append("Chat: ").append(clean(chatName)).append('\n');
-            out.append("Type: ").append(group ? "Group" : "1-1").append('\n');
-            out.append("Exported: ").append(when).append('\n');
-            out.append("Messages: ").append(total).append('\n');
-            out.append("Note: Only messages synced to this device are included\n");
+    /** One message: a bubble (left, or right for own messages), or a centered line for a system notice. */
+    static String message(Entry entry, boolean group, boolean vi, SimpleDateFormat time) {
+        String when = time.format(new Date(entry.timeMillis));
+        if (entry.type == SYSTEM) {
+            return "<div class=\"s\">" + linkify(body(entry, vi)) + " · " + when + "</div>\n";
         }
-        out.append("----------------------------------------\n");
+        StringBuilder out = new StringBuilder(entry.mine ? "<div class=\"m me\">" : "<div class=\"m\">");
+        if (group && !entry.mine) out.append("<div class=\"n\">").append(escape(sender(entry, vi))).append("</div>");
+        out.append("<div class=\"b\">");
+        String quote = quote(entry.quote);
+        if (!quote.isEmpty()) out.append("<div class=\"q\">").append(escape(quote)).append("</div>");
+        if (entry.recalledKept) out.append("<span class=\"r\">").append(vi ? "[Đã thu hồi]" : "[Recalled]").append("</span> ");
+        if (entry.photo != null) {
+            String src = escape(entry.photo);
+            out.append("<a href=\"").append(src).append("\"><img src=\"").append(src)
+                .append("\" loading=\"lazy\" alt=\"").append(vi ? "Ảnh" : "Photo").append("\"></a>");
+            String caption = clean(entry.title);
+            if (!caption.isEmpty()) out.append(linkify(caption));
+        } else {
+            String body = body(entry, vi);
+            if (isPhoto(entry.type)) body += vi ? " (không còn trên máy)" : " (not on this device)";
+            out.append(linkify(body));
+        }
+        out.append("<div class=\"t\">").append(when).append("</div></div></div>\n");
         return out.toString();
     }
 
-    static String footer(long exported, boolean vi) {
-        return "----------------------------------------\n"
-            + (vi ? "Đã xuất " + exported + " tin nhắn\n" : "Exported " + exported + " messages\n");
+    static String day(String day) {
+        return "<div class=\"day\"><span>" + escape(day) + "</span></div>\n";
     }
 
-    /** {@code Zalo_<chat name>_<yyyyMMdd-HHmm>.txt}. */
+    static SimpleDateFormat format(String pattern, TimeZone zone) {
+        SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.US);
+        format.setTimeZone(zone);
+        return format;
+    }
+
+    /**
+     * Page head and header block, up to the opening of the message list.
+     *
+     * @param count messages stored for the chat on this device, or a negative number when unknown
+     */
+    static String header(String chatName, boolean group, long exportTimeMillis, long count, int photos, int missing,
+                         boolean vi, TimeZone zone) {
+        String when = format("yyyy-MM-dd HH:mm", zone).format(new Date(exportTimeMillis)) + " (" + zone.getID() + ")";
+        String total = count < 0 ? "?" : String.valueOf(count);
+        String name = escape(clean(chatName));
+        StringBuilder out = new StringBuilder("<!DOCTYPE html>\n<html lang=\"").append(vi ? "vi" : "en")
+            .append("\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">")
+            .append("<title>").append(name).append("</title><style>").append(CSS).append("</style></head><body><header>");
+        if (vi) {
+            out.append("<h1>Lịch sử chat Zalo</h1>");
+            out.append("<p>Cuộc trò chuyện: ").append(name).append("</p>");
+            out.append("<p>Loại: ").append(group ? "Nhóm" : "1-1").append("</p>");
+            out.append("<p>Thời gian xuất: ").append(when).append("</p>");
+            out.append("<p>Số tin nhắn: ").append(total).append("</p>");
+            out.append("<p>Ảnh đã kèm: ").append(photos).append(" · Ảnh không còn trên máy: ").append(missing).append("</p>");
+            out.append("<p>Lưu ý: Chỉ gồm tin nhắn đã đồng bộ trên thiết bị này</p>");
+        } else {
+            out.append("<h1>Zalo chat history</h1>");
+            out.append("<p>Chat: ").append(name).append("</p>");
+            out.append("<p>Type: ").append(group ? "Group" : "1-1").append("</p>");
+            out.append("<p>Exported: ").append(when).append("</p>");
+            out.append("<p>Messages: ").append(total).append("</p>");
+            out.append("<p>Photos included: ").append(photos).append(" · Photos not on this device: ").append(missing).append("</p>");
+            out.append("<p>Note: Only messages synced to this device are included</p>");
+        }
+        return out.append("</header><main>\n").toString();
+    }
+
+    static String footer(long exported, boolean vi) {
+        return "</main><footer>" + (vi ? "Đã xuất " + exported + " tin nhắn" : "Exported " + exported + " messages")
+            + "</footer></body></html>\n";
+    }
+
+    /** Escaped text with http(s) URLs turned into links. */
+    static String linkify(String text) {
+        Matcher matcher = URL.matcher(text);
+        StringBuilder out = new StringBuilder();
+        int last = 0;
+        while (matcher.find()) {
+            out.append(escape(text.substring(last, matcher.start())));
+            String url = escape(matcher.group());
+            out.append("<a href=\"").append(url).append("\">").append(url).append("</a>");
+            last = matcher.end();
+        }
+        return out.append(escape(text.substring(last))).toString();
+    }
+
+    static String escape(String text) {
+        StringBuilder out = new StringBuilder(text.length());
+        for (int index = 0; index < text.length(); index++) {
+            char c = text.charAt(index);
+            switch (c) {
+                case '&': out.append("&amp;"); break;
+                case '<': out.append("&lt;"); break;
+                case '>': out.append("&gt;"); break;
+                case '"': out.append("&quot;"); break;
+                case '\'': out.append("&#39;"); break;
+                default: out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
+    /** File extension of an image from its first bytes (JPEG, PNG, GIF, WebP, HEIF), or null when not an image. */
+    static String imageExtension(byte[] head, int length) {
+        if (length >= 3 && (head[0] & 0xff) == 0xff && (head[1] & 0xff) == 0xd8 && (head[2] & 0xff) == 0xff) return "jpg";
+        if (length >= 4 && (head[0] & 0xff) == 0x89 && head[1] == 'P' && head[2] == 'N' && head[3] == 'G') return "png";
+        if (length >= 4 && head[0] == 'G' && head[1] == 'I' && head[2] == 'F' && head[3] == '8') return "gif";
+        if (length >= 12 && ascii(head, 0, "RIFF") && ascii(head, 8, "WEBP")) return "webp";
+        if (length >= 12 && ascii(head, 4, "ftyp")
+            && (ascii(head, 8, "heic") || ascii(head, 8, "heix") || ascii(head, 8, "mif1"))) return "heic";
+        return null;
+    }
+
+    private static boolean ascii(byte[] bytes, int offset, String text) {
+        for (int index = 0; index < text.length(); index++) {
+            if (bytes[offset + index] != text.charAt(index)) return false;
+        }
+        return true;
+    }
+
+    /** {@code Zalo_<chat name>_<yyyyMMdd-HHmm>.zip}. */
     static String fileName(String chatName, long timeMillis, TimeZone zone) {
-        SimpleDateFormat stamp = new SimpleDateFormat("yyyyMMdd-HHmm", Locale.US);
-        stamp.setTimeZone(zone);
-        return "Zalo_" + sanitize(chatName) + "_" + stamp.format(new Date(timeMillis)) + ".txt";
+        return "Zalo_" + sanitize(chatName) + "_" + format("yyyyMMdd-HHmm", zone).format(new Date(timeMillis)) + ".zip";
     }
 
     /** A chat name made safe for a file name: no path or reserved characters, control characters or edge dots. */

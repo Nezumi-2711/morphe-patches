@@ -24,20 +24,77 @@ public class ExportFormatTest {
         return entry;
     }
 
+    private static final java.text.SimpleDateFormat TIME_UTC = ExportFormat.format("HH:mm", UTC);
+
     @Test
-    public void textLineHasTimestampSenderAndText() {
-        assertEquals("[2026-12-10 03:04] An: xin chào\n", ExportFormat.line(entry(0, "xin chào"), true, UTC));
+    public void otherPersonsMessageIsALeftBubbleWithEscapedText() {
+        assertEquals("<div class=\"m\"><div class=\"b\">a &lt;b&gt; &amp; &quot;c&quot; &#39;d&#39;"
+                + "<div class=\"t\">03:04</div></div></div>\n",
+            ExportFormat.message(entry(0, "a <b> & \"c\" 'd'"), false, true, TIME_UTC));
     }
 
     @Test
-    public void systemNoticeIsLabelled() {
-        assertEquals("[2026-12-10 03:04] An: [Thông báo] Cuộc gọi nhóm đã kết thúc\n",
-            ExportFormat.line(entry(20, "Cuộc gọi nhóm đã kết thúc"), true, UTC));
+    public void ownMessageIsARightBubbleAndGroupsShowTheSender() {
+        ExportFormat.Entry mine = entry(0, "hi");
+        mine.mine = true;
+        assertTrue(ExportFormat.message(mine, true, true, TIME_UTC).startsWith("<div class=\"m me\"><div class=\"b\">"));
+        assertTrue(ExportFormat.message(entry(0, "hi"), true, true, TIME_UTC)
+            .startsWith("<div class=\"m\"><div class=\"n\">An</div><div class=\"b\">"));
     }
 
     @Test
-    public void timestampUsesTheGivenTimeZone() {
-        assertEquals("[2026-12-10 10:04] An: hi\n", ExportFormat.line(entry(0, "hi"), false, HCM));
+    public void systemNoticeIsACenteredLine() {
+        assertEquals("<div class=\"s\">[Thông báo] Cuộc gọi nhóm đã kết thúc · 03:04</div>\n",
+            ExportFormat.message(entry(20, "Cuộc gọi nhóm đã kết thúc"), true, true, TIME_UTC));
+    }
+
+    @Test
+    public void timeUsesTheGivenTimeZone() {
+        assertTrue(ExportFormat.message(entry(0, "hi"), false, false, ExportFormat.format("HH:mm", HCM)).contains(">10:04<"));
+    }
+
+    @Test
+    public void exportedPhotoIsAnImageLinkWithCaption() {
+        ExportFormat.Entry photo = entry(ExportFormat.PHOTO, "");
+        photo.photo = "media/1.jpg";
+        photo.title = "sunset";
+        assertTrue(ExportFormat.message(photo, false, true, TIME_UTC).contains(
+            "<a href=\"media/1.jpg\"><img src=\"media/1.jpg\" loading=\"lazy\" alt=\"Ảnh\"></a>sunset"));
+    }
+
+    @Test
+    public void missingPhotoIsAPlaceholder() {
+        assertTrue(ExportFormat.message(entry(ExportFormat.PHOTO_GROUP, ""), false, true, TIME_UTC)
+            .contains("[Ảnh] (không còn trên máy)"));
+        assertTrue(ExportFormat.message(entry(ExportFormat.PHOTO, ""), false, false, TIME_UTC)
+            .contains("[Photo] (not on this device)"));
+    }
+
+    @Test
+    public void urlsBecomeLinksAndStayEscaped() {
+        assertEquals("see <a href=\"https://a.com/?x=1&amp;y=2\">https://a.com/?x=1&amp;y=2</a> &lt;ok&gt;",
+            ExportFormat.linkify("see https://a.com/?x=1&y=2 <ok>"));
+        assertEquals("javascript:alert(1)", ExportFormat.linkify("javascript:alert(1)"));
+    }
+
+    @Test
+    public void replyQuoteAndRecallAreShown() {
+        ExportFormat.Entry reply = entry(0, "ok");
+        reply.quote = "gặp\nlúc 5h \"nhé\"";
+        reply.recalledKept = true;
+        String html = ExportFormat.message(reply, false, true, TIME_UTC);
+        assertTrue(html.contains("<div class=\"q\">gặp lúc 5h &#39;nhé&#39;</div><span class=\"r\">[Đã thu hồi]</span> ok"));
+    }
+
+    @Test
+    public void imageTypeIsReadFromTheFirstBytes() {
+        assertEquals("jpg", ExportFormat.imageExtension(new byte[] {(byte) 0xff, (byte) 0xd8, (byte) 0xff, 0}, 4));
+        assertEquals("png", ExportFormat.imageExtension(new byte[] {(byte) 0x89, 'P', 'N', 'G'}, 4));
+        assertEquals("gif", ExportFormat.imageExtension("GIF89a".getBytes(), 6));
+        assertEquals("webp", ExportFormat.imageExtension("RIFF0000WEBPVP8 ".getBytes(), 16));
+        assertEquals("heic", ExportFormat.imageExtension("0000ftypheic".getBytes(), 12));
+        assertEquals(null, ExportFormat.imageExtension("hello world!".getBytes(), 12));
+        assertEquals(null, ExportFormat.imageExtension(new byte[] {(byte) 0xff, (byte) 0xd8}, 2));
     }
 
     @Test
@@ -58,45 +115,40 @@ public class ExportFormatTest {
     }
 
     @Test
-    public void multiLineTextIsIndented() {
-        assertEquals("[2026-12-10 03:04] An: a\n    b\n    c\n", ExportFormat.line(entry(0, "a\r\nb\nc"), true, UTC));
-    }
-
-    @Test
     public void mediaBecomesPlaceholders() {
-        assertEquals("[Ảnh]", ExportFormat.content(entry(ExportFormat.PHOTO, "Hình ảnh"), true));
+        assertEquals("[Ảnh]", ExportFormat.body(entry(ExportFormat.PHOTO, "Hình ảnh"), true));
         assertEquals("[Photo] sunset", withTitle(entry(ExportFormat.PHOTO, ""), "sunset", false));
-        assertEquals("[Sticker]", ExportFormat.content(entry(ExportFormat.STICKER, "x"), true));
-        assertEquals("[Tin nhắn thoại]", ExportFormat.content(entry(ExportFormat.VOICE, ""), true));
-        assertEquals("[Video]", ExportFormat.content(entry(ExportFormat.VIDEO, ""), false));
-        assertEquals("[GIF]", ExportFormat.content(entry(ExportFormat.GIF, ""), true));
-        assertEquals("[Location]", ExportFormat.content(entry(ExportFormat.LOCATION, ""), false));
+        assertEquals("[Sticker]", ExportFormat.body(entry(ExportFormat.STICKER, "x"), true));
+        assertEquals("[Tin nhắn thoại]", ExportFormat.body(entry(ExportFormat.VOICE, ""), true));
+        assertEquals("[Video]", ExportFormat.body(entry(ExportFormat.VIDEO, ""), false));
+        assertEquals("[GIF]", ExportFormat.body(entry(ExportFormat.GIF, ""), true));
+        assertEquals("[Location]", ExportFormat.body(entry(ExportFormat.LOCATION, ""), false));
     }
 
     private static String withTitle(ExportFormat.Entry entry, String title, boolean vi) {
         entry.title = title;
-        return ExportFormat.content(entry, vi);
+        return ExportFormat.body(entry, vi);
     }
 
     @Test
     public void fileShowsItsName() {
         ExportFormat.Entry file = entry(ExportFormat.FILE, "File report.pdf");
         file.title = "report.pdf";
-        assertEquals("[File: report.pdf]", ExportFormat.content(file, true));
+        assertEquals("[File: report.pdf]", ExportFormat.body(file, true));
         file.folder = true;
-        assertEquals("[Thư mục: report.pdf]", ExportFormat.content(file, true));
-        assertEquals("[Folder: report.pdf]", ExportFormat.content(file, false));
+        assertEquals("[Thư mục: report.pdf]", ExportFormat.body(file, true));
+        assertEquals("[Folder: report.pdf]", ExportFormat.body(file, false));
     }
 
     @Test
     public void linkShowsUrlAndTitle() {
         ExportFormat.Entry link = entry(ExportFormat.RECOMMENDED, "https://example.com/a");
         link.action = "recommened.link";
-        assertEquals("https://example.com/a", ExportFormat.content(link, true));
+        assertEquals("https://example.com/a", ExportFormat.body(link, true));
         link.title = "Example";
-        assertEquals("Example (https://example.com/a)", ExportFormat.content(link, true));
+        assertEquals("Example (https://example.com/a)", ExportFormat.body(link, true));
         link.href = "https://example.com/b";
-        assertEquals("Example (https://example.com/b)", ExportFormat.content(link, true));
+        assertEquals("Example (https://example.com/b)", ExportFormat.body(link, true));
     }
 
     @Test
@@ -104,66 +156,49 @@ public class ExportFormatTest {
         ExportFormat.Entry card = entry(ExportFormat.RECOMMENDED, "");
         card.action = "recommened.user";
         card.title = "Bình";
-        assertEquals("[Danh thiếp] Bình", ExportFormat.content(card, true));
+        assertEquals("[Danh thiếp] Bình", ExportFormat.body(card, true));
         card.action = "recommened.misscall";
-        assertEquals("[Missed call]", ExportFormat.content(card, false));
+        assertEquals("[Missed call]", ExportFormat.body(card, false));
         card.action = "recommened.calltime";
-        assertEquals("[Cuộc gọi]", ExportFormat.content(card, true));
+        assertEquals("[Cuộc gọi]", ExportFormat.body(card, true));
         card.action = "recommened.other";
         card.title = "";
-        assertEquals("[Tin nhắn loại 12]", ExportFormat.content(card, true));
-    }
-
-    @Test
-    public void replyGetsQuotePrefix() {
-        ExportFormat.Entry reply = entry(0, "ok");
-        reply.quote = "gặp\nlúc 5h \"nhé\"";
-        assertEquals("↪ \"gặp lúc 5h 'nhé'\" ok", ExportFormat.content(reply, true));
-    }
-
-    @Test
-    public void longQuoteIsCut() {
-        ExportFormat.Entry reply = entry(0, "ok");
-        StringBuilder quote = new StringBuilder();
-        for (int index = 0; index < 100; index++) quote.append('x');
-        reply.quote = quote.toString();
-        String content = ExportFormat.content(reply, true);
-        assertTrue(content.startsWith("↪ \"" + quote.substring(0, 80) + "…\" "));
+        assertEquals("[Tin nhắn loại 12]", ExportFormat.body(card, true));
     }
 
     @Test
     public void recalledMessages() {
-        assertEquals("[Đã thu hồi]", ExportFormat.content(entry(ExportFormat.RECALLED, "x"), true));
-        ExportFormat.Entry kept = entry(0, "bí mật");
-        kept.recalledKept = true;
-        assertEquals("[Đã thu hồi] bí mật", ExportFormat.content(kept, true));
-        assertEquals("[Recalled] bí mật", ExportFormat.content(kept, false));
+        assertEquals("[Đã thu hồi]", ExportFormat.body(entry(ExportFormat.RECALLED, "x"), true));
     }
 
     @Test
     public void unknownTypeKeepsItsNumberAndText() {
-        assertEquals("[Tin nhắn loại 99]", ExportFormat.content(entry(99, ""), true));
-        assertEquals("[Message type 99] hello", ExportFormat.content(entry(99, "hello"), false));
+        assertEquals("[Tin nhắn loại 99]", ExportFormat.body(entry(99, ""), true));
+        assertEquals("[Message type 99] hello", ExportFormat.body(entry(99, "hello"), false));
     }
 
     @Test
     public void headerListsNameTypeTimeCountAndNote() {
-        String vi = ExportFormat.header("Nhóm A", true, TIME, 42, true, UTC);
-        assertTrue(vi.contains("Cuộc trò chuyện: Nhóm A\n"));
-        assertTrue(vi.contains("Loại: Nhóm\n"));
-        assertTrue(vi.contains("Thời gian xuất: 2026-12-10 03:04 (UTC)\n"));
-        assertTrue(vi.contains("Số tin nhắn: 42\n"));
+        String vi = ExportFormat.header("Nhóm <A>", true, TIME, 42, 7, 3, true, UTC);
+        assertTrue(vi.startsWith("<!DOCTYPE html>\n<html lang=\"vi\"><head><meta charset=\"utf-8\">"));
+        assertTrue(vi.contains("<title>Nhóm &lt;A&gt;</title>"));
+        assertTrue(vi.contains("<p>Cuộc trò chuyện: Nhóm &lt;A&gt;</p>"));
+        assertTrue(vi.contains("<p>Loại: Nhóm</p>"));
+        assertTrue(vi.contains("<p>Thời gian xuất: 2026-12-10 03:04 (UTC)</p>"));
+        assertTrue(vi.contains("<p>Số tin nhắn: 42</p>"));
+        assertTrue(vi.contains("<p>Ảnh đã kèm: 7 · Ảnh không còn trên máy: 3</p>"));
         assertTrue(vi.contains("Chỉ gồm tin nhắn đã đồng bộ trên thiết bị này"));
-        String en = ExportFormat.header("An", false, TIME, -1, false, UTC);
-        assertTrue(en.contains("Type: 1-1\n"));
-        assertTrue(en.contains("Messages: ?\n"));
+        assertTrue(vi.endsWith("<main>\n"));
+        String en = ExportFormat.header("An", false, TIME, -1, 0, 0, false, UTC);
+        assertTrue(en.contains("<p>Type: 1-1</p>"));
+        assertTrue(en.contains("<p>Messages: ?</p>"));
         assertTrue(en.contains("Only messages synced to this device are included"));
     }
 
     @Test
     public void fileNameHasChatNameAndLocalTimestamp() {
-        assertEquals("Zalo_An_20261210-0304.txt", ExportFormat.fileName("An", TIME, UTC));
-        assertEquals("Zalo_An_20261210-1004.txt", ExportFormat.fileName("An", TIME, HCM));
+        assertEquals("Zalo_An_20261210-0304.zip", ExportFormat.fileName("An", TIME, UTC));
+        assertEquals("Zalo_An_20261210-1004.zip", ExportFormat.fileName("An", TIME, HCM));
     }
 
     @Test

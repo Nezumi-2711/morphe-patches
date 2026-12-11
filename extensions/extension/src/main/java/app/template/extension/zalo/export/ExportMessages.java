@@ -102,11 +102,21 @@ final class ExportMessages {
             entry.recalledKept = RecalledMessages.isMarkedRecall(message);
             content(message, type.getField("F1").get(message), entry);
             entry.quote = quote(type.getField("W1").get(message));
+            if (ExportFormat.isPhoto(entry.type)) entry.localPath = photoPath(message);
         } catch (ReflectiveOperationException | RuntimeException failure) {
             NezumiLog.swallowedOnce(Patch.EXPORT_CHAT_HISTORY, TAG, "message fields unavailable (vv3 p/k/c/r/f/o)", failure);
             entry.type = -1;
         }
         return entry;
+    }
+
+    private static String photoPath(Object message) {
+        try {
+            return ExportBridge.photoPath(message);
+        } catch (RuntimeException | LinkageError failure) {
+            NezumiLog.swallowedOnce(Patch.EXPORT_CHAT_HISTORY, TAG, "photo path unavailable (vv3.S0)", failure);
+            return null;
+        }
     }
 
     /** {@code vv3.F1} is the content object ({@code db4}): a = title, d = href, f = action; {@code lb4.l()} marks folders. */

@@ -43,7 +43,7 @@ public final class ExportPicker extends Fragment {
         }
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("text/plain");
+        intent.setType("application/zip");
         intent.putExtra(Intent.EXTRA_TITLE, ChatExport.defaultFileName(chatName));
         try {
             startActivityForResult(intent, CREATE_DOCUMENT);

@@ -456,7 +456,7 @@
     },
     {
       "name": "Export chat history",
-      "description": "Adds an Export chat row to chat info that saves the messages stored on this device as a text file you choose.",
+      "description": "Adds an Export chat row to chat info that saves the messages and photos stored on this device as a ZIP file with a chat-style HTML page.",
       "default": true,
       "category": null,
       "compatiblePackages": [

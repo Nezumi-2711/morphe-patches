@@ -24,7 +24,7 @@
 | **Custom font** | Choose a font in Nezumi's Settings for Zalo's text, chat messages, info card, options, and contacts. |
 | **Custom sounds** | Choose custom notification and incoming-call sounds in Nezumi's Settings. |
 | **Customize navigation tabs** | Hide and reorder the tabs of Zalo's main navigation bar in Nezumi Settings. The first tab opens when Zalo starts. |
-| **Export chat history** | Adds an Export chat row to chat info that saves the messages stored on this device as a text file you choose. |
+| **Export chat history** | Adds an Export chat row to chat info that saves the messages and photos stored on this device as a ZIP file with a chat-style HTML page. |
 | **Fix video call volume** | Fixes very low incoming voice volume on video calls by re-applying the speaker route after the call connects. Only enable this if your video calls are too quiet on speaker. |
 | **Hide Business Box in Messages** | Hide the Business Box row in Messages when enabled in Nezumi Settings. |
 | **Hide Media Box in Messages** | Hide the Media Box row in Messages when enabled in Nezumi Settings. |

@@ -20,24 +20,35 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.BufferedOutputStream;
 import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
+import java.io.Writer;
 import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.TimeZone;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.zip.Deflater;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
 import app.template.extension.zalo.ui.ZaloUi;
 
 /**
- * Writes one chat to the document the user picked: a background thread reads the chat page by page
- * ({@link ExportMessages}) and streams UTF-8 text to the document while a dialog shows the count and a Cancel
- * button. A cancelled or failed export deletes the partial document.
+ * Writes one chat to the document the user picked, as a ZIP: a background thread reads the chat page by page
+ * ({@link ExportMessages}), streams each photo found on the device into {@code media/} and the message HTML to a
+ * temporary file, then writes {@code index.html} (header with the final photo counts, messages, footer). A dialog
+ * shows the count and a Cancel button. A cancelled or failed export deletes the partial document.
  */
 final class ExportJob {
     private static final String TAG = "ExportJob";
@@ -54,6 +65,8 @@ final class ExportJob {
     private final Handler main = new Handler(Looper.getMainLooper());
     private Dialog dialog;
     private TextView progress;
+    private int photos;
+    private int missing;
 
     private ExportJob(Activity activity, Uri uri, String threadId, String chatName, boolean group, boolean vi) {
         this.appContext = activity.getApplicationContext();
@@ -139,39 +152,113 @@ final class ExportJob {
         long exported = 0;
         boolean done = false;
         String failure = null;
+        File body = null;
         try {
             ExportMessages source = new ExportMessages(threadId, vi);
             TimeZone zone = TimeZone.getDefault();
-            SimpleDateFormat stamp = ExportFormat.stampFormat(zone);
+            SimpleDateFormat time = ExportFormat.format("HH:mm", zone);
+            SimpleDateFormat days = ExportFormat.format("yyyy-MM-dd", zone);
+            body = File.createTempFile("nezumi-export", ".html", appContext.getCacheDir());
             OutputStream stream = resolver.openOutputStream(uri, "wt");
             if (stream == null) throw new IOException("document cannot be opened");
-            try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(stream, StandardCharsets.UTF_8), 1 << 16)) {
-                writer.write(ExportFormat.header(chatName, group, System.currentTimeMillis(), source.count(), vi, zone));
-                int from = 0;
-                while (!cancelled.get()) {
-                    ExportMessages.Page page = source.page(from, PAGE_SIZE);
-                    for (ExportFormat.Entry entry : page.entries) {
-                        writer.write(ExportFormat.line(entry, vi, stamp));
-                        exported++;
-                    }
-                    from += page.rows;
-                    postProgress(exported);
-                    if (page.rows < PAGE_SIZE) {
-                        done = true;
-                        break;
+            try (ZipOutputStream zip = new ZipOutputStream(new BufferedOutputStream(stream, 1 << 16))) {
+                zip.setLevel(Deflater.BEST_SPEED);
+                try (Writer writer = new BufferedWriter(
+                    new OutputStreamWriter(new FileOutputStream(body), StandardCharsets.UTF_8), 1 << 16)) {
+                    String lastDay = null;
+                    int from = 0;
+                    while (!cancelled.get()) {
+                        ExportMessages.Page page = source.page(from, PAGE_SIZE);
+                        for (ExportFormat.Entry entry : page.entries) {
+                            if (ExportFormat.isPhoto(entry.type)) addPhoto(zip, entry);
+                            String day = days.format(new Date(entry.timeMillis));
+                            if (!day.equals(lastDay)) writer.write(ExportFormat.day(day));
+                            lastDay = day;
+                            writer.write(ExportFormat.message(entry, group, vi, time));
+                            exported++;
+                        }
+                        from += page.rows;
+                        postProgress(exported);
+                        if (page.rows < PAGE_SIZE) {
+                            done = !cancelled.get();
+                            break;
+                        }
                     }
                 }
                 if (done) {
-                    writer.write(ExportFormat.footer(exported, vi));
-                    writer.flush();
+                    zip.putNextEntry(new ZipEntry("index.html"));
+                    zip.write(ExportFormat.header(chatName, group, System.currentTimeMillis(), source.count(), photos,
+                        missing, vi, zone).getBytes(StandardCharsets.UTF_8));
+                    try (InputStream in = new FileInputStream(body)) {
+                        copy(in, zip);
+                    }
+                    zip.write(ExportFormat.footer(exported, vi).getBytes(StandardCharsets.UTF_8));
+                    zip.closeEntry();
                 }
             }
         } catch (IOException | ReflectiveOperationException | RuntimeException | LinkageError error) {
             NezumiLog.e(Patch.EXPORT_CHAT_HISTORY, TAG, "export failed", error);
             failure = error.getClass().getSimpleName();
+            done = false;
+        } finally {
+            if (body != null && !body.delete()) body.deleteOnExit();
         }
         if (!done) deletePartial(resolver);
         finish(done, failure != null, exported);
+    }
+
+    /**
+     * Copies the photo of {@code entry} into the ZIP as {@code media/<n>.<ext>} when its local file exists and
+     * starts like an image; otherwise counts it as missing. A read failure after the ZIP entry is opened fails
+     * the export (the entry cannot be taken back).
+     */
+    private void addPhoto(ZipOutputStream zip, ExportFormat.Entry entry) throws IOException {
+        File file = entry.localPath == null ? null : new File(entry.localPath);
+        InputStream in = null;
+        byte[] head = new byte[16];
+        int length = 0;
+        String extension = null;
+        try {
+            if (file != null && file.isFile()) {
+                in = new FileInputStream(file);
+                int read;
+                while (length < head.length && (read = in.read(head, length, head.length - length)) > 0) length += read;
+                extension = ExportFormat.imageExtension(head, length);
+            }
+        } catch (IOException | SecurityException unreadable) {
+            NezumiLog.swallowedOnce(Patch.EXPORT_CHAT_HISTORY, TAG, "photo file unreadable", unreadable);
+        }
+        if (extension == null) {
+            closeQuietly(in);
+            missing++;
+            return;
+        }
+        try {
+            String name = "media/" + (photos + 1) + "." + extension;
+            zip.putNextEntry(new ZipEntry(name));
+            zip.write(head, 0, length);
+            copy(in, zip);
+            zip.closeEntry();
+            photos++;
+            entry.photo = name;
+        } finally {
+            closeQuietly(in);
+        }
+    }
+
+    private static void copy(InputStream in, OutputStream out) throws IOException {
+        byte[] buffer = new byte[1 << 16];
+        int read;
+        while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+    }
+
+    private static void closeQuietly(InputStream in) {
+        if (in == null) return;
+        try {
+            in.close();
+        } catch (IOException ignored) {
+            // Read-only stream.
+        }
     }
 
     private void deletePartial(ContentResolver resolver) {
