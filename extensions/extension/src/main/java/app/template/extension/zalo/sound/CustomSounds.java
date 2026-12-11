@@ -1,5 +1,6 @@
 package app.template.extension.zalo.sound;
 
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.Fragment;
 import android.app.Notification;
@@ -50,9 +51,11 @@ public final class CustomSounds extends Fragment {
     }
 
     public static Notification.Builder notificationBuilder(Context context, String channelId) {
+        if (Build.VERSION.SDK_INT < 26) return new Notification.Builder(context);
         return new Notification.Builder(context, customChannel(context, channelId));
     }
 
+    @TargetApi(26)
     static String customChannel(Context context, String channelId) {
         File file = selectedFile(context, NOTIFICATION);
         if (file == null || channelId == null) return channelId;
@@ -242,4 +245,4 @@ public final class CustomSounds extends Fragment {
             if (!saved) file.delete();
         }
     }
-}
+}

@@ -1,5 +1,6 @@
 package app.template.extension.zalo.lock;
 
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.Context;
@@ -72,6 +73,8 @@ public final class LockAuth {
         }
     }
 
+    // The only caller returns early below Android 10.
+    @TargetApi(Build.VERSION_CODES.Q)
     private static void show(Activity activity, String title) {
         BiometricPrompt.Builder builder = new BiometricPrompt.Builder(activity).setTitle(title);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
