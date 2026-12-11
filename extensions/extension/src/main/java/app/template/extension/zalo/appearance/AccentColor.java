@@ -317,7 +317,7 @@ public final class AccentColor {
         long build = 0;
         try {
             PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            build = info.getLongVersionCode() * 31 + info.lastUpdateTime;
+            build = (Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode) * 31 + info.lastUpdateTime;
         } catch (Exception unknown) {
             NezumiLog.swallowedOnce(Patch.CUSTOM_ACCENT_COLOR, TAG, "package info unavailable", unknown);
         }
@@ -417,7 +417,7 @@ public final class AccentColor {
     }
 
     /**
-     * Incoming-call notification title. The Custom app icon's color wins while its preset is not
+     * Incoming-call notification title. The Custom app icon and name patch's color wins while its preset is not
      * Original; otherwise the accent; otherwise Zalo's blue.
      */
     public static int notificationBrandColor(String value) {

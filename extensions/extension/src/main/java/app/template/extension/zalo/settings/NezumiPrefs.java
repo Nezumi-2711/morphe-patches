@@ -30,6 +30,10 @@ public final class NezumiPrefs {
     public static final String MUTE_ALL_IN_MUTED_GROUPS = "mute_mention_all_muted_groups";
     /** Prefix of a per-group override, followed by "account:group_id"; value "block" or "allow". Local only. */
     public static final String MUTE_ALL_GROUP_OVERRIDE = "mute_all_override:";
+    /** Notification keyword filter master switch; default on (the patch itself is opt-in). */
+    public static final String NOTIFICATION_KEYWORD_FILTER = "notification_keyword_filter";
+    /** Notification keyword filter keywords, one per line (trimmed, no empty or 1-character lines). */
+    public static final String NOTIFICATION_KEYWORDS = "notification_keywords";
     public static final String HIDE_MESSAGE_ADS = "hide_message_ads";
     public static final String HIDE_FEED_ADS = "hide_feed_ads";
     /** Hide Zalo Video ads; default on. */
@@ -67,6 +71,12 @@ public final class NezumiPrefs {
     public static final String LIQUID_GLASS_DRAG = "liquid_glass_drag";
     /** Lens press depth and drop lift on touch. */
     public static final String LIQUID_GLASS_PRESS = "liquid_glass_press";
+    /** Conversation folders tab bar on the Messages tab; default on. Read when the screen is created (the Activity is recreated on change). */
+    public static final String CONVERSATION_FOLDERS = "conversation_folders";
+    /** Prefix of one account's folders, tab order and hidden tabs (FolderStore format), followed by the account id. */
+    public static final String CONVERSATION_FOLDERS_DATA = "conversation_folders_data:";
+    /** Prefix of one account's last selected Messages tab, followed by the account id. */
+    public static final String CONVERSATION_FOLDERS_SELECTED = "conversation_folders_selected:";
     public static final String CALL_RECORDING = "call_recording_button";
     /** Start recording calls automatically once they connect (1-1 by voice/video child, group by its own child). Independent of the button toggle. */
     public static final String CALL_RECORDING_AUTO = "call_recording_auto";
@@ -78,6 +88,8 @@ public final class NezumiPrefs {
     public static final String CALL_RECORDING_AUTO_GROUP = "call_recording_auto_group";
     /** Record video calls as mp4 (remote video + local picture-in-picture); default on. Off = audio only. */
     public static final String CALL_RECORDING_VIDEO = "call_recording_video";
+    /** Leave own camera out of video recordings (1-1 picture-in-picture, own group tile / self view); default off. */
+    public static final String CALL_RECORDING_REMOTE_ONLY = "call_recording_remote_only";
     /** Video quality of {@link #CALL_RECORDING_VIDEO}: 0 low (480p 15 fps), 1 standard (720p 20 fps, default), 2 high (720p 30 fps). */
     public static final String CALL_RECORDING_VIDEO_QUALITY = "call_recording_video_quality";
     /** Video codec of {@link #CALL_RECORDING_VIDEO}: "avc" (H.264, default) or "hevc" (H.265); both in mp4. */
@@ -98,6 +110,8 @@ public final class NezumiPrefs {
     public static final String CALL_RECORDING_FOLDER = "call_recording_folder";
     /** Cache of the selected launcher icon key (original, nature, glitch, pixel, custom); the enabled alias is the source of truth. */
     public static final String APP_ICON = "app_icon";
+    /** Cache of whether the launcher shows the alternate app name (a ".Alt" alias is enabled); the enabled alias is the source of truth. */
+    public static final String APP_NAME_ALT = "app_name_alt";
     /** Accent color (opaque ARGB int); absent means Zalo's own blue and no accent resources at all. */
     public static final String ACCENT_COLOR = "accent_color";
     /**
@@ -110,6 +124,10 @@ public final class NezumiPrefs {
     /** Header end follows {@link #ACCENT_HEADER_END} instead of being derived from the accent ("Auto"). */
     public static final String ACCENT_HEADER_END_CUSTOM = "accent_header_end_custom";
     public static final String TRUE_BLACK_CALL_SCREEN = "true_black_call_screen";
+    /** Auto skin smoothing in video calls: turn Zalo's "Mịn da" on when a video call connects; default on. */
+    public static final String AUTO_SKIN_FILTER = "auto_skin_filter";
+    /** Auto-backup frequency in hours (1, 2, 6 or 12); 0 or absent = Zalo default (no override). Applied as min(server, choice). */
+    public static final String BACKUP_FREQUENCY_HOURS = "backup_frequency_hours";
     /** "Detailed logging": info and warning lines go to the bug-log file too. Keeps the key of the old on/off toggle. */
     public static final String BUG_LOG_DETAILED = "bug_log_enabled";
     /** "Turn off bug log completely": not even errors and crashes are recorded. */
@@ -125,8 +143,22 @@ public final class NezumiPrefs {
     public static final String UPDATE_LAST_CHECK = "update_last_check";
     /** Version the user chose to skip; the automatic check does not offer it again. */
     public static final String UPDATE_SKIPPED_VERSION = "update_skipped_version";
+    /** Wall-clock millis of the first launch with the patch (set once); the star prompt is due 14 days after it. */
+    public static final String STAR_FIRST_LAUNCH = "star_first_launch";
+    /** Wall-clock millis after which the star prompt may show again. */
+    public static final String STAR_NEXT_DUE = "star_next_due";
+    /** Set once the user starred or chose "Don't ask again"; the star prompt never shows again. */
+    public static final String STAR_DONE = "star_done";
     /** Custom name of the Nezumi's Settings entry and page title; absent means the default. See {@link SettingsLabel}. */
     public static final String SETTINGS_LABEL = "settings_label";
+    /** Share sheet pinned chats: conversation ids (string set) pinned by hand on top of Zalo's own pins. */
+    public static final String SHARE_PINNED_ADDED = "share_pinned_added";
+    /** Share sheet pinned chats: conversation ids (string set) hidden from the section although Zalo pins them. */
+    public static final String SHARE_PINNED_REMOVED = "share_pinned_removed";
+    /** Lock chats: string set of {@code <mode>:<thread id>} entries, see {@code lock.LockStore}. */
+    public static final String LOCKED_CHATS = "locked_chats";
+    /** Lock chats: minutes an unlocked chat stays unlocked after the app left the screen (0, 1 or 5; default 0). */
+    public static final String LOCK_GRACE_MINUTES = "lock_grace_minutes";
     static final String SAVED_ONLINE_SHARING = "saved_online_sharing";
 
     public static SharedPreferences of(Context context) {

@@ -17,7 +17,9 @@ import java.util.Map;
 public enum Patch {
     /** Shared code: settings page, UI helpers, Zalo environment lookups, the update checker, the bug log itself. */
     CORE("core", "settings.", "ui.", "shared.", "update."),
+    AUTO_SKIN_SMOOTHING_IN_VIDEO_CALLS("auto-skin-smoothing-in-video-calls", "call.AutoSkinFilter"),
     AMOLED_DARK_THEME("amoled-dark-theme", "appearance.AmoledTheme"),
+    BACKUP_FREQUENCY("backup-frequency", "backup.BackupFrequency", "settings.BackupFrequencyDialog"),
     BUG_LOG("bug-log", "buglog."),
     BYPASS_CONVERSATION_PROTECTION("bypass-conversation-protection", "chat.ChatOptions#isConversationProtectionBypassed"),
     CALL_RECORDING("call-recording", "call."),
@@ -26,12 +28,11 @@ public enum Patch {
     CLONE_PACKAGE("clone-package"),
     CUSTOM_ACCENT_COLOR("custom-accent-color", "appearance.AccentColor", "appearance.AccentPalette",
         "appearance.AccentArsc", "appearance.AccentColorPage"),
-    CUSTOM_APP_ICON("custom-app-icon", "appearance.CustomIcon", "appearance.AppIconPage"),
+    CUSTOM_APP_ICON_AND_NAME("custom-app-icon-and-name", "appearance.CustomIcon", "appearance.AppIconPage"),
     CUSTOM_FONT("custom-font", "appearance.CustomFont", "appearance.NativeFontObserver"),
     CUSTOM_SOUNDS("custom-sounds", "sound."),
     CUSTOMIZE_NAVIGATION_TABS("customize-navigation-tabs", "navigation.NavigationTabs", "navigation.NavigationTabsPage"),
     FIX_VIDEO_CALL_VOLUME("fix-video-call-volume", "call.VideoCallAudioFix"),
-    DRIVE_BACKUP_VIA_MICROG("drive-backup-via-microg", "backup."),
     HIDE_BUSINESS_BOX_IN_MESSAGES("hide-business-box-in-messages", "messages.MessagesTab#isBusinessBoxHidden"),
     HIDE_MEDIA_BOX_IN_MESSAGES("hide-media-box-in-messages", "messages.MessagesTab#isMediaBoxHidden"),
     HIDE_OA_ACCOUNTS_IN_MESSAGES("hide-oa-accounts-in-messages", "messages.OfficialAccounts"),
@@ -47,14 +48,21 @@ public enum Patch {
     MESSAGE_INPUT_LINES("message-input-lines", "chat.MessageInputLines"),
     MUTE_ALL_NOTIFICATIONS("mute-all-notifications", "chat.MuteMentionAll"),
     NATIVE_SIGNATURE_FIX("native-signature-fix"),
+    NOTIFICATION_KEYWORD_FILTER("notification-keyword-filter", "chat.NotificationKeywordFilter",
+        "chat.NotificationKeywords"),
     OPEN_LINKS_IN_EXTERNAL_BROWSER("open-links-in-external-browser", "chat.ExternalLinks"),
     PASSCODE_RELOCK_GRACE("passcode-relock-grace", "passcode."),
+    REPLACE_GOOGLE_SERVICES_VIA_MICROG("replace-google-services-via-microg", "backup."),
     RICH_TEXT_FORMATTING("rich-text-formatting", "chat.richtext.", "chat.ChatOptions#isRichTextEnabled"),
     SAVE_MEDIA("save-media", "media."),
     SEND_PHOTOS_IN_ORIGINAL_QUALITY("send-photos-in-original-quality"),
     UNLIMITED_QUICK_MESSAGES("unlimited-quick-messages", "quickmessage."),
     VIEW_ONLINE_STATUS_PRIVATELY("view-online-status-privately", "chat.OnlineStatus"),
-    CHAT_FILE_KEEPER("chat-file-keeper", "vault.");
+    CHAT_FILE_KEEPER("chat-file-keeper", "vault."),
+    SHARE_SHEET_PINNED_CHATS("share-sheet-pinned-chats", "share."),
+    LOCK_CHATS("lock-chats", "lock."),
+    EXPORT_CHAT_HISTORY("export-chat-history", "export."),
+    CONVERSATION_FOLDERS("conversation-folders", "folders.", "navigation.FolderGlassBar");
 
     static final String EXTENSION_PACKAGE = "app.template.extension.zalo.";
 

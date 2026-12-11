@@ -33,7 +33,9 @@ import java.util.WeakHashMap
 /** Bug-log patch ids: the patch name in kebab-case. Each must have a constant in the extension enum `buglog/Patch`. */
 internal object PatchId {
     const val CORE = "core"
+    const val AUTO_SKIN_SMOOTHING_IN_VIDEO_CALLS = "auto-skin-smoothing-in-video-calls"
     const val AMOLED_DARK_THEME = "amoled-dark-theme"
+    const val BACKUP_FREQUENCY = "backup-frequency"
     const val BUG_LOG = "bug-log"
     const val BYPASS_CONVERSATION_PROTECTION = "bypass-conversation-protection"
     const val CALL_RECORDING = "call-recording"
@@ -41,11 +43,10 @@ internal object PatchId {
     const val CHAT_REACTION_PICKER = "chat-reaction-picker"
     const val CLONE_PACKAGE = "clone-package"
     const val CUSTOM_ACCENT_COLOR = "custom-accent-color"
-    const val CUSTOM_APP_ICON = "custom-app-icon"
+    const val CUSTOM_APP_ICON_AND_NAME = "custom-app-icon-and-name"
     const val CUSTOM_FONT = "custom-font"
     const val CUSTOM_SOUNDS = "custom-sounds"
     const val CUSTOMIZE_NAVIGATION_TABS = "customize-navigation-tabs"
-    const val DRIVE_BACKUP_VIA_MICROG = "drive-backup-via-microg"
     const val FIX_VIDEO_CALL_VOLUME = "fix-video-call-volume"
     const val HIDE_BUSINESS_BOX_IN_MESSAGES = "hide-business-box-in-messages"
     const val HIDE_MEDIA_BOX_IN_MESSAGES = "hide-media-box-in-messages"
@@ -62,14 +63,20 @@ internal object PatchId {
     const val MESSAGE_INPUT_LINES = "message-input-lines"
     const val MUTE_ALL_NOTIFICATIONS = "mute-all-notifications"
     const val NATIVE_SIGNATURE_FIX = "native-signature-fix"
+    const val NOTIFICATION_KEYWORD_FILTER = "notification-keyword-filter"
     const val OPEN_LINKS_IN_EXTERNAL_BROWSER = "open-links-in-external-browser"
     const val PASSCODE_RELOCK_GRACE = "passcode-relock-grace"
+    const val REPLACE_GOOGLE_SERVICES_VIA_MICROG = "replace-google-services-via-microg"
     const val RICH_TEXT_FORMATTING = "rich-text-formatting"
     const val SAVE_MEDIA = "save-media"
     const val SEND_PHOTOS_IN_ORIGINAL_QUALITY = "send-photos-in-original-quality"
     const val UNLIMITED_QUICK_MESSAGES = "unlimited-quick-messages"
     const val VIEW_ONLINE_STATUS_PRIVATELY = "view-online-status-privately"
     const val CHAT_FILE_KEEPER = "chat-file-keeper"
+    const val SHARE_SHEET_PINNED_CHATS = "share-sheet-pinned-chats"
+    const val LOCK_CHATS = "lock-chats"
+    const val EXPORT_CHAT_HISTORY = "export-chat-history"
+    const val CONVERSATION_FOLDERS = "conversation-folders"
 }
 
 private class BugLogRegistry {

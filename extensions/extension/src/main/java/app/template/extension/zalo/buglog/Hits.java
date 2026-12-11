@@ -10,8 +10,16 @@ package app.template.extension.zalo.buglog;
 public final class Hits {
     private Hits() { }
 
+    public static void autoSkinSmoothingInVideoCalls() {
+        NezumiLog.hit(Patch.AUTO_SKIN_SMOOTHING_IN_VIDEO_CALLS);
+    }
+
     public static void amoledDarkTheme() {
         NezumiLog.hit(Patch.AMOLED_DARK_THEME);
+    }
+
+    public static void backupFrequency() {
+        NezumiLog.hit(Patch.BACKUP_FREQUENCY);
     }
 
     public static void bugLog() {
@@ -42,8 +50,8 @@ public final class Hits {
         NezumiLog.hit(Patch.CUSTOM_ACCENT_COLOR);
     }
 
-    public static void customAppIcon() {
-        NezumiLog.hit(Patch.CUSTOM_APP_ICON);
+    public static void customAppIconAndName() {
+        NezumiLog.hit(Patch.CUSTOM_APP_ICON_AND_NAME);
     }
 
     public static void customFont() {
@@ -60,10 +68,6 @@ public final class Hits {
 
     public static void fixVideoCallVolume() {
         NezumiLog.hit(Patch.FIX_VIDEO_CALL_VOLUME);
-    }
-
-    public static void driveBackupViaMicrog() {
-        NezumiLog.hit(Patch.DRIVE_BACKUP_VIA_MICROG);
     }
 
     public static void hideBusinessBoxInMessages() {
@@ -126,12 +130,20 @@ public final class Hits {
         NezumiLog.hit(Patch.NATIVE_SIGNATURE_FIX);
     }
 
+    public static void notificationKeywordFilter() {
+        NezumiLog.hit(Patch.NOTIFICATION_KEYWORD_FILTER);
+    }
+
     public static void openLinksInExternalBrowser() {
         NezumiLog.hit(Patch.OPEN_LINKS_IN_EXTERNAL_BROWSER);
     }
 
     public static void passcodeRelockGrace() {
         NezumiLog.hit(Patch.PASSCODE_RELOCK_GRACE);
+    }
+
+    public static void replaceGoogleServicesViaMicrog() {
+        NezumiLog.hit(Patch.REPLACE_GOOGLE_SERVICES_VIA_MICROG);
     }
 
     public static void richTextFormatting() {
@@ -156,5 +168,21 @@ public final class Hits {
 
     public static void chatFileKeeper() {
         NezumiLog.hit(Patch.CHAT_FILE_KEEPER);
+    }
+
+    public static void shareSheetPinnedChats() {
+        NezumiLog.hit(Patch.SHARE_SHEET_PINNED_CHATS);
+    }
+
+    public static void lockChats() {
+        NezumiLog.hit(Patch.LOCK_CHATS);
+    }
+
+    public static void exportChatHistory() {
+        NezumiLog.hit(Patch.EXPORT_CHAT_HISTORY);
+    }
+
+    public static void conversationFolders() {
+        NezumiLog.hit(Patch.CONVERSATION_FOLDERS);
     }
 }
