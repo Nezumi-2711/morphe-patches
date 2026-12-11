@@ -106,6 +106,9 @@ public final class FolderGlassBar {
                 indicator.applyConfig(config);
                 // Sideways swipes scroll the tabs here; a drop that also follows the finger would fight that.
                 indicator.setDragEnabled(false);
+                // The drop re-recording the list on every scrolled frame doubled the GPU time of the
+                // Messages screen; it is small and milky, so a backdrop that catches up after the scroll reads the same.
+                indicator.setSettledBackdrop(true);
             }
         } catch (RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(PATCH, TAG, "tab indicator failed", failure);
@@ -184,19 +187,29 @@ public final class FolderGlassBar {
         }
     }
 
-    /** The list for {@code tab} was built: unread counts per tab, and whether to show the empty hint. */
-    public static void onListBuilt(Object messagesView, String tab, Map<String, Integer> counts, boolean empty) {
-        COUNTS.put(messagesView, counts);
+    /** The list for {@code tab} was built: show or hide the empty hint right away. */
+    public static void onEmpty(Object messagesView, String tab, boolean empty) {
         FolderGlassBar bar = BARS.get(messagesView);
         if (bar == null) return;
         bar.container.post(() -> {
             try {
-                bar.updateTabs();
                 bar.showHint(tab, empty);
             } catch (RuntimeException | LinkageError failure) {
-                NezumiLog.swallowedOnce(PATCH, TAG, "badge update failed", failure);
+                NezumiLog.swallowedOnce(PATCH, TAG, "empty hint failed", failure);
             }
         });
+    }
+
+    /** Unread counts per tab for the list on screen (they lag the list a little). */
+    public static void onListBuilt(Object messagesView, String tab, Map<String, Integer> counts) {
+        COUNTS.put(messagesView, counts);
+        FolderGlassBar bar = BARS.get(messagesView);
+        if (bar == null) return;
+        try {
+            bar.updateTabs();
+        } catch (RuntimeException | LinkageError failure) {
+            NezumiLog.swallowedOnce(PATCH, TAG, "badge update failed", failure);
+        }
     }
 
     /** Folders or tab settings changed: redraw every live bar. */

@@ -1,14 +1,35 @@
 package app.template.patches.zalo
 
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.mutableClassDefBy
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 
 private const val ZDS_ACTION_BAR = "Lcom/zing/zalo/zdesign/component/header/ZdsActionBar;"
+
+/**
+ * MessagesView.G7 (26.11.01): shows the label tab container and pads the Messages list by its height,
+ * `if (list.getPaddingTop() != l7()) list.setPadding(left, l7(), right, bottom)`.
+ */
+private object MessagesListPaddingFingerprint : Fingerprint(
+    definingClass = "Lcom/zing/zalo/ui/maintab/msg/MessagesView;",
+    returnType = "V",
+    parameters = listOf(),
+    filters = listOf(
+        methodCall(definingClass = "Landroid/view/View;", name = "getTranslationY"),
+        methodCall(definingClass = "Ljava/lang/Math;", name = "abs"),
+        methodCall(definingClass = "Landroid/view/View;", name = "getPaddingTop"),
+        methodCall(definingClass = "Landroid/view/View;", name = "setPadding"),
+    ),
+)
 
 @Suppress("unused")
 val modernHeaderPatch = patch(
@@ -41,9 +62,27 @@ val modernHeaderPatch = patch(
         hookMainTabCreated(PatchId.MODERN_HEADER, "$MODERN_HEADER->install(Landroid/view/View;)V")
 
         hookSubScreenHeaders()
+        hookMessagesListPadding()
 
         attachNezumiSettings("attachModernHeader")
     }
+}
+
+/**
+ * Zalo re-pads the Messages list to the label tab height on every tab update (each list rebuild while
+ * Conversation folders keeps the label tabs on). That dropped the header's extra top padding for a
+ * frame, and the list jumped up and back. The padding now goes through the header, which keeps its share.
+ */
+private fun hookMessagesListPadding() {
+    check(MessagesListPaddingFingerprint.matchAll(1..1).size == 1) { "MessagesView.G7 did not match once" }
+    val method = MessagesListPaddingFingerprint.method
+    val index = MessagesListPaddingFingerprint.instructionMatches.last().index
+    val call = method.getInstruction<FiveRegisterInstruction>(index)
+    check(call.registerCount == 5) { "MessagesView.G7: unexpected setPadding call" }
+    method.replaceInstruction(index,
+        "invoke-static {v${call.registerC}, v${call.registerD}, v${call.registerE}, v${call.registerF}, v${call.registerG}}, " +
+            "$MODERN_HEADER->messagesListPadding(Landroid/view/View;IIII)V")
+    registerHooks(PatchId.MODERN_HEADER, method)
 }
 
 /**

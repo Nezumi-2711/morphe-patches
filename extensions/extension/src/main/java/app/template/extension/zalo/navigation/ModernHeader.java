@@ -131,6 +131,21 @@ public final class ModernHeader {
         }
     }
 
+    /**
+     * MessagesView.G7: Zalo re-pads its list to the label tab height on every tab update. A list this
+     * header pads keeps the header's share on top, so it does not jump up for a frame and back.
+     */
+    public static void messagesListPadding(View list, int left, int top, int right, int bottom) {
+        try {
+            for (Screen screen : SCREENS.values()) {
+                if (screen.repad(list, left, top, right, bottom)) return;
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            NezumiLog.swallowedOnce(Patch.MODERN_HEADER, TAG, "list padding passthrough failed", failure);
+        }
+        list.setPadding(left, top, right, bottom);
+    }
+
     /** MainTabFrameLayout.onMeasure: a modernised screen's pager also covers the action bar. */
     public static int pagerHeight(View frame, int height) {
         Screen screen = SCREENS.get(frame);
@@ -709,6 +724,19 @@ public final class ModernHeader {
             if (atTop) view.post(() -> view.scrollBy(0, -view.getHeight() * 4));
             if (target != view && view instanceof ViewGroup) ((ViewGroup) view).setClipToPadding(false);
             if (target instanceof ViewGroup) ((ViewGroup) target).setClipToPadding(false);
+        }
+
+        /** A new base padding from the app for a view this header padded: keep the header's share on top of it. */
+        boolean repad(View view, int left, int top, int right, int bottom) {
+            int[] state = padded.get(view);
+            if (state == null || view.getPaddingTop() != state[1]) return false;
+            int wanted = top + state[1] - state[0];
+            padded.put(view, new int[] { top, wanted });
+            if (view.getPaddingTop() != wanted || view.getPaddingLeft() != left
+                    || view.getPaddingRight() != right || view.getPaddingBottom() != bottom) {
+                view.setPadding(left, wanted, right, bottom);
+            }
+            return true;
         }
 
         private void restore(View view) {

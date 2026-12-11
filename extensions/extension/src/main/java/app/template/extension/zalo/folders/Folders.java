@@ -3,6 +3,8 @@ package app.template.extension.zalo.folders;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 
 import java.lang.ref.WeakReference;
@@ -14,6 +16,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import app.template.extension.zalo.buglog.NezumiLog;
@@ -61,11 +64,36 @@ public final class Folders {
         return account == null ? "" : account;
     }
 
+    private static final Object CACHE_LOCK = new Object();
+    private static String cachedKey;
+    private static String cachedRaw;
+    private static FolderStore cachedStore;
+
+    /** The saved folders, parsed once per change. Shared: read it, never modify it; use {@link #edit}. */
     public static FolderStore load(Context context) {
+        String key = NezumiPrefs.CONVERSATION_FOLDERS_DATA + account();
+        String raw = NezumiPrefs.of(context).getString(key, null);
+        synchronized (CACHE_LOCK) {
+            if (cachedStore != null && key.equals(cachedKey) && Objects.equals(raw, cachedRaw)) return cachedStore;
+        }
+        FolderStore store = FolderStore.parse(raw);
+        synchronized (CACHE_LOCK) {
+            cachedKey = key;
+            cachedRaw = raw;
+            cachedStore = store;
+        }
+        return store;
+    }
+
+    /** A private copy of the saved folders, to change and {@link #save}. */
+    public static FolderStore edit(Context context) {
         return FolderStore.parse(NezumiPrefs.of(context).getString(NezumiPrefs.CONVERSATION_FOLDERS_DATA + account(), null));
     }
 
     public static void save(Context context, FolderStore store) {
+        synchronized (CACHE_LOCK) {
+            cachedStore = null;
+        }
         NezumiPrefs.of(context).edit().putString(NezumiPrefs.CONVERSATION_FOLDERS_DATA + account(), store.serialize()).apply();
     }
 
@@ -144,6 +172,13 @@ public final class Folders {
         }
     }
 
+    private static final long COUNT_DELAY_MS = 300;
+    private static Handler countHandler;
+    private static WeakReference<Object> countView = new WeakReference<>(null);
+    private static WeakReference<List> countItems = new WeakReference<>(null);
+    private static String countTab = FolderStore.ALL;
+    private static final Runnable COUNT_JOB = Folders::runCount;
+
     /** MessagesView.T6, the list Zalo is about to show: keeps the selected tab's conversations. */
     public static List filter(Object messagesView, List items) {
         try {
@@ -154,13 +189,35 @@ public final class Folders {
             String tab = index == 1 ? FolderStore.OTHER : selected(context, store);
             if (index >= EXTRA_INDEX && labelIndexOf(tab) != EXTRA_INDEX) tab = FolderStore.ALL;
             List result = index >= EXTRA_INDEX ? keep(context, store, tab, items) : items;
-            List all = index >= EXTRA_INDEX && FolderStore.ALL.equals(tab) ? items : fullList();
-            FolderGlassBar.onListBuilt(messagesView, tab, counts(context, store, all),
-                result.isEmpty() && index >= EXTRA_INDEX && !FolderStore.ALL.equals(tab));
+            FolderGlassBar.onEmpty(messagesView, tab, result.isEmpty() && index >= EXTRA_INDEX && !FolderStore.ALL.equals(tab));
+            scheduleCount(messagesView, tab, index >= EXTRA_INDEX && FolderStore.ALL.equals(tab) ? items : null);
             return result;
         } catch (RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(PATCH, TAG, "filter failed, showing the whole list", failure);
             return items;
+        }
+    }
+
+    /** Unread counts are slow and T6 runs on every sync: note the latest list and count once it settles. */
+    private static void scheduleCount(Object messagesView, String tab, List items) {
+        countView = new WeakReference<>(messagesView);
+        countItems = new WeakReference<>(items);
+        countTab = tab;
+        if (countHandler == null) countHandler = new Handler(Looper.getMainLooper());
+        countHandler.removeCallbacks(COUNT_JOB);
+        countHandler.postDelayed(COUNT_JOB, COUNT_DELAY_MS);
+    }
+
+    private static void runCount() {
+        try {
+            Object messagesView = countView.get();
+            Context context = ZaloEnv.appContext(PATCH);
+            if (messagesView == null || context == null || !isEnabled(context)) return;
+            List all = countItems.get();
+            if (all == null) all = fullList();
+            FolderGlassBar.onListBuilt(messagesView, countTab, counts(context, load(context), all));
+        } catch (RuntimeException | LinkageError failure) {
+            NezumiLog.swallowedOnce(PATCH, TAG, "unread counts failed", failure);
         }
     }
 
@@ -255,7 +312,7 @@ public final class Folders {
 
     private static boolean matches(Context context, FolderStore store, String tab, String uid) {
         switch (tab) {
-            case FolderStore.UNREAD: return isUnread(uid);
+            case FolderStore.UNREAD: return isUnread(unreadStore(), uid);
             case FolderStore.GROUPS: return isGroup(uid);
             case FolderStore.PERSONAL: return !isGroup(uid) && !OfficialAccounts.isOfficialAccount(context, uid);
             default: return store.contains(tab, uid);
@@ -272,10 +329,12 @@ public final class Folders {
         if (all == null) return counts;
         List<String> tabs = store.visibleTabs();
         Set<String> other = tabs.contains(FolderStore.OTHER) ? labelUids(1) : null;
-        for (Object item : all) {
+        Object unreadStore = unreadStore();
+        Object muteSettings = muteSettings();
+        for (Object item : new ArrayList<Object>(all)) {
             if (!isConversation(item)) continue;
             String uid = uid(item);
-            if (uid == null || !isUnread(uid) || isMuted(uid)) continue;
+            if (uid == null || !isUnread(unreadStore, uid) || isMuted(muteSettings, uid)) continue;
             for (String tab : tabs) {
                 boolean hit;
                 if (FolderStore.ALL.equals(tab) || FolderStore.UNREAD.equals(tab)) continue;
@@ -327,15 +386,53 @@ public final class Folders {
         }
     }
 
-    /** zar.j().B(uid): the conversation shows as unread (count, or marked unread by hand). */
-    private static boolean isUnread(String uid) {
+    private static volatile Method unreadStoreMethod;
+    private static volatile Method labelsMethod;
+    private static volatile Method labelRowsMethod;
+    private static volatile Method listRepositoryMethod;
+    private static volatile Method listMethod;
+    private static volatile Method muteSettingsMethod;
+    private static volatile Method labelIndexMethod;
+
+    /** zar.j(): the store behind the unread state; null when unavailable. */
+    private static Object unreadStore() {
+        try {
+            Method method = unreadStoreMethod;
+            if (method == null) {
+                method = Class.forName("zar").getMethod("j");
+                unreadStoreMethod = method;
+            }
+            return method.invoke(null);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            NezumiLog.swallowedOnce(PATCH, TAG, "unread store unavailable (zar.j)", failure);
+            return null;
+        }
+    }
+
+    /** kc7.b(): the conversation settings; null when unavailable. */
+    private static Object muteSettings() {
+        try {
+            Method method = muteSettingsMethod;
+            if (method == null) {
+                method = Class.forName("kc7").getMethod("b");
+                muteSettingsMethod = method;
+            }
+            return method.invoke(null);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            NezumiLog.swallowedOnce(PATCH, TAG, "mute settings unavailable (kc7.b)", failure);
+            return null;
+        }
+    }
+
+    /** store.B(uid): the conversation shows as unread (count, or marked unread by hand). */
+    private static boolean isUnread(Object store, String uid) {
+        if (store == null) return false;
         try {
             Method method = unreadMethod;
-            if (method == null) {
+            if (method == null || !method.getDeclaringClass().isInstance(store)) {
                 method = Class.forName("zar").getMethod("B", String.class);
                 unreadMethod = method;
             }
-            Object store = Class.forName("zar").getMethod("j").invoke(null);
             return Boolean.TRUE.equals(method.invoke(store, uid));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(PATCH, TAG, "unread state unavailable (zar.B)", failure);
@@ -343,10 +440,10 @@ public final class Folders {
         }
     }
 
-    /** kc7.b().c(uid): the conversation has a mute setting. */
-    private static boolean isMuted(String uid) {
+    /** settings.c(uid): the conversation has a mute setting. */
+    private static boolean isMuted(Object settings, String uid) {
+        if (settings == null) return false;
         try {
-            Object settings = Class.forName("kc7").getMethod("b").invoke(null);
             Method method = muteMethod;
             if (method == null || !method.getDeclaringClass().isInstance(settings)) {
                 method = settings.getClass().getMethod("c", String.class);
@@ -363,8 +460,18 @@ public final class Folders {
     private static Set<String> labelUids(int index) {
         Set<String> uids = new HashSet<>();
         try {
-            Object labels = Class.forName("s76").getMethod("a").invoke(null);
-            List rows = (List) labels.getClass().getMethod("v", int.class).invoke(labels, index);
+            Method entry = labelsMethod;
+            if (entry == null) {
+                entry = Class.forName("s76").getMethod("a");
+                labelsMethod = entry;
+            }
+            Object labels = entry.invoke(null);
+            Method rowsMethod = labelRowsMethod;
+            if (rowsMethod == null || !rowsMethod.getDeclaringClass().isInstance(labels)) {
+                rowsMethod = labels.getClass().getMethod("v", int.class);
+                labelRowsMethod = rowsMethod;
+            }
+            List rows = (List) rowsMethod.invoke(labels, index);
             for (Object row : rows) {
                 String uid = uid(row);
                 if (uid != null) uids.add(uid);
@@ -378,8 +485,18 @@ public final class Folders {
     /** p8g.w().y(no filters): the whole Messages list (Nezumi's hide options applied). */
     private static List fullList() {
         try {
-            Object repository = Class.forName("p8g").getMethod("w").invoke(null);
-            return (List) repository.getClass().getMethod("y", ArrayList.class).invoke(repository, new ArrayList());
+            Method entry = listRepositoryMethod;
+            if (entry == null) {
+                entry = Class.forName("p8g").getMethod("w");
+                listRepositoryMethod = entry;
+            }
+            Object repository = entry.invoke(null);
+            Method method = listMethod;
+            if (method == null || !method.getDeclaringClass().isInstance(repository)) {
+                method = repository.getClass().getMethod("y", ArrayList.class);
+                listMethod = method;
+            }
+            return (List) method.invoke(repository, new ArrayList());
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(PATCH, TAG, "full list unavailable (p8g.y)", failure);
             return null;
@@ -389,7 +506,12 @@ public final class Folders {
     /** MessagesView.m7(): Zalo's current label index. */
     public static int labelIndex(Object messagesView) {
         try {
-            return (Integer) messagesView.getClass().getMethod("m7").invoke(messagesView);
+            Method method = labelIndexMethod;
+            if (method == null || !method.getDeclaringClass().isInstance(messagesView)) {
+                method = messagesView.getClass().getMethod("m7");
+                labelIndexMethod = method;
+            }
+            return (Integer) method.invoke(messagesView);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(PATCH, TAG, "label index unavailable (m7)", failure);
             return 0;
