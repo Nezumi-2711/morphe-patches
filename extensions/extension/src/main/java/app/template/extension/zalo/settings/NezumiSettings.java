@@ -113,6 +113,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CALL_BACKGROUND);
     }
 
+    public static void attachAutoSkinFilter(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_AUTO_SKIN_FILTER);
+    }
+
     public static void attachBugLog(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_BUG_LOG);
     }

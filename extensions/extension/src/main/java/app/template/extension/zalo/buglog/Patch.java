@@ -17,6 +17,7 @@ import java.util.Map;
 public enum Patch {
     /** Shared code: settings page, UI helpers, Zalo environment lookups, the update checker, the bug log itself. */
     CORE("core", "settings.", "ui.", "shared.", "update."),
+    AUTO_SKIN_SMOOTHING_IN_VIDEO_CALLS("auto-skin-smoothing-in-video-calls", "call.AutoSkinFilter"),
     AMOLED_DARK_THEME("amoled-dark-theme", "appearance.AmoledTheme"),
     BACKUP_FREQUENCY("backup-frequency", "backup.BackupFrequency", "settings.BackupFrequencyDialog"),
     BUG_LOG("bug-log", "buglog."),

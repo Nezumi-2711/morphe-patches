@@ -33,6 +33,7 @@ import java.util.WeakHashMap
 /** Bug-log patch ids: the patch name in kebab-case. Each must have a constant in the extension enum `buglog/Patch`. */
 internal object PatchId {
     const val CORE = "core"
+    const val AUTO_SKIN_SMOOTHING_IN_VIDEO_CALLS = "auto-skin-smoothing-in-video-calls"
     const val AMOLED_DARK_THEME = "amoled-dark-theme"
     const val BACKUP_FREQUENCY = "backup-frequency"
     const val BUG_LOG = "bug-log"

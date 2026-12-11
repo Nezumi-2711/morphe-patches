@@ -10,6 +10,10 @@ package app.template.extension.zalo.buglog;
 public final class Hits {
     private Hits() { }
 
+    public static void autoSkinSmoothingInVideoCalls() {
+        NezumiLog.hit(Patch.AUTO_SKIN_SMOOTHING_IN_VIDEO_CALLS);
+    }
+
     public static void amoledDarkTheme() {
         NezumiLog.hit(Patch.AMOLED_DARK_THEME);
     }

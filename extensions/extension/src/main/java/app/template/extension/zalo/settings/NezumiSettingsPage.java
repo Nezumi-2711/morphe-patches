@@ -120,6 +120,8 @@ public final class NezumiSettingsPage {
 
     static final int FEATURE_CONVERSATION_FOLDERS = 1 << 29;
 
+    static final int FEATURE_AUTO_SKIN_FILTER = 1 << 30;
+
     static void attach(View root, View anchor, int feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
         ViewGroup parent = (ViewGroup) anchor.getParent();
@@ -452,7 +454,7 @@ public final class NezumiSettingsPage {
             addSoundRows(list, context, CustomSounds.RINGTONE, "call",
                 vietnamese ? "Nhạc chuông cuộc gọi" : "Incoming-call ringtone", darkMode, vietnamese);
         }
-        if ((features & (FEATURE_CALL_RECORDING | FEATURE_CALL_BACKGROUND)) != 0) {
+        if ((features & (FEATURE_CALL_RECORDING | FEATURE_CALL_BACKGROUND | FEATURE_AUTO_SKIN_FILTER)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Cuộc gọi" : "Calls", darkMode);
         }
         if ((features & FEATURE_CALL_BACKGROUND) != 0) {
@@ -462,6 +464,14 @@ public final class NezumiSettingsPage {
                 prefs.getBoolean(NezumiPrefs.TRUE_BLACK_CALL_SCREEN, false), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.TRUE_BLACK_CALL_SCREEN, checked).apply());
             ZaloUi.setRowNote(ZaloUi.rowTitle(callBackground), callBackgroundLabel, callBackgroundNote, darkMode);
+        }
+        if ((features & FEATURE_AUTO_SKIN_FILTER) != 0) {
+            String skinLabel = vietnamese ? "Tự bật Mịn da khi gọi video" : "Auto skin smoothing in video calls";
+            String skinNote = vietnamese ? "Chỉ hoạt động khi Zalo hỗ trợ Mịn da trên máy" : "Only where Zalo offers skin smoothing";
+            View skinFilter = ZaloUi.toggleRow(list, context, skinLabel, "face_filter",
+                prefs.getBoolean(NezumiPrefs.AUTO_SKIN_FILTER, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.AUTO_SKIN_FILTER, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(skinFilter), skinLabel, skinNote, darkMode);
         }
         if ((features & FEATURE_CALL_RECORDING) != 0) addCallRecordingRows(list, context, prefs, darkMode, vietnamese);
         if ((features & FEATURE_BACKUP_FREQUENCY) != 0) {
