@@ -1,3 +1,18 @@
+## [1.11.0-dev.5](https://github.com/Nezumi-2711/morphe-patches/compare/v1.11.0-dev.4...v1.11.0-dev.5) (2026-12-11)
+
+### ✨ New Features
+
+* **Zalo:** add auto skin filter in video calls ([fb5b81a](https://github.com/Nezumi-2711/morphe-patches/commit/fb5b81adea6bc453c7af13b6e2fd312be2e48ab5)), closes [#88](https://github.com/Nezumi-2711/morphe-patches/issues/88)
+* **Zalo:** add conversation folders above the Messages list ([7543e5e](https://github.com/Nezumi-2711/morphe-patches/commit/7543e5ee2b601b6e5ca0d852596b6b95391616c1))
+* **Zalo:** export chat history as HTML with photos ([81bfeb2](https://github.com/Nezumi-2711/morphe-patches/commit/81bfeb210c620e9fc9b75a5102754fdd7f108c70)), closes [#85](https://github.com/Nezumi-2711/morphe-patches/issues/85)
+* **Zalo:** option to record only the other person's video ([d47183e](https://github.com/Nezumi-2711/morphe-patches/commit/d47183efeecb3de88f84446317530c2adeb11942)), closes [#87](https://github.com/Nezumi-2711/morphe-patches/issues/87)
+* **Zalo:** turn on the liquid glass navigation bar by default ([bc9de18](https://github.com/Nezumi-2711/morphe-patches/commit/bc9de1891e60af898114ee0d1b134c67d5cd7d17))
+
+### 🐛 Bug Fixes
+
+* **Zalo:** guard Android 8+ calls and make the extension pass lint ([ab9fa92](https://github.com/Nezumi-2711/morphe-patches/commit/ab9fa92093b727b47669a80fcee166c54f79a272))
+* **Zalo:** keep the custom sounds fingerprint off the extension ([70a0385](https://github.com/Nezumi-2711/morphe-patches/commit/70a03854a1a76d8366b864063f5aed34fae089d0))
+
 ## [1.11.0-dev.4](https://github.com/Nezumi-2711/morphe-patches/compare/v1.11.0-dev.3...v1.11.0-dev.4) (2026-12-10)
 
 ### ✨ New Features

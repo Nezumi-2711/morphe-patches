@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.11.0-dev.4** (`dev`) · **42 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.11.0-dev.5** (`dev`) · **44 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -11,6 +11,7 @@
 | Patch | Details |
 |---|---|
 | **AMOLED dark theme** | Use true-black backgrounds in Zalo's dark mode, with slightly lifted popups, sheets and chat bubbles, and a dimmed call screen that can be made true black in Nezumi's Settings. |
+| **Auto skin smoothing in video calls** | Turns on Zalo's skin smoothing ("Mịn da") automatically when a 1-1 video call starts, so you don't have to switch it on from the call menu every time. Can be turned off in Nezumi's Settings. |
 | **Backup frequency** | Adds an auto-backup frequency option to Nezumi Settings (every 1, 2, 6 or 12 hours) for chat and media backups. Zalo's own interval is used when it is shorter. |
 | **Bug log** | Adds a Debugging section to Nezumi's Settings with a local log the user can export and share with the developer. Errors, crashes and ANRs are always recorded and named by patch; detailed logging and turning the log off completely are options. |
 | **Bypass conversation protection** | Unblock screenshots, screen recording, forwarding, copying and saving media in protected conversations when enabled in Nezumi Settings. |
@@ -19,6 +20,7 @@
 | **Chat heads instead of Android bubbles** | Use Zalo's overlay chat heads rather than native Android bubbles on Android 11 and newer. |
 | **Chat reaction picker** | Allow the enabled chat reaction UI without a matching subscription package. |
 | **Clone package** | Install an ARM64 Zalo clone alongside the original with a custom package and app name. Separate accounts are required.<br><sub>Options: Clone package name, Clone app name</sub> |
+| **Conversation folders** | Adds a liquid glass tab bar to the top of Messages: All, Focused, Other, Unread, Personal, Groups and your own folders. Long-press a conversation to add it to folders. Configurable in Nezumi Settings. |
 | **Custom accent color** | Choose Zalo's accent color and light header gradient in Nezumi's Settings (Android 11+). Buttons, links, tabs, checkmarks and the header follow it, with white or black text picked for contrast. Applied after restarting Zalo. |
 | **Custom app icon and name** | Adds launcher icon presets (Original, Nature, Glitch, Pixel, and an optional Custom icon from your own images) that can be switched in Nezumi's Settings. The splash screen and Zalo notifications follow the selected icon. When a Custom icon is supplied, App info shows it regardless of the selected preset. An optional alternate app name can be switched there too; when one is supplied, App info, notifications and the share sheet always show it. Text inside Zalo is not changed.<br><sub>Options: Custom icon: foreground, Custom icon: monochrome, Custom icon: notification, +3 more</sub> |
 | **Custom font** | Choose a font in Nezumi's Settings for Zalo's text, chat messages, info card, options, and contacts. |
