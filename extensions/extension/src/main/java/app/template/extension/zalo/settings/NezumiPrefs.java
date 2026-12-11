@@ -51,6 +51,10 @@ public final class NezumiPrefs {
     public static final String NAV_TAB_ORDER = "nav_tab_order";
     /** Liquid glass navigation bar; default on. Read when the main screen is created (the Activity is recreated on change). */
     public static final String LIQUID_GLASS_NAV = "liquid_glass_nav";
+    /** Modern main-screen header; default on. Read when the main screen is created. */
+    public static final String MODERN_HEADER = "modern_header";
+    /** Liquid glass behind the modern header (shares the liquid_glass_* look); default off. */
+    public static final String MODERN_HEADER_GLASS = "modern_header_glass";
     /*
      * Liquid glass look, edited in the "Customize liquid glass" dialog and applied to live bars
      * without a recreate. Defaults and ranges live in LiquidGlassNav.GlassConfig.

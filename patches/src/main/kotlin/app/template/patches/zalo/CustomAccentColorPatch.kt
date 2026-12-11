@@ -439,31 +439,6 @@ private object TabIconFingerprint : Fingerprint(
     ),
 )
 
-/**
- * ZaloLauncherActivity's system-bar state: a null light-status request defaults to false (white
- * icons over the blue header). The run is `Boolean.valueOf(lightNav)`, then `if-eqz lightStatus`.
- */
-private object LauncherStatusBarFingerprint : Fingerprint(
-    name = "invoke",
-    parameters = listOf("Ljava/lang/Object;", "Ljava/lang/Object;"),
-    returnType = "Ljava/lang/Object;",
-    filters = listOf(
-        opcode(Opcode.CHECK_CAST),
-        fieldAccess(definingClass = "Lcom/zing/zalo/ui/ZaloLauncherActivity;", name = "Companion"),
-        fieldAccess(name = "PrimaryBackgroundColor", type = "I"),
-        methodCall(definingClass = "Ljava/lang/Boolean;", name = "valueOf"),
-        opcode(Opcode.MOVE_RESULT_OBJECT, MatchAfterImmediately()),
-        opcode(Opcode.IF_EQZ, MatchAfterImmediately()),
-        methodCall(definingClass = "Ljava/lang/Boolean;", name = "booleanValue", location = MatchAfterImmediately()),
-    ),
-    custom = { method, _ ->
-        method.implementation?.instructions?.any {
-            it.opcode == Opcode.CHECK_CAST &&
-                (it as ReferenceInstruction).reference.toString() == "Lcom/zing/zalo/ui/ZaloLauncherActivity;"
-        } == true
-    },
-)
-
 /** Media picker HD chip drawable: stroke color 0068FF, then the gray off color. */
 private object QualityChipFingerprint : Fingerprint(
     name = "<init>",
@@ -521,7 +496,6 @@ val customAccentColorPatch = patch(
         check(ActionBarSubtitleFingerprint.matchAll(1..1).size == 1)
         check(ActionBarMenuItemFingerprint.matchAll(1..1).size == 1)
         check(ActionBarBackButtonFingerprint.matchAll(1..1).size == 1)
-        check(LauncherStatusBarFingerprint.matchAll(1..1).size == 1)
         check(QualityChipFingerprint.matchAll(1..1).size == 1)
         check(FeedProgressFingerprint.matchAll(1..1).size == 1)
         check(CallNotificationTitleFingerprint.matchAll(1..1).size == 1)
@@ -548,7 +522,7 @@ val customAccentColorPatch = patch(
         hookZinstantTint()
         hookTabIcons()
         hookInfoIcon()
-        hookStatusBar()
+        installMainStatusBarHook(PatchId.CUSTOM_ACCENT_COLOR)
         hookLiteralSites()
         attachNezumiSettings("attachAccentColor")
     }
@@ -842,22 +816,6 @@ private fun hookInfoIcon() {
     method.addInstructions(draw.index, """
         iget-object v$scratch, v$holder, $holderType->${field.name}:Landroid/graphics/drawable/Drawable;
         invoke-static {v$scratch}, $ACCENT_COLOR->infoIcon(Landroid/graphics/drawable/Drawable;)V
-    """.trimIndent())
-    registerHooks(PatchId.CUSTOM_ACCENT_COLOR, method)
-}
-
-/** Main screen status bar: dark icons by default when the light header is light. */
-private fun hookStatusBar() {
-    val method = LauncherStatusBarFingerprint.method
-    val branch = LauncherStatusBarFingerprint.instructionMatches[5]
-    val read = LauncherStatusBarFingerprint.instructionMatches[6]
-    val next = method.getInstruction<OneRegisterInstruction>(read.index + 1)
-    check(next.opcode == Opcode.MOVE_RESULT)
-    val result = next.registerA
-    check(result < 16)
-    method.addInstructions(branch.index, """
-        invoke-static {v$result}, $ACCENT_COLOR->defaultLightStatusBar(Z)Z
-        move-result v$result
     """.trimIndent())
     registerHooks(PatchId.CUSTOM_ACCENT_COLOR, method)
 }
