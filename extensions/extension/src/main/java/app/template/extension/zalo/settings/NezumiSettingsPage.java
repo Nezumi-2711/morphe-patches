@@ -727,16 +727,25 @@ public final class NezumiSettingsPage {
 
         boolean videoRecord = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_VIDEO, true);
         LinearLayout videoGroup = ZaloUi.linkedRows(list, context, darkMode);
-        View[] qualityItem = { null };
+        View[] videoChildren = { null, null }; // remote-only, quality
         String videoLabel = vietnamese ? "Ghi hình video call" : "Record video of video calls";
         View videoRow = ZaloUi.toggleRow(videoGroup, context, videoLabel, "video", videoRecord, darkMode,
             (button, checked) -> {
                 prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_VIDEO, checked).apply();
-                if (qualityItem[0] != null) ZaloUi.setChildRowVisible(list, qualityItem[0], checked, true);
+                for (View child : videoChildren) {
+                    if (child != null) ZaloUi.setChildRowVisible(list, child, checked, true);
+                }
             });
         ZaloUi.setRowNote(ZaloUi.rowTitle(videoRow), videoLabel, vietnamese
             ? "Lưu mp4 có hình và tiếng, chỉ ghi khi đang mở màn hình cuộc gọi. Có thể gây giật lag trên máy yếu. Tắt để chỉ ghi âm"
             : "Saves an mp4 with picture and sound, only while the call screen is open. May lag on weak phones. Off records audio only", darkMode);
+        String remoteOnlyLabel = vietnamese ? "Chỉ ghi hình người bên kia" : "Record only the other person";
+        videoChildren[0] = ZaloUi.toggleRow(videoGroup, context, remoteOnlyLabel, "hide",
+            prefs.getBoolean(NezumiPrefs.CALL_RECORDING_REMOTE_ONLY, false), darkMode,
+            (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_RECORDING_REMOTE_ONLY, checked).apply());
+        ZaloUi.setRowNote(ZaloUi.rowTitle(videoChildren[0]), remoteOnlyLabel, vietnamese
+            ? "Ẩn khung camera của bạn trong video ghi lại. Áp dụng từ lần ghi sau"
+            : "Leaves your own camera out of the recorded video. Applies from the next recording", darkMode);
         String qualityTitle = vietnamese ? "Chất lượng video" : "Video quality";
         View quality = ZaloUi.row(context, qualityTitle, ZaloUi.zdsIcon(context, "setting", darkMode), true, darkMode, null);
         TextView qualityLabel = ZaloUi.rowTitle(quality);
@@ -748,9 +757,9 @@ public final class NezumiSettingsPage {
         };
         quality.setOnClickListener(view -> VideoQualityDialog.show(context, darkMode, vietnamese, updateQuality));
         videoGroup.addView(quality);
-        qualityItem[0] = quality;
+        videoChildren[1] = quality;
         updateQuality.run();
-        quality.setVisibility(videoRecord ? View.VISIBLE : View.GONE);
+        for (View child : videoChildren) child.setVisibility(videoRecord ? View.VISIBLE : View.GONE);
         options.add(videoGroup);
 
         boolean autoSend = prefs.getBoolean(NezumiPrefs.CALL_RECORDING_AUTO_SEND, false);

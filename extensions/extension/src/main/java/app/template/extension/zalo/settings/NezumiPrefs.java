@@ -88,6 +88,8 @@ public final class NezumiPrefs {
     public static final String CALL_RECORDING_AUTO_GROUP = "call_recording_auto_group";
     /** Record video calls as mp4 (remote video + local picture-in-picture); default on. Off = audio only. */
     public static final String CALL_RECORDING_VIDEO = "call_recording_video";
+    /** Leave own camera out of video recordings (1-1 picture-in-picture, own group tile / self view); default off. */
+    public static final String CALL_RECORDING_REMOTE_ONLY = "call_recording_remote_only";
     /** Video quality of {@link #CALL_RECORDING_VIDEO}: 0 low (480p 15 fps), 1 standard (720p 20 fps, default), 2 high (720p 30 fps). */
     public static final String CALL_RECORDING_VIDEO_QUALITY = "call_recording_video_quality";
     /** Video codec of {@link #CALL_RECORDING_VIDEO}: "avc" (H.264, default) or "hevc" (H.265); both in mp4. */
