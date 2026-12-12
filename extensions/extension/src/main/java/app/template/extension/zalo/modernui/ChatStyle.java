@@ -31,9 +31,6 @@ final class ChatStyle {
     static final int QUOTE_RADIUS_DP = 12;
     /** Gap between the sender name and the bubble's left edge. */
     static final int NAME_INSET_DP = 0;
-    /** Alpha of the quote's accent bar on a sent bubble (70%) and of its body text (85%). */
-    static final int QUOTE_BAR_ALPHA = 0xB3;
-    static final int QUOTE_BODY_ALPHA = 0xD9;
     /** Zalo's own horizontal text inset, which {@code ChatRowHasCaption.A2} subtracts from the bubble width. */
     static final int STOCK_TEXT_INSET_DP = 10;
 
@@ -227,28 +224,29 @@ final class ChatStyle {
         return dark ? 0xFFB0B3B8 : 0xFF65676B;
     }
 
-    /** Perceived brightness above the middle: text on it should be dark. */
-    static boolean isLight(int color) {
-        float luma = 0.299f * ((color >> 16) & 0xFF) + 0.587f * ((color >> 8) & 0xFF) + 0.114f * (color & 0xFF);
-        return luma > 150f;
-    }
-
-    /** The colour with its alpha channel replaced. */
-    static int withAlpha(int color, int alpha) {
-        return (alpha & 0xFF) << 24 | (color & 0xFFFFFF);
-    }
+    /** Share of the accent in a sent bubble's fill, Light theme. */
+    static final float SENT_TINT_LIGHT = 0.08f;
+    /** Share of the accent in a sent bubble's fill, Dark and AMOLED themes. */
+    static final float SENT_TINT_DARK = 0.12f;
+    /** Share of white in a sent link on the dark fill: the accent lightened so it reads there. */
+    static final float SENT_LINK_LIGHTEN = 0.35f;
 
     /**
-     * Fill of the reply card above a sent bubble: the accent pushed away from the on-accent text colour
-     * (darker for white text, lighter for dark text), so the quote reads on it.
+     * Fill of every sent bubble: the accent blended onto the chat page colour at 8% (Light) or 12% (Dark,
+     * AMOLED), so the theme's own text colour stays readable on it. Opaque when {@code page} is.
      */
-    static int quoteFillSent(int accent, int onAccent) {
-        return isLight(onAccent) ? blend(0xFF000000, accent, 0.22f) : blend(0xFFFFFFFF, accent, 0.28f);
+    static int sentFill(int accent, int page, boolean dark) {
+        return blend(accent, page, dark ? SENT_TINT_DARK : SENT_TINT_LIGHT);
     }
 
-    /** Fill of the reply card above a received bubble: its fill, a little off. */
-    static int quoteFillReceived(int received, boolean dark) {
-        return dark ? blend(0xFFFFFFFF, received, 0.07f) : blend(0xFF000000, received, 0.045f);
+    /** Colour of a link in a sent text bubble: the accent, lightened towards white on the dark fill only. */
+    static int sentLinkColor(int accent, boolean dark) {
+        return dark ? blend(0xFFFFFFFF, accent, SENT_LINK_LIGHTEN) : accent;
+    }
+
+    /** Fill of the reply card above a bubble: the bubble's fill, a little off. */
+    static int quoteFill(int bubbleFill, boolean dark) {
+        return dark ? blend(0xFFFFFFFF, bubbleFill, 0.07f) : blend(0xFF000000, bubbleFill, 0.045f);
     }
 
     static final int RECEIVED_LIGHT = 0xFFF0F2F5;
@@ -258,14 +256,6 @@ final class ChatStyle {
     static int receivedFill(boolean dark, boolean amoled) {
         if (!dark) return RECEIVED_LIGHT;
         return amoled ? RECEIVED_AMOLED : RECEIVED_DARK;
-    }
-
-    /**
-     * Fill of a sent bubble that has no white text (file, voice and other rows whose content keeps the
-     * theme's text colour): the accent washed out towards the page, so dark or light text stays readable.
-     */
-    static int sentSoftFill(int accent, boolean dark) {
-        return blend(accent, dark ? 0xFF1C1C1E : 0xFFFFFFFF, dark ? 0.35f : 0.18f);
     }
 
     /** Feedback while the bubble is pressed: a little darker, or lighter on dark fills. */

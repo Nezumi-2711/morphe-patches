@@ -5,12 +5,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLa
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
-import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction10x
-import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
-import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
-import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
@@ -28,9 +23,6 @@ internal fun hookChatScreen(): List<MutableMethod> {
     edited += hookChatHeader()
     edited += hookComposer()
     edited += hookChatBackground()
-
-    // Mentions and member-info spans keep their own colour in sent bubbles.
-    edited += hookSpanColors()
 
     // Group call card: accent "Join" button on a neutral card.
     edited += hookGroupCallCard()
@@ -193,50 +185,6 @@ private fun hookChatBackground(): List<MutableMethod> {
         iput-object v$drawableRegister, v$thisRegister, $CHAT_FRAME_LAYOUT->s1:$DRAWABLE
     """.trimIndent())
     return listOf(setter, constructor)
-}
-
-private const val MENTION_SPAN = "Lcom/zing/zalo/social/presentation/callback_span/MentionSpan;"
-private const val MSG_INFO_SPAN = "Lcom/zing/zalo/social/presentation/callback_span/MsgInfoSpan;"
-private const val FOREGROUND_COLOR_SPAN = "Landroid/text/style/ForegroundColorSpan;"
-
-/**
- * Mentions ("@All") and member-info spans set their own accent colour, which is unreadable on the accent
- * filled sent bubble. `ModernChat.spanColor(ds)` recolours the paint when it is the sent-text copy
- * (its `linkColor` is the on-accent colour). `MentionSpan` has no `updateDrawState` of its own, so one is
- * added that calls `ForegroundColorSpan`'s and then the hook; `MsgInfoSpan.updateDrawState` gets the call
- * right after its single `setColor(I)` call, through that call's paint register (the end of the method reuses
- * the parameter register, so the hook does not go before `return-void`).
- */
-private fun hookSpanColors(): List<MutableMethod> {
-    val mention = mutableClassDefBy(MENTION_SPAN)
-    check(mention.superclass == FOREGROUND_COLOR_SPAN) { "MentionSpan: unexpected superclass ${mention.superclass}" }
-    check(mention.methods.none { it.name == "updateDrawState" }) { "MentionSpan: already has updateDrawState" }
-    val added = MutableMethod(
-        ImmutableMethod(
-            MENTION_SPAN, "updateDrawState",
-            listOf(ImmutableMethodParameter(TEXT_PAINT, null, null)), "V",
-            AccessFlags.PUBLIC.value, null, null,
-            ImmutableMethodImplementation(2, listOf(BuilderInstruction10x(Opcode.RETURN_VOID)), null, null),
-        ),
-    )
-    added.addInstructions(0, """
-        invoke-super {p0, p1}, $FOREGROUND_COLOR_SPAN->updateDrawState($TEXT_PAINT)V
-        invoke-static {p1}, $MODERN_CHAT->spanColor($TEXT_PAINT)V
-    """.trimIndent())
-    mention.methods.add(added)
-
-    val info = mutableClassDefBy(MSG_INFO_SPAN).methods.toList()
-        .one("updateDrawState", listOf(TEXT_PAINT), "V")
-    val code = info.instructionList()
-    // Right after `setColor(this.a)`, through the register that call used (the paint); the end of the method reuses
-    // the parameter register for the "hide member list" event, so the hook does not go before return-void.
-    val setColors = code.withIndex().filter { (_, instruction) ->
-        methodOf(instruction)?.let { it.name == "setColor" && it.parameterTypes == listOf("I") } == true
-    }
-    check(setColors.size == 1) { "MsgInfoSpan.updateDrawState: expected one setColor, found ${setColors.size}" }
-    val paint = (setColors.single().value as FiveRegisterInstruction).registerC
-    info.addInstructions(setColors.single().index + 1, "invoke-static {v$paint}, $MODERN_CHAT->spanColor($TEXT_PAINT)V")
-    return listOf(added, info)
 }
 
 /**

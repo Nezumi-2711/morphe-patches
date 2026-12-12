@@ -93,12 +93,34 @@ public class ChatStyleTest {
     }
 
     @Test
-    public void softSentFillStaysNearThePageColour() {
-        int light = ChatStyle.sentSoftFill(0xFF0068FF, false);
-        // Mostly white: red and green channels stay high so dark text is readable.
-        assertTrue(((light >> 16) & 0xFF) > 0xC0);
-        int dark = ChatStyle.sentSoftFill(0xFF0068FF, true);
-        assertTrue(((dark >> 16) & 0xFF) < 0x40);
+    public void sentFillIsAFaintAccentTintOnThePage() {
+        int accent = 0xFF0068FF;
+        assertEquals(ChatStyle.blend(accent, 0xFFFFFFFF, 0.08f), ChatStyle.sentFill(accent, 0xFFFFFFFF, false));
+        assertEquals(ChatStyle.blend(accent, 0xFF121212, 0.12f), ChatStyle.sentFill(accent, 0xFF121212, true));
+        assertEquals(ChatStyle.blend(accent, 0xFF000000, 0.12f), ChatStyle.sentFill(accent, 0xFF000000, true));
+        assertEquals(0xFF, ChatStyle.sentFill(accent, 0xFFFFFFFF, false) >>> 24);
+        // Closer to the page than to the accent, in every theme.
+        for (int page : new int[] {0xFFFFFFFF, 0xFF121212, 0xFF000000}) {
+            boolean dark = page != 0xFFFFFFFF;
+            int fill = ChatStyle.sentFill(accent, page, dark);
+            assertTrue(distance(fill, page) < distance(fill, accent));
+        }
+    }
+
+    private static int distance(int a, int b) {
+        int sum = 0;
+        for (int shift = 0; shift <= 16; shift += 8) sum += Math.abs(((a >> shift) & 0xFF) - ((b >> shift) & 0xFF));
+        return sum;
+    }
+
+    @Test
+    public void sentLinkIsTheAccentLightenedOnlyInDark() {
+        int accent = 0xFF0068FF;
+        assertEquals(accent, ChatStyle.sentLinkColor(accent, false));
+        int dark = ChatStyle.sentLinkColor(accent, true);
+        assertEquals(ChatStyle.blend(0xFFFFFFFF, accent, 0.35f), dark);
+        assertTrue((dark & 0xFF) >= (accent & 0xFF));
+        assertTrue(((dark >> 16) & 0xFF) > ((accent >> 16) & 0xFF));
     }
 
     @Test
@@ -127,37 +149,16 @@ public class ChatStyleTest {
     }
 
     @Test
-    public void brightnessSplitsLightFromDark() {
-        assertTrue(ChatStyle.isLight(0xFFFFFFFF));
-        assertTrue(ChatStyle.isLight(0xFFF0F2F5));
-        assertFalse(ChatStyle.isLight(0xFF0068FF));
-        assertFalse(ChatStyle.isLight(0xFF000000));
+    public void quoteCardIsOffTheBubbleFill() {
+        assertEquals(0xFFE5E7EA, ChatStyle.quoteFill(0xFFF0F2F5, false));
+        assertEquals(0xFF3E3E3E, ChatStyle.quoteFill(0xFF303030, true));
+        // Sent: a light tinted fill gets darker, a dark one lighter.
+        int light = ChatStyle.sentFill(0xFF0068FF, 0xFFFFFFFF, false);
+        assertTrue((ChatStyle.quoteFill(light, false) & 0xFF) < (light & 0xFF));
+        int dark = ChatStyle.sentFill(0xFF0068FF, 0xFF121212, true);
+        assertTrue((ChatStyle.quoteFill(dark, true) & 0xFF) > (dark & 0xFF));
     }
 
-    @Test
-    public void alphaIsReplacedAndColourKept() {
-        assertEquals(0xB3FFFFFF, ChatStyle.withAlpha(0xFFFFFFFF, 0xB3));
-        assertEquals(0x80336699, ChatStyle.withAlpha(0xFF336699, 0x80));
-    }
-
-    @Test
-    public void sentQuoteCardContrastsWithItsText() {
-        int accent = 0xFF0068FF;
-        // White text: the card is darker than the accent.
-        int dark = ChatStyle.quoteFillSent(accent, 0xFFFFFFFF);
-        assertTrue(((dark >> 8) & 0xFF) < ((accent >> 8) & 0xFF));
-        assertEquals(0xFF, dark >>> 24);
-        // Dark text: the card is lighter than the accent.
-        int light = ChatStyle.quoteFillSent(0xFFFFD54F, 0xFF000000);
-        assertTrue(((light >> 16) & 0xFF) >= 0xFF - 1);
-        assertTrue((light & 0xFF) > 0x4F);
-    }
-
-    @Test
-    public void receivedQuoteCardIsOffTheBubbleFill() {
-        assertEquals(0xFFE5E7EA, ChatStyle.quoteFillReceived(0xFFF0F2F5, false));
-        assertEquals(0xFF3E3E3E, ChatStyle.quoteFillReceived(0xFF303030, true));
-    }
     // ---- footer: time and status ----
 
     private static final TimeZone UTC = TimeZone.getTimeZone("UTC");

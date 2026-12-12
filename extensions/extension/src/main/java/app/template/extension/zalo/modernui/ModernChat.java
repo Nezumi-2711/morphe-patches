@@ -24,8 +24,8 @@ import app.template.extension.zalo.ui.ZaloUi;
 
 /**
  * Modern UI chat screen, phase 1 (bubbles): rounded bubbles without a tail whose corners join along a
- * run of messages, a solid accent fill with white text for sent text messages, grey received bubbles,
- * wider padding, tighter spacing and a 75% maximum width.
+ * run of messages, a faint accent tint for every sent bubble (theme text colour, accent links), grey
+ * received bubbles, wider padding, tighter spacing and a 75% maximum width.
  *
  * <p>Hooks, called from the patched {@code ChatRow} (smali passes plain values, so nothing here sees
  * Zalo's types):
@@ -34,7 +34,7 @@ import app.template.extension.zalo.ui.ZaloUi;
  *   drew the bubble; false falls through to Zalo's own drawable.</li>
  *   <li>{@link #sentText} and {@link #sentTextPaint}: {@code ChatRowHasCaption.y2}, where the message text's
  *   StaticLayout is built (off the main thread). A sent text message is laid out with a copy of the
- *   shared chat paint in the on-accent colour; the shared paint itself is never changed.</li>
+ *   shared chat paint whose link colour is the sent link colour; the shared paint itself is never changed.</li>
  *   <li>{@link #paddingHorizontal}, {@link #paddingTop}, {@link #paddingBottom}, {@link #maxWidth},
  *   {@link #marginTop}, {@link #marginBottom}: ChatRow's own size getters. They return -1 to keep
  *   Zalo's value.</li>
@@ -47,8 +47,7 @@ import app.template.extension.zalo.ui.ZaloUi;
  * <p>Phase 3 (time, status, date separator) lives in {@link ModernFooter}.
  *
  * <p>Text rows ({@code ChatRowText}) get the full look. Other bubbles of style 0 get the shape, colours
- * and spacing but keep Zalo's padding and width, and a sent bubble that is not text uses a soft
- * accent tint, because their content keeps the theme's text colour.
+ * and spacing but keep Zalo's padding and width.
  */
 public final class ModernChat {
     private ModernChat() { }
@@ -75,7 +74,8 @@ public final class ModernChat {
         boolean amoled;
         int accent;
         int onAccent;
-        int sentSoft;
+        int sentFill;
+        int sentLink;
         int received;
         int nameColor;
         int quoteSent;
@@ -107,12 +107,16 @@ public final class ModernChat {
             fresh.amoled = amoled;
             fresh.accent = ZaloUi.brand(FALLBACK_ACCENT);
             fresh.onAccent = onColor(fresh.accent);
-            fresh.sentSoft = ChatStyle.sentSoftFill(fresh.accent, fresh.dark);
+            int page = fresh.dark
+                ? ZaloUi.attrColor(context, "layer_background", 0xFF121212) | 0xFF000000
+                : ChatStyle.CHAT_BACKGROUND_LIGHT;
+            fresh.sentFill = ChatStyle.sentFill(fresh.accent, page, fresh.dark);
+            fresh.sentLink = ChatStyle.sentLinkColor(fresh.accent, fresh.dark);
             fresh.received = ChatStyle.receivedFill(fresh.dark, amoled);
             fresh.nameColor = ChatStyle.senderNameColor(fresh.dark);
             fresh.footer = ChatStyle.footerColor(fresh.dark);
-            fresh.quoteSent = ChatStyle.quoteFillSent(fresh.accent, fresh.onAccent);
-            fresh.quoteReceived = ChatStyle.quoteFillReceived(fresh.received, fresh.dark);
+            fresh.quoteSent = ChatStyle.quoteFill(fresh.sentFill, fresh.dark);
+            fresh.quoteReceived = ChatStyle.quoteFill(fresh.received, fresh.dark);
             fresh.headerSurface = ModernHeader.surfaceColor(context, fresh.dark);
             fresh.headerDivider = ZaloUi.divider(context, fresh.dark);
             fresh.headerTitle = ZaloUi.attrColor(context, "TextColor1", fresh.dark ? 0xFFE9EAEC : 0xFF081B3A) | 0xFF000000;
@@ -172,11 +176,8 @@ public final class ModernChat {
             if (isStickerRow(row)) return true;
             boolean sent = ChatStyle.has(flags, ChatStyle.FLAG_SENT);
             boolean dark = look.dark;
-            int fill;
             boolean callCard = GROUP_CALL_ROW.equals(row.getClass().getName());
-            if (callCard) fill = look.received;
-            else if (sent) fill = isTextRow(row) ? look.accent : look.sentSoft;
-            else fill = look.received;
+            int fill = sent ? look.sentFill : look.received;
             if (ChatStyle.has(flags, ChatStyle.FLAG_PRESSED)) fill = ChatStyle.pressed(fill, dark);
 
             float radius = px(look, ChatStyle.RADIUS_DP);
@@ -259,7 +260,7 @@ public final class ModernChat {
 
     // ==================== text colour ====================
 
-    /** Copies of the shared chat paint in the on-accent colour, one per source paint. */
+    /** Copies of the shared chat paint with the sent link colour, one per source paint. */
     private static final WeakHashMap<TextPaint, SentPaint> SENT_PAINTS = new WeakHashMap<>();
 
     private static final class SentPaint {
@@ -285,7 +286,7 @@ public final class ModernChat {
 
     /**
      * Start of {@code ChatRowHasCaption.y2}: a sent text message of the normal chat mode is laid out in
-     * the on-accent colour. Called with the sending state decided by the patch ({@code sent}); runs on
+     * a copy of the chat paint. Called with the sending state decided by the patch ({@code sent}); runs on
      * Zalo's layout thread as well as the main thread.
      */
     public static boolean sentText(View row, int mode) {
@@ -299,7 +300,7 @@ public final class ModernChat {
     }
 
     /**
-     * The message's shared chat paint, replaced by a copy in the on-accent colour (text and links). The copy
+     * The message's shared chat paint, replaced by a copy with the sent link colour (the text colour stays the theme's). The copy
      * is cached per source paint, because Zalo reuses a built layout only while its paint is the same
      * object; it is rebuilt when the source's size, typeface or flags (Custom font) change.
      */
@@ -309,31 +310,15 @@ public final class ModernChat {
             if (base == null || look == null) return base;
             synchronized (SENT_PAINTS) {
                 SentPaint cached = SENT_PAINTS.get(base);
-                if (cached != null && cached.matches(base, look.onAccent)) return cached.paint;
+                if (cached != null && cached.matches(base, look.sentLink)) return cached.paint;
                 TextPaint copy = new TextPaint(base);
-                copy.setColor(look.onAccent);
-                copy.linkColor = look.onAccent;
-                SENT_PAINTS.put(base, new SentPaint(copy, base, look.onAccent));
+                copy.linkColor = look.sentLink;
+                SENT_PAINTS.put(base, new SentPaint(copy, base, look.sentLink));
                 return copy;
             }
         } catch (RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(Patch.MODERN_UI, TAG, "sent text paint failed", failure);
             return base;
-        }
-    }
-
-    /**
-     * Span hook (mentions, member info): in a sent bubble the paint reaching {@code updateDrawState} is a copy of
-     * the {@link #sentTextPaint} one, whose link colour is the on-accent colour; there the span's own accent colour
-     * would vanish on the accent fill, so the text colour is set back to on-accent. Other paints are untouched.
-     */
-    public static void spanColor(TextPaint ds) {
-        try {
-            Look look = lastLook;
-            if (ds == null || look == null || !look.enabled) return;
-            if (ds.linkColor == look.onAccent) ds.setColor(look.onAccent);
-        } catch (RuntimeException | LinkageError failure) {
-            NezumiLog.swallowedOnce(Patch.MODERN_UI, TAG, "span colour failed", failure);
         }
     }
 
@@ -471,7 +456,7 @@ public final class ModernChat {
     /**
      * {@code ChatRow.Q}, where Zalo draws the reply card above the bubble (a card of its own, with an
      * accent bar and a title and a text line). Replaces the card's background and bar: a rounded card
-     * tinted to sit with the bubble, a bar in the accent (received) or on-accent at 70% (sent).
+     * tinted to sit with the bubble, a bar in the accent.
      * Returns true when drawn, so the patch skips Zalo's background and bar.
      */
     public static boolean quoteBackground(Drawable background, Canvas canvas, View row, int modeSent, RectF bar) {
@@ -485,7 +470,7 @@ public final class ModernChat {
             PAINT.setStyle(Paint.Style.FILL);
             PAINT.setColor(sent ? look.quoteSent : look.quoteReceived);
             canvas.drawRoundRect(RECT, radius, radius, PAINT);
-            PAINT.setColor(sent ? ChatStyle.withAlpha(look.onAccent, ChatStyle.QUOTE_BAR_ALPHA) : look.accent);
+            PAINT.setColor(look.accent);
             float round = Math.min(bar.width(), bar.height()) / 2f;
             canvas.drawRoundRect(bar, round, round, PAINT);
             return true;
@@ -500,14 +485,12 @@ public final class ModernChat {
 
     /**
      * Before the quote's text is drawn: the title and text layouts of Zalo's reply card share two static paints
-     * across all rows, so a sent row tints them on-accent and every other row puts them back first.
+     * across all rows; any colour this class once gave them is put back, so the text keeps the stock colour.
      */
     public static void quoteText(View row, int modeSent, Layout title, Layout text) {
         try {
-            Look look = activeLook(row, 0, modeSent & 0xF);
-            boolean tint = look != null && (modeSent & QUOTE_SENT) != 0;
-            tintQuote(title, tint ? look.onAccent : 0);
-            tintQuote(text, tint ? ChatStyle.withAlpha(look.onAccent, ChatStyle.QUOTE_BODY_ALPHA) : 0);
+            tintQuote(title, 0);
+            tintQuote(text, 0);
         } catch (RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(Patch.MODERN_UI, TAG, "quote text failed", failure);
         }
