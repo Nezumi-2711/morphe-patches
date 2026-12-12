@@ -32,7 +32,7 @@ import app.template.extension.zalo.ui.ZaloUi;
  *   <li>{@link #defaultLightStatusBar} where the launcher picks the default status bar icons
  *   (through {@link MainScreen}): dark icons over the light header.</li>
  * </ul>
- * Zalo builds the title row itself (B5: search button + MainTabSearchBar in a LinearLayout); it is
+ * Zalo builds the title row itself (C5: search button + MainTabSearchBar in a LinearLayout); it is
  * rearranged on the first layout pass after it exists. The search pill and the moved search button
  * only call the original button's click, so search opens exactly as before. Whether a screen is
  * modernised is decided once, when it is created; every hook is a no-op for other screens.
@@ -100,7 +100,7 @@ public final class ModernHeader {
     }
 
     /**
-     * MessagesView.G7: Zalo re-pads its list to the label tab height on every tab update. A list this
+     * MessagesView.J7: Zalo re-pads its list to the label tab height on every tab update. A list this
      * header pads keeps the header's share on top, so it does not jump up for a frame and back.
      */
     public static void messagesListPadding(View list, int left, int top, int right, int bottom) {

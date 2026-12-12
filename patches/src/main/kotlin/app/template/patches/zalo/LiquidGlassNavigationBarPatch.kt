@@ -23,7 +23,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 // Resource IDs in this APK are sget reads of non-final R fields on obfuscated R classes, so the
 // fingerprints match the R field name (stable) instead of resourceLiteral.
 
-/** MainTabView's inset handler (d6 on 26.11.01): sets bottomSpacing and bar height = 52dp + inset.bottom. */
+/** MainTabView's inset handler (e6 on 26.12.01): sets bottomSpacing and bar height = 52dp + inset.bottom. */
 private object MainTabInsetsFingerprint : Fingerprint(
     definingClass = "Lcom/zing/zalo/ui/maintab/MainTabView;",
     returnType = "V",
@@ -52,7 +52,7 @@ val liquidGlassNavigationBarPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
     dependsOn(nativeSignaturePatch)

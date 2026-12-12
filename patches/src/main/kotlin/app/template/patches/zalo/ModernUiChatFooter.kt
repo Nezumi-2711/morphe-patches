@@ -19,7 +19,7 @@ private const val STRING = "Ljava/lang/String;"
 
 // ==================== phase 3: time and status ====================
 
-private const val DI4 = "Ldi4;"
+private const val DI4 = "Lvm4;"
 private const val SECTION_DIVIDER = "Lcom/zing/zalo/ui/chat/chatrow/ChatRowSectionDivider;"
 
 /** Indexes of the invocations of `definingClass->name(parameters)` in this method. */
@@ -44,7 +44,7 @@ private fun MutableMethod.insertBefore(index: Int, body: String) {
 
 /**
  * The footer line (time and status), see `ModernFooter`. `ChatRow.p2` (bind) and `ChatRow.L` (skip-rebind check)
- * are the only callers of `E(mu3)` ("show the footer") and of `getCurrentTimeText()`, so their results are wrapped
+ * are the only callers of `E(sy3)` ("show the footer") and of `getCurrentTimeText()`, so their results are wrapped
  * at the call sites and `E` itself is left alone: Keep recalled messages edits `E` (its first two instructions and
  * register count are checked, and it inserts an early `return true` for recalled rows), and that keeps working in
  * either patch order, because the extension only overrides an answer of true when the row is neither failed nor
@@ -61,7 +61,7 @@ internal fun hookFooter(row: List<MutableMethod>): List<MutableMethod> {
 
     for (method in listOf(bind, rebind)) {
         val visible = method.callsOf(CHAT_ROW, "E", listOf(GROUPING))
-        check(visible.size == 1) { "ChatRow.${method.name}: expected one call of E(mu3), found ${visible.size}" }
+        check(visible.size == 1) { "ChatRow.${method.name}: expected one call of E(sy3), found ${visible.size}" }
         method.afterResult(visible.single(), Opcode.MOVE_RESULT) { register ->
             """
             invoke-static {p0, v$register}, $MODERN_FOOTER->timeVisible(${VIEW}Z)Z
@@ -133,9 +133,9 @@ internal fun hookFooter(row: List<MutableMethod>): List<MutableMethod> {
 }
 
 /**
- * The unread marker (`di4`) and the self-delete section divider (`ChatRowSectionDivider`): small grey centred
+ * The unread marker (`vm4`) and the self-delete section divider (`ChatRowSectionDivider`): small grey centred
  * text, no side lines. `ChatRow.Y` draws the marker, so it tells the extension whether this pass is modern (it has
- * the row; `di4` does not). The time separator (`dy6`, a pill with the date every 30 minutes) keeps Zalo's pill.
+ * the row; `vm4` does not). The time separator (`s37`, a pill with the date every 30 minutes) keeps Zalo's pill.
  */
 internal fun hookMarkers(row: List<MutableMethod>): List<MutableMethod> {
     val markers = row.one("Y", listOf(CANVAS), "V")
@@ -155,13 +155,13 @@ internal fun hookMarkers(row: List<MutableMethod>): List<MutableMethod> {
         """,
     )
 
-    // di4.a(canvas): the text, then two lines. The lines go; v3 is written right after the text.
+    // vm4.a(canvas): the text, then two lines. The lines go; v3 is written right after the text.
     val unread = mutableClassDefBy(DI4).methods.toList().one("a", listOf(CANVAS), "V")
     val unreadCode = unread.instructionList()
     val restore = unreadCode.indexOfFirst { methodOf(it)?.let { call -> call.definingClass == CANVAS && call.name == "restore" } == true }
-    check(restore > 0 && unreadCode.count { methodOf(it)?.name == "restore" } == 1) { "di4.a: restore() not found once" }
+    check(restore > 0 && unreadCode.count { methodOf(it)?.name == "restore" } == 1) { "vm4.a: restore() not found once" }
     check(fieldOf(unreadCode[restore + 1])?.name == "h" && (unreadCode[restore + 1] as OneRegisterInstruction).registerA == 3) {
-        "di4.a: unexpected code after the text"
+        "vm4.a: unexpected code after the text"
     }
     unread.insertBefore(restore + 1, """
         invoke-static {}, $MODERN_FOOTER->plainMarkers()Z
@@ -184,7 +184,7 @@ internal fun hookMarkers(row: List<MutableMethod>): List<MutableMethod> {
     section.replaceInstruction(text + 1, "invoke-virtual {p0}, $CHAT_ROW->getDelegate()$DELEGATE")
     section.addInstructionsWithLabels(text + 2, """
         move-result-object v0
-        invoke-interface {v0}, $DELEGATE->T0()I
+        invoke-interface {v0}, $DELEGATE->Y0()I
         move-result v0
         invoke-static {p0, v0}, $MODERN_FOOTER->plainSection(${VIEW}I)Z
         move-result v0
@@ -198,8 +198,8 @@ internal fun hookMarkers(row: List<MutableMethod>): List<MutableMethod> {
 }
 
 /**
- * The class implementing `qe4` whose `(ChatRow)V` method handles a tap on a bubble (`xs9.y0`); it holds the
- * "clipboard_copy_bank_account_csc" string of the bank-account message type, next to the `mm4.O` calls.
+ * The class implementing `hj4` whose `(ChatRow)V` method handles a tap on a bubble (`p6c.D0`); it holds the
+ * "clipboard_copy_bank_account_csc" string of the bank-account message type, next to the `fr4.O` calls.
  */
 private object BubbleTapFingerprint : Fingerprint(
     returnType = "V",
@@ -209,22 +209,22 @@ private object BubbleTapFingerprint : Fingerprint(
 )
 
 /**
- * `xs9.y0(ChatRow)`: a tap on a bubble. Plain text (types 0, 3, 4, 19) ends in `mm4.O(mm4, row)`, Zalo's select
- * bubble, after the multi-select and chat-mode checks; the first `mm4.O` call (the inline video row) is not
+ * `p6c.D0(ChatRow)`: a tap on a bubble. Plain text (types 0, 3, 4, 19) ends in `fr4.O(fr4, row)`, Zalo's select
+ * bubble, after the multi-select and chat-mode checks; the first `fr4.O` call (the inline video row) is not
  * touched. The extension takes the tap (reveal the time) and the select bubble is skipped. v0 is not read after
  * that call on any path (it only returns), so it holds the answer.
  */
 internal fun hookBubbleTap(): List<MutableMethod> {
-    check(BubbleTapFingerprint.matchAll(1..1).size == 1) { "xs9.y0 did not match once" }
+    check(BubbleTapFingerprint.matchAll(1..1).size == 1) { "p6c.D0 did not match once" }
     val method = BubbleTapFingerprint.method
-    check(method.implementation!!.registerCount == 7) { "xs9.y0: unexpected register count" }
-    val select = method.callsOf("Lmm4;", "O", listOf("Lmm4;", CHAT_ROW))
-    check(select.size == 2) { "xs9.y0: expected two calls of mm4.O, found ${select.size}" }
+    check(method.implementation!!.registerCount == 7) { "p6c.D0: unexpected register count" }
+    val select = method.callsOf("Lfr4;", "O", listOf("Lfr4;", CHAT_ROW))
+    check(select.size == 2) { "p6c.D0: expected two calls of fr4.O, found ${select.size}" }
     val call = method.instructionList()[select.last()]
     check(call.opcode == Opcode.INVOKE_STATIC && method.instructionList()[select.last() + 1].opcode == Opcode.RETURN_VOID) {
-        "xs9.y0: the text path no longer ends in mm4.O"
+        "p6c.D0: the text path no longer ends in fr4.O"
     }
-    // Branches of the type switch target the `mm4.O` call itself, so the call is replaced by the extension's call and
+    // Branches of the type switch target the `fr4.O` call itself, so the call is replaced by the extension's call and
     // re-added behind the check (a branch keeps pointing at the instruction it targeted).
     val index = select.last()
     val original = call as FiveRegisterInstruction
@@ -233,7 +233,7 @@ internal fun hookBubbleTap(): List<MutableMethod> {
     method.addInstructionsWithLabels(index + 1, """
         move-result v0
         if-nez v0, :taken
-        invoke-static {v${original.registerC}, v${original.registerD}}, Lmm4;->O(Lmm4;$CHAT_ROW)V
+        invoke-static {v${original.registerC}, v${original.registerD}}, Lfr4;->O(Lfr4;$CHAT_ROW)V
     """.trimIndent(), ExternalLabel("taken", done))
     return listOf(method)
 }

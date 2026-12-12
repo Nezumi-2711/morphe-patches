@@ -134,7 +134,7 @@ final class HeaderPages {
     }
 
     /**
-     * Zalo slides the Conversation folders bar up while the list scrolls (MessagesView.Q6), which
+     * Zalo slides the Conversation folders bar up while the list scrolls (MessagesView.R6), which
      * now hides it behind the header; it stays put instead. Its animator keeps
      * running, so the offset is undone right before every draw.
      */

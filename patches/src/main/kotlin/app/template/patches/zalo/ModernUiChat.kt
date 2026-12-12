@@ -10,23 +10,23 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 // Modern UI, chat screen, phases 1 (bubbles), 2 (runs: avatar, sender name, reply card, stickers), 3 (time, status, date
-// separator) and 4 (header, composer, background). Obfuscated names are pinned to Zalo 26.11.01:
-// vv3 = message, mu3 = row grouping state, qe4 = ChatRow delegate (T0() = chat mode, 1 = normal).
+// separator) and 4 (header, composer, background). Obfuscated names are pinned to Zalo 26.12.01:
+// h04 = message, sy3 = row grouping state, hj4 = ChatRow delegate (Y0() = chat mode, 1 = normal).
 private const val CHAT_ROW = "Lcom/zing/zalo/ui/chat/chatrow/ChatRow;"
 internal const val CHAT_ROW_HAS_CAPTION = "Lcom/zing/zalo/ui/chat/chatrow/ChatRowHasCaption;"
-internal const val MESSAGE = "Lvv3;"
-internal const val GROUPING = "Lmu3;"
-internal const val DELEGATE = "Lqe4;"
+internal const val MESSAGE = "Lh04;"
+internal const val GROUPING = "Lsy3;"
+internal const val DELEGATE = "Lhj4;"
 internal const val CANVAS = "Landroid/graphics/Canvas;"
 internal const val TEXT_PAINT = "Landroid/text/TextPaint;"
 internal const val DRAWABLE = "Landroid/graphics/drawable/Drawable;"
 internal const val CONTEXT = "Landroid/content/Context;"
 
-/** Smali that leaves the chat mode (`getDelegate().T0()`) in [register]; `p0` is the row. */
+/** Smali that leaves the chat mode (`getDelegate().Y0()`) in [register]; `p0` is the row. */
 internal fun chatMode(register: String) = """
     invoke-virtual {p0}, $CHAT_ROW->getDelegate()$DELEGATE
     move-result-object $register
-    invoke-interface {$register}, $DELEGATE->T0()I
+    invoke-interface {$register}, $DELEGATE->Y0()I
     move-result $register
 """.trimIndent()
 

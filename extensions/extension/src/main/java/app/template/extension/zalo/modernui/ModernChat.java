@@ -411,9 +411,9 @@ public final class ModernChat {
     // ==================== runs: avatar and sender name ====================
 
     /**
-     * Prologue of {@code ChatRow.y(vv3, mu3)} (style 0 only): true when the avatar belongs on this row. The
-     * patch answers "avatar on the last message of a run" ({@code mu3.f}, for a received message) when
-     * this returns true; otherwise Zalo's rule (the first message, {@code mu3.q}) applies.
+     * Prologue of {@code ChatRow.y(h04, sy3)} (style 0 only): true when the avatar belongs on this row. The
+     * patch answers "avatar on the last message of a run" ({@code sy3.f}, for a received message) when
+     * this returns true; otherwise Zalo's rule (the first message, {@code sy3.q}) applies.
      */
     public static boolean avatarOnLast(View row, int mode) {
         try {

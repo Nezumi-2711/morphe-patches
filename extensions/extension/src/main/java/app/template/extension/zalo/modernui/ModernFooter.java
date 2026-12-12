@@ -39,7 +39,7 @@ import app.template.extension.zalo.shared.ZaloEnv;
  *
  * <p>How it hooks in (all in {@code ChatRow}, nothing in {@code E()}, so Keep recalled messages' own
  * edits of {@code E} work in either patch order): {@code p2} and {@code L} are the only callers of
- * {@code E(mu3)} and of {@code getCurrentTimeText()}, so each result goes through {@link #timeVisible}
+ * {@code E(sy3)} and of {@code getCurrentTimeText()}, so each result goes through {@link #timeVisible}
  * and {@link #footerText} right after the call, and both methods see the same answer. {@link #belowBubble}
  * turns the in-bubble time of text rows into the pill below the bubble, {@link #footerWidth} keeps the
  * pill from widening a short bubble, {@link #statusPill} keeps Zalo's status pill out of modern rows and
@@ -60,7 +60,7 @@ public final class ModernFooter {
     // ==================== reflection on Zalo's types ====================
 
     /**
-     * Zalo's {@code ChatRow} and {@code vv3} members, found once. Obfuscated names pinned to 26.11.01;
+     * Zalo's {@code ChatRow} and {@code h04} members, found once. Obfuscated names pinned to 26.12.01;
      * every member is public, like the ones {@code RecalledMessages} reads.
      */
     private static final class Rows {
@@ -83,7 +83,7 @@ public final class ModernFooter {
         /** {@code J2}, {@code K2}: top and box of the footer pill. */
         final Field top;
         final Field box;
-        /** {@code j}: the row's {@code mu3} grouping state. */
+        /** {@code j}: the row's {@code sy3} grouping state. */
         final Field binding;
         /** {@code V6}: Zalo's footer text paint, for its typeface (Custom font changes it). */
         final Field stockPaint;
@@ -104,7 +104,7 @@ public final class ModernFooter {
             base = found;
             getMessage = base.getMethod("getMessage");
             getDelegate = base.getMethod("getDelegate");
-            chatMode = getDelegate.getReturnType().getMethod("T0");
+            chatMode = getDelegate.getReturnType().getMethod("Y0");
             failed = base.getField("d4");
             label = base.getField("k4");
             newest = base.getField("c4");
@@ -209,7 +209,7 @@ public final class ModernFooter {
     }
 
     /**
-     * At the {@code mm4.O} call in {@code xs9.y0}, which Zalo reaches for a plain tap on a text bubble (types
+     * At the {@code fr4.O} call in {@code p6c.D0}, which Zalo reaches for a plain tap on a text bubble (types
      * 0, 3, 4, 19), after its own multi-select check. Returns true when the tap was taken: the time of the bubble is
      * revealed, hidden again, or moved from another bubble, and Zalo's select-bubble is not reached.
      */
@@ -382,7 +382,7 @@ public final class ModernFooter {
     // ==================== hooks in ChatRow.p2, L, q2, i2 ====================
 
     /**
-     * Right after {@code E(mu3)} in {@code p2} and {@code L}: whether the row has a footer line. A modern row
+     * Right after {@code E(sy3)} in {@code p2} and {@code L}: whether the row has a footer line. A modern row
      * has one when it is revealed or when it carries the last sent message's status; a failed send and a
      * recalled message keep the answer Zalo (and Keep recalled messages) gave.
      */
@@ -577,7 +577,7 @@ public final class ModernFooter {
         }
     }
 
-    /** True while the markers of the row being drawn are restyled ({@code di4.a}). */
+    /** True while the markers of the row being drawn are restyled ({@code vm4.a}). */
     public static boolean plainMarkers() {
         return plainMarkers;
     }

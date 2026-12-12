@@ -42,62 +42,62 @@ private const val CHAT_FRAME_LAYOUT = "Lcom/zing/zalo/ui/chat/ChatFrameLayout;"
 private const val CHAT_INPUT_BAR = "Lcom/zing/zalo/ui/chat/widget/inputbar/ChatInputBar;"
 private const val ACTION_BAR_VIEW = "Lcom/zing/zalo/ui/zviews/ZaloViewNewActionBar;"
 private const val ZDS_ACTION_BAR_TYPE = "Lcom/zing/zalo/zdesign/component/header/ZdsActionBar;"
-private const val ZALO_VIEW = "Lvrv;"
+private const val ZALO_VIEW = "Ltfw;"
 private const val CONVERSATION = "Lcom/zing/zalo/data/chat/model/tabmessage/Conversation;"
-private const val CHAT_STATE = "Lxj4;"
-private const val PRESENTER = "Le94;"
-private const val SYSTEM_UI = "Ldsp;"
-private const val SYSTEM_UI_COMPANION = "Lyrp;"
+private const val CHAT_STATE = "Lpo4;"
+private const val PRESENTER = "Lrd4;"
+private const val SYSTEM_UI = "Llcq;"
+private const val SYSTEM_UI_COMPANION = "Lgcq;"
 
 /**
- * `ChatView.Pb()` styles the header: the post-feed path and the grey path return early, the normal path (a chat
- * theme gradient when `y3 && z3 != null`, else the accent `stencil_bg_action_bar`) ends in `iget-object p0, p0,
- * H1; invoke-virtual {p0}, e94.Z9()V; return-void`. The extension's header is applied right before that
+ * `ChatView.Ub()` styles the header: the post-feed path and the grey path return early, the normal path (a chat
+ * theme gradient when `z3 && A3 != null`, else the accent `stencil_bg_action_bar`) ends in `iget-object p0, p0,
+ * H1; invoke-virtual {p0}, rd4.ja()V; return-void`. The extension's header is applied right before that
  * `iget` (after Zalo's styling and every `Custom accent color` insert, which sit earlier), with `this` still in
  * p0. That `iget` is the target of a `goto` (the "no subtitle view" branch), so it is replaced by the first
  * instruction of the hook (a branch keeps pointing at the replaced instruction) and re-added behind the hook.
  *
- * Scratch registers v0..v4: after that `iget`, the method only calls `Z9()` on its result and returns, so none of
+ * Scratch registers v0..v4: after that `iget`, the method only calls `ja()` on its result and returns, so none of
  * them is read afterwards, and every one is written here before it is read. The status bar request is Zalo's own
- * `dsp.f(true)` (what the post-feed path asks for: dark icons), through the same `x` view, only when the
+ * `lcq.f(true)` (what the post-feed path asks for: dark icons), through the same `x` view, only when the
  * extension says a Light modern header is shown. `f` only takes effect while the chat is resumed and is undone by
- * the next system-UI recompute (`gsp.c` merges every screen's `esp` state), so the chat's own state also gets
- * `esp.g = TRUE` (light status bar) through `dsp.m(Boolean)`; it leaves with the chat's state when the chat closes.
+ * the next system-UI recompute (`ocq.c` merges every screen's `mcq` state), so the chat's own state also gets
+ * `mcq.g = TRUE` (light status bar) through `lcq.m(Boolean)`; it leaves with the chat's state when the chat closes.
  */
 private fun hookChatHeader(): MutableMethod {
-    val method = mutableClassDefBy(CHAT_VIEW).methods.toList().one("Pb", emptyList(), "V")
+    val method = mutableClassDefBy(CHAT_VIEW).methods.toList().one("Ub", emptyList(), "V")
     val code = method.instructionList()
     check(code.any { methodOf(it)?.let { call -> call.definingClass == SYSTEM_UI && call.name == "f" } == true } &&
         code.any { (it as? WideLiteralInstruction)?.wideLiteral == -0x8d8279L } &&
-        code.any { methodOf(it)?.let { call -> call.definingClass == PRESENTER && call.name == "Z9" } == true }) {
-        "ChatView.Pb: unexpected body"
+        code.any { methodOf(it)?.let { call -> call.definingClass == PRESENTER && call.name == "ja" } == true }) {
+        "ChatView.Ub: unexpected body"
     }
     val finish = code.withIndex().filter { (_, instruction) ->
-        methodOf(instruction)?.let { it.definingClass == PRESENTER && it.name == "Z9" } == true
+        methodOf(instruction)?.let { it.definingClass == PRESENTER && it.name == "ja" } == true
     }
-    check(finish.size == 2) { "ChatView.Pb: expected two Z9() calls, found ${finish.size}" }
+    check(finish.size == 2) { "ChatView.Ub: expected two ja() calls, found ${finish.size}" }
     val last = finish.last().index
-    check(code[last + 1].opcode == Opcode.RETURN_VOID) { "ChatView.Pb: Z9() is not followed by return-void" }
+    check(code[last + 1].opcode == Opcode.RETURN_VOID) { "ChatView.Ub: ja() is not followed by return-void" }
     val read = code[last - 1]
     val readField = fieldOf(read)
     check(read.opcode == Opcode.IGET_OBJECT && readField?.definingClass == CHAT_VIEW && readField.name == "H1" &&
         (read as TwoRegisterInstruction).let {
             it.registerA == it.registerB && (code[last] as FiveRegisterInstruction).registerC == it.registerA
-        }) { "ChatView.Pb: the presenter is not read right before Z9()" }
+        }) { "ChatView.Ub: the presenter is not read right before ja()" }
     val original = read as TwoRegisterInstruction
-    check(original.registerA == method.implementation!!.registerCount - 1) { "ChatView.Pb: this is not in p0 at the end" }
-    check(method.implementation!!.registerCount == 10) { "ChatView.Pb: unexpected register count" }
+    check(original.registerA == method.implementation!!.registerCount - 1) { "ChatView.Ub: this is not in p0 at the end" }
+    check(method.implementation!!.registerCount == 10) { "ChatView.Ub: unexpected register count" }
 
     val index = last - 1
     method.replaceInstruction(index, "iget-object v0, p0, $ACTION_BAR_VIEW->p1:$ZDS_ACTION_BAR_TYPE")
     method.addInstructionsWithLabels(index + 1, """
-        iget-boolean v1, p0, $CHAT_VIEW->y3:Z
-        iget-object v2, p0, $CHAT_VIEW->z3:$CHAT_STATE
+        iget-boolean v1, p0, $CHAT_VIEW->z3:Z
+        iget-object v2, p0, $CHAT_VIEW->A3:$CHAT_STATE
         iget-object v3, p0, $CHAT_VIEW->H1:$PRESENTER
-        iget-object v3, v3, $PRESENTER->Q1:Lxt3;
+        iget-object v3, v3, $PRESENTER->U1:Ldy3;
         const/4 v4, 0x0
         if-eqz v3, :noid
-        iget-object v3, v3, Lxt3;->h:$CONVERSATION
+        iget-object v3, v3, Ldy3;->i:$CONVERSATION
         iget-object v4, v3, $CONVERSATION->b:$STRING
         :noid
         invoke-static {v0, v1, v2, v4}, $MODERN_CHAT_HEADER->apply(${VIEW}ZLjava/lang/Object;$STRING)Z
@@ -118,7 +118,7 @@ private fun hookChatHeader(): MutableMethod {
 }
 
 /**
- * `ChatInputBar.<init>(Context, String, z34, s64, nh7)`: the message field gets its pill after the last statement
+ * `ChatInputBar.<init>(Context, String, n84, gb4, vo7)`: the message field gets its pill after the last statement
  * of the constructor. Rich text formatting hooks this constructor too (its first instruction, register count and an
  * index before the first `setMotionEventSplittingEnabled` are asserted), so this goes before the single
  * `return-void` only and adds no register. `p0` is v16 of 22: it is only written at entry (its copy is v0), so it is

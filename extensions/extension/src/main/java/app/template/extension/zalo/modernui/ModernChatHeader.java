@@ -27,16 +27,16 @@ import app.template.extension.zalo.ui.ZaloUi;
  * header (hairline at the bottom, no shadow), dark title, subtitle and icons in the Light theme, and a round
  * avatar of the contact between the back button and the name.
  *
- * <p>Zalo's own views stay where they are: the title and subtitle (the ones {@code ChatView.tc/uc/vc/a8},
+ * <p>Zalo's own views stay where they are: the title and subtitle (the ones {@code ChatView.yc/zc/Ac/d8},
  * View online status privately and Custom accent color address) are only recoloured, and the avatar is one
  * more child of the bar placed in front of Zalo's middle container. Nothing is detached or replaced.
  *
- * <p>{@link #apply} is called at the end of {@code ChatView.Pb()} on its normal path, after Zalo and Custom
- * accent color have styled the bar, and again whenever Pb runs. A conversation with a Zalo chat theme (gradient
+ * <p>{@link #apply} is called at the end of {@code ChatView.Ub()} on its normal path, after Zalo and Custom
+ * accent color have styled the bar, and again whenever Ub runs. A conversation with a Zalo chat theme (gradient
  * header, white title) is left to Zalo: the header is released instead. Zalo writes the title white and the
  * subtitle white at moments of its own (the subtitle colour setter, typing chips ending), so while the header is
  * active a pre-draw check puts the colours back; buttons are tinted on each layout pass. The header lets go by
- * itself when something else replaces its background (Pb's post-feed or grey paths).
+ * itself when something else replaces its background (Ub's post-feed or grey paths).
  *
  * <p>Liquid glass (pref {@code modern_ui_header_glass}) is not applied to the chat header yet: the glass view of
  * the main header samples the pager behind it, and the chat list does not scroll behind its bar.
@@ -62,8 +62,8 @@ public final class ModernChatHeader {
     // ==================== hooks ====================
 
     /**
-     * End of {@code ChatView.Pb()} (its normal path). {@code bar} is the ZdsActionBar, {@code themed} is
-     * {@code ChatView.y3} and {@code theme} {@code ChatView.z3} (the conversation's Zalo chat theme, or null).
+     * End of {@code ChatView.Ub()} (its normal path). {@code bar} is the ZdsActionBar, {@code themed} is
+     * {@code ChatView.z3} and {@code theme} {@code ChatView.A3} (the conversation's Zalo chat theme, or null).
      * Returns true when a Light-theme modern header is shown: the patch then asks for dark status bar icons.
      */
     public static boolean apply(View bar, boolean themed, Object theme, String conversationId) {
@@ -148,7 +148,7 @@ public final class ModernChatHeader {
                 stockElevation = bar.getElevation();
                 active = true;
             }
-            // A fresh drawable each time: Pb has just replaced the background with Zalo's own.
+            // A fresh drawable each time: Ub has just replaced the background with Zalo's own.
             background = flatBackground(look);
             bar.setBackground(background);
             bar.setElevation(0f);
@@ -164,7 +164,7 @@ public final class ModernChatHeader {
             placeAvatar();
         }
 
-        /** Zalo (a chat theme, or Pb's other paths) owns the header again. */
+        /** Zalo (a chat theme, or Ub's other paths) owns the header again. */
         void release() {
             if (!active) return;
             active = false;
@@ -243,7 +243,7 @@ public final class ModernChatHeader {
             unwatch();
         }
 
-        /** Something replaced the background: Pb took another path (post feed, grey header) or another look. */
+        /** Something replaced the background: Ub took another path (post feed, grey header) or another look. */
         private boolean stillMine() {
             if (!active) return false;
             if (bar.getBackground() == background) return true;

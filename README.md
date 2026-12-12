@@ -28,7 +28,7 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 
 ### Clone package (local development)
 
-The optional `Clone package` patch supports Zalo 26.11.01 on ARM64.
+The optional `Clone package` patch supports Zalo 26.12.01 on ARM64.
 Set `packageName` (default `com.zing.zalo.clone`) and `appName` (default `Zalo Clone`)
 in the patch options. Each clone must use a distinct package. It includes the native
 signature fix and separates provider authorities, custom permissions, and Android
@@ -44,7 +44,7 @@ still require device validation; local APK checks alone do not verify them.
 
 | # | App | Patches | Version | Package |
 |---|---|---|---|---|
-| 1 | [**Zalo**](PATCHES.md#zalo-comzingzalo) | 44 | `26.11.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
+| 1 | [**Zalo**](PATCHES.md#zalo-comzingzalo) | 44 | `26.12.01` | [`com.zing.zalo`](https://play.google.com/store/apps/details?id=com.zing.zalo) |
 <!-- PATCHES_END -->
 
 ### 🛠️ Building locally

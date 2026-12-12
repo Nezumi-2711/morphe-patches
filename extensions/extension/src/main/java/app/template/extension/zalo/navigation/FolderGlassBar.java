@@ -144,7 +144,7 @@ public final class FolderGlassBar {
             hintParams.topMargin = LiquidGlassNav.dp(container, HEIGHT_DP + 2 * GAP_DP + 40);
             ((FrameLayout) container.getParent()).addView(hint, hintParams);
         }
-        // Zalo caches the container height once (K3) to pad the list; it was measured at 44dp or not at all.
+        // Zalo caches the container height once (G3) to pad the list; it was measured at 44dp or not at all.
         container.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
             public void onGlobalLayout() {
@@ -167,7 +167,7 @@ public final class FolderGlassBar {
 
     // ==================== hooks ====================
 
-    /** After Zalo updated its label tabs (MessagesView.T7): install once, then show the current tab. */
+    /** After Zalo updated its label tabs (MessagesView.X7): install once, then show the current tab. */
     public static void sync(Object messagesView) {
         try {
             LinearLayout container = (LinearLayout) messagesView.getClass().getField("L1").get(messagesView);
@@ -379,7 +379,7 @@ public final class FolderGlassBar {
         Folders.selectTab(container.getContext(), view, id);
         if (from >= 0 && to >= 0 && from != to) slideIn(to > from);
         // Show the choice at once: switching between two tabs on the same Zalo label index does not
-        // always come back through T7.
+        // always come back through X7.
         render();
     }
 

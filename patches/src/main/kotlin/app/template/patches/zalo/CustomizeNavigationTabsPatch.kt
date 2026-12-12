@@ -20,7 +20,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 
 /**
- * The main-tab list builder (y5f.p on 26.11.01): adds the enabled tabs to the list, then reads its
+ * The main-tab list builder (ykf.p on 26.12.01): adds the enabled tabs to the list, then reads its
  * size and every tab's index with indexOf. The only ArrayList.size() in the method carries the
  * label the MORE-tab gate jumps to.
  */
@@ -40,7 +40,7 @@ private object TabListBuilderFingerprint : Fingerprint(
 )
 
 /**
- * MainTabView's resume (C5 on 26.11.01): after the user left with Back, it animates the pager back
+ * MainTabView's resume (D5 on 26.12.01): after the user left with Back, it animates the pager back
  * to the Messages tab index when the current page differs.
  */
 private object MainTabResumeFingerprint : Fingerprint(
@@ -70,7 +70,7 @@ val customizeNavigationTabsPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
     extendWith("extensions/extension.mpe")

@@ -53,7 +53,7 @@ final class ChatStyle {
         return (flags >> STYLE_SHIFT) & FIELD_MASK;
     }
 
-    /** {@code getDelegate().T0()}: 1 = normal chat. */
+    /** {@code getDelegate().Y0()}: 1 = normal chat. */
     static int mode(int flags) {
         return (flags >> MODE_SHIFT) & FIELD_MASK;
     }
@@ -139,7 +139,7 @@ final class ChatStyle {
     /** Messages up to this many calendar days old show their weekday instead of their date. */
     static final int WEEKDAY_DAYS = 6;
 
-    /** Message types ({@code vv3.p}) whose bubble reveals its time when tapped: plain text and its variants. */
+    /** Message types ({@code h04.p}) whose bubble reveals its time when tapped: plain text and its variants. */
     static boolean revealsOnTap(int messageType) {
         return messageType == 0 || messageType == 3 || messageType == 4 || messageType == 19;
     }

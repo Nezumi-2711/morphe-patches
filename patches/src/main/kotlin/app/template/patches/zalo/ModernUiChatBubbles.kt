@@ -40,7 +40,7 @@ internal fun hookBubbles(row: List<MutableMethod>): List<MutableMethod> {
     edited += hookMarginBottom(row.one("getBubbleMarginBottom", emptyList(), "I"))
 
     val caption = mutableClassDefBy(CHAT_ROW_HAS_CAPTION).methods.toList()
-    edited += hookSentTextPaint(caption.one("y2", listOf(MESSAGE, STRING, "I", "Z"), "Lpg4;"))
+    edited += hookSentTextPaint(caption.one("y2", listOf(MESSAGE, STRING, "I", "Z"), "Lhl4;"))
 
     // Phase 2: runs.
     edited += hookAvatarRule(row.one("y", listOf(MESSAGE, GROUPING), "Z"))
@@ -139,7 +139,7 @@ private fun hookMaxWidth(method: MutableMethod): MutableMethod {
     return method
 }
 
-/** `getBubbleMarginTop()`: `C5` is the run-start flag Zalo copies from `mu3.g`. */
+/** `getBubbleMarginTop()`: `C5` is the run-start flag Zalo copies from `sy3.g`. */
 private fun hookMarginTop(method: MutableMethod): MutableMethod {
     check(method.implementation!!.registerCount >= 3) { "ChatRow.getBubbleMarginTop: no free registers" }
     method.prologue(
@@ -158,7 +158,7 @@ private fun hookMarginTop(method: MutableMethod): MutableMethod {
     return method
 }
 
-/** `getBubbleMarginBottom()`: the newest row (`c4`, copied from `mu3.h`) keeps Zalo's gap above the composer. */
+/** `getBubbleMarginBottom()`: the newest row (`c4`, copied from `sy3.h`) keeps Zalo's gap above the composer. */
 private fun hookMarginBottom(method: MutableMethod): MutableMethod {
     check(method.implementation!!.registerCount >= 2) { "ChatRow.getBubbleMarginBottom: no free register" }
     method.prologue(
@@ -179,13 +179,13 @@ private fun hookMarginBottom(method: MutableMethod): MutableMethod {
 }
 
 /**
- * `ChatRowHasCaption.y2(vv3, text, width, z)` builds the message text layout with the shared chat paint
- * `vv3.a2()`. For a sent text message the paint is replaced by a copy in the on-accent colour (the
+ * `ChatRowHasCaption.y2(h04, text, width, z)` builds the message text layout with the shared chat paint
+ * `h04.a2()`. For a sent text message the paint is replaced by a copy in the on-accent colour (the
  * shared paint is never touched: Custom font sets its typeface at the end of `a2()`).
  *
  * `this` is lost in this method after the `u7` check (its register is reused), so the decision is made in
  * a prologue and kept in v1, which no instruction of the method reads before the `a2()` call; it is
- * consumed right after `a2()`. The translated-text branch (`u7`, through `vv3.Y2`) keeps the stock paint.
+ * consumed right after `a2()`. The translated-text branch (`u7`, through `h04.Y2`) keeps the stock paint.
  */
 private fun hookSentTextPaint(method: MutableMethod): MutableMethod {
     val instructions = method.implementation!!.instructions.toList()
@@ -242,8 +242,8 @@ private const val STATIC_LAYOUT = "Landroid/text/StaticLayout;"
 private const val RECT_F = "Landroid/graphics/RectF;"
 
 /**
- * `ChatRow.y(vv3, mu3)`: whether the row shows the avatar (`N1`). Stock answers `mu3.q`, the first message
- * of a received run; in the modern chat it is the last one (`mu3.f`). The method has one free register
+ * `ChatRow.y(h04, sy3)`: whether the row shows the avatar (`N1`). Stock answers `sy3.q`, the first message
+ * of a received run; in the modern chat it is the last one (`sy3.f`). The method has one free register
  * (`v0`; `p0..p2` are v1..v3), so the extension is asked first with the row and the chat mode and only
  * a "yes" reads the grouping. Style-1 rows (borderless media) have no avatar column and stay stock.
  */
@@ -272,7 +272,7 @@ private fun hookAvatarRule(method: MutableMethod): MutableMethod {
 }
 
 /**
- * `ChatRow.L(vv3, mu3)` (rebind check) compares `N1` with `mu3.q`; `N1` now comes from `y()`, so the
+ * `ChatRow.L(h04, sy3)` (rebind check) compares `N1` with `sy3.q`; `N1` now comes from `y()`, so the
  * comparison asks `y()` too, or every avatar row would look changed and be rebound each time.
  */
 private fun hookAvatarRebindCheck(method: MutableMethod): MutableMethod {
@@ -281,7 +281,7 @@ private fun hookAvatarRebindCheck(method: MutableMethod): MutableMethod {
         instruction.opcode == Opcode.IGET_BOOLEAN &&
             fieldOf(instruction)?.let { it.definingClass == GROUPING && it.name == "q" } == true
     }
-    check(reads.size == 1) { "ChatRow.L: expected one read of mu3.q, found ${reads.size}" }
+    check(reads.size == 1) { "ChatRow.L: expected one read of sy3.q, found ${reads.size}" }
     val index = reads.single().index
     val target = (instructions[index] as OneRegisterInstruction).registerA
     // p0, p1, p2 are this, the message and the grouping state.
@@ -310,7 +310,7 @@ private fun hookAvatarPosition(method: MutableMethod): MutableMethod {
         """
         invoke-virtual {p0}, $CHAT_ROW->getDelegate()$DELEGATE
         move-result-object v1
-        invoke-interface {v1}, $DELEGATE->T0()I
+        invoke-interface {v1}, $DELEGATE->Y0()I
         move-result v1
         iget v2, p0, $CHAT_ROW->T:I
         invoke-static {p0, v1, v2, v$top}, $MODERN_CHAT->avatarTop(${VIEW}III)I

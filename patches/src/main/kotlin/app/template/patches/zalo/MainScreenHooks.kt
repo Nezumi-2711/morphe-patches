@@ -58,7 +58,7 @@ private object HookedPagerHeightFingerprint : Fingerprint(
     filters = listOf(methodCall(definingClass = MAIN_SCREEN, name = "pagerHeight")),
 )
 
-/** MainTabView.onCreateView (n5 on 26.11.01): inflates maintab_zview and wires the tab bar. */
+/** MainTabView.onCreateView (o5 on 26.12.01, n5 on 26.11.01): inflates maintab_zview and wires the tab bar. */
 internal object MainTabCreateViewFingerprint : Fingerprint(
     definingClass = "Lcom/zing/zalo/ui/maintab/MainTabView;",
     returnType = "Landroid/view/View;",

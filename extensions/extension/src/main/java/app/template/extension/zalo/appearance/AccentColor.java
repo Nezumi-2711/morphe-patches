@@ -47,7 +47,7 @@ import app.template.extension.zalo.ui.ZaloUi;
  *
  * <p>The patch turned every brand-blue literal of Zalo's themes, drawables and layouts into a color
  * resource and baked the list of colors to override into {@link #spec()}. When an accent is chosen,
- * the first theme application of the process (Zalo's {@code il1.a}) builds a small resources.arsc
+ * the first theme application of the process (Zalo's {@code qo1.a}) builds a small resources.arsc
  * with the new values, resolving every id by name, caches it, and attaches it with one
  * {@link ResourcesLoader} to every Resources that Zalo themes. Unconfigured, nothing is loaded.
  *
@@ -984,7 +984,7 @@ public final class AccentColor {
         }
     }
 
-    /** The chat screen's one-shot status bar call (dsp.f(false) in Pb), redone for the accent header. */
+    /** The chat screen's one-shot status bar call (lcq.f(false) in Ub), redone for the accent header. */
     @TargetApi(30)
     private static void applyLightStatusBar(View bar) {
         try {
