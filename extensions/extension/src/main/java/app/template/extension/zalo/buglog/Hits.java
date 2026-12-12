@@ -114,8 +114,8 @@ public final class Hits {
         NezumiLog.hit(Patch.LIQUID_GLASS_NAVIGATION_BAR);
     }
 
-    public static void modernHeader() {
-        NezumiLog.hit(Patch.MODERN_HEADER);
+    public static void modernUi() {
+        NezumiLog.hit(Patch.MODERN_UI);
     }
 
     public static void markAsReadFromNotifications() {

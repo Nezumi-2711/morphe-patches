@@ -3,6 +3,7 @@ package app.template.extension.zalo.navigation;
 import android.view.View;
 
 import app.template.extension.zalo.appearance.AccentColor;
+import app.template.extension.zalo.modernui.ModernHeader;
 
 /**
  * Main-screen hook sites that several patches share. The patch that comes first inserts the call

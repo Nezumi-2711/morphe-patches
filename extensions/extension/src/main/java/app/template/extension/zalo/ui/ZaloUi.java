@@ -44,7 +44,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 import app.template.extension.zalo.appearance.AccentColor;
-import app.template.extension.zalo.navigation.ModernHeader;
+import app.template.extension.zalo.modernui.ModernHeader;
 import app.template.extension.zalo.appearance.CustomFont;
 import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
@@ -657,7 +657,7 @@ public final class ZaloUi {
     public static Dialog page(Context context, String title, boolean darkMode) {
         Dialog page = new Dialog(context);
         page.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        // Modern header: the flat theme header of Zalo's white headers, no accent (as on the main screen).
+        // Modern UI: the flat theme header of Zalo's white headers, no accent (as on the main screen).
         boolean flat = ModernHeader.pagesUseFlatHeader(context);
         // Light mode with a Custom accent color: Zalo's header gradient and its on-header content color.
         int[] accentHeader = darkMode || flat ? null : accentHeader();

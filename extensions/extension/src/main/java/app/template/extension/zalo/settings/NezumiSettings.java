@@ -89,8 +89,8 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV);
     }
 
-    public static void attachModernHeader(View root, View anchor) {
-        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_MODERN_HEADER);
+    public static void attachModernUi(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_MODERN_UI);
     }
 
     public static void attachCustomFont(View root, View anchor) {

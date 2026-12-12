@@ -579,7 +579,20 @@ public final class AccentColor {
     private static int headerForeground(View view) {
         State current = state();
         if (view == null || current == null || !current.darkOnHeader() || ZaloUi.isDarkMode(view.getContext())) return STOCK;
+        if (modernChatHeader(view)) return STOCK;
         return isAccentHeader(current, view) ? current.onHeader : WHITE;
+    }
+
+    /**
+     * The chat header is Modern UI's flat header, which sets its own foreground; neither the accent's
+     * on-header colour nor the white of "any other background" belongs on it.
+     */
+    private static boolean modernChatHeader(View view) {
+        try {
+            return app.template.extension.zalo.modernui.ModernChatHeader.owns(view);
+        } catch (LinkageError failure) {
+            return false;
+        }
     }
 
     /**

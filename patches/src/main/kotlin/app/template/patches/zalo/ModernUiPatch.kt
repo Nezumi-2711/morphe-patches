@@ -32,11 +32,15 @@ private object MessagesListPaddingFingerprint : Fingerprint(
 )
 
 @Suppress("unused")
-val modernHeaderPatch = patch(
-    name = "Modern header",
-    description = "Modern main-screen header: flat theme background (optional liquid glass), " +
+val modernUiPatch = patch(
+    name = "Modern UI",
+    description = "Modern reskin of Zalo's UI. Main screen: flat theme header (optional liquid glass), " +
         "the Zalo wordmark and a search bar that folds away while the list scrolls. " +
-        "Can be switched off in Nezumi Settings.",
+        "Chat screen: rounded message bubbles that join along a run, an accent fill with white text for " +
+        "sent messages, tighter spacing and a narrower maximum width, the avatar on the last message of a run, " +
+        "the sender name above the first one, restyled reply cards and bubbleless stickers, message times that appear " +
+        "under a text bubble when it is tapped, the status of the last sent message and plain date separators. " +
+        "Each part can be switched off in Nezumi Settings.",
     // Off by default until it has had more testing on devices.
     default = false,
 ) {
@@ -52,19 +56,20 @@ val modernHeaderPatch = patch(
     extendWith("extensions/extension.mpe")
 
     execute {
-        registerApplied(PatchId.MODERN_HEADER)
+        registerApplied(PatchId.MODERN_UI)
 
         // The pager also covers the action bar, so content can scroll behind the header.
-        installPagerHeightHook(PatchId.MODERN_HEADER)
+        installPagerHeightHook(PatchId.MODERN_UI)
         // Dark status bar icons over the light header.
-        installMainStatusBarHook(PatchId.MODERN_HEADER)
+        installMainStatusBarHook(PatchId.MODERN_UI)
         // Background, search row and title row, before onCreateView returns MainTabFrameLayout.
-        hookMainTabCreated(PatchId.MODERN_HEADER, "$MODERN_HEADER->install(Landroid/view/View;)V")
+        hookMainTabCreated(PatchId.MODERN_UI, "$MODERN_HEADER->install(Landroid/view/View;)V")
 
         hookSubScreenHeaders()
         hookMessagesListPadding()
+        hookModernChat(PatchId.MODERN_UI)
 
-        attachNezumiSettings("attachModernHeader")
+        attachNezumiSettings("attachModernUi")
     }
 }
 
@@ -82,7 +87,7 @@ private fun hookMessagesListPadding() {
     method.replaceInstruction(index,
         "invoke-static {v${call.registerC}, v${call.registerD}, v${call.registerE}, v${call.registerF}, v${call.registerG}}, " +
             "$MODERN_HEADER->messagesListPadding(Landroid/view/View;IIII)V")
-    registerHooks(PatchId.MODERN_HEADER, method)
+    registerHooks(PatchId.MODERN_UI, method)
 }
 
 /**

@@ -17,7 +17,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 
-// Main-screen hook sites shared by several patches (Liquid glass navigation bar, Modern header,
+// Main-screen hook sites shared by several patches (Liquid glass navigation bar, Modern UI,
 // Custom accent color). A shared site is hooked once, with a call into the extension's MainScreen
 // dispatcher; the second patch finds the call already there (its own fingerprint would no longer
 // match the edited method) and only records itself as a user of the hook.
@@ -113,7 +113,7 @@ private object HookedStatusBarFingerprint : Fingerprint(
 
 /**
  * MainTabFrameLayout.onMeasure: before the pager's makeMeasureSpec(height, EXACTLY), the
- * extension may give back the action bar (Modern header) and the tab bar and bottom spacing
+ * extension may give back the action bar (Modern UI) and the tab bar and bottom spacing
  * (Liquid glass navigation bar) of a screen it set up.
  */
 internal fun installPagerHeightHook(patchId: String) {

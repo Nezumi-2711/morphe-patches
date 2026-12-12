@@ -1,4 +1,4 @@
-package app.template.extension.zalo.navigation;
+package app.template.extension.zalo.modernui;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;

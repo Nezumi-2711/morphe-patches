@@ -62,7 +62,7 @@ val liquidGlassNavigationBarPatch = patch(
         registerApplied(PatchId.LIQUID_GLASS_NAVIGATION_BAR)
         check(MainTabInsetsFingerprint.matchAll(1..1).size == 1)
 
-        // 1. Pager height: shared with Modern header; LiquidGlassNav gives back the bar height and
+        // 1. Pager height: shared with Modern UI; LiquidGlassNav gives back the bar height and
         //    bottom spacing when this screen was wrapped.
         installPagerHeightHook(PatchId.LIQUID_GLASS_NAVIGATION_BAR)
 

@@ -121,11 +121,11 @@ public final class NezumiSettingsPage {
     static final int FEATURE_CONVERSATION_FOLDERS = 1 << 29;
 
     static final int FEATURE_AUTO_SKIN_FILTER = 1 << 30;
-    /** Modern header; the last free bit. */
-    static final int FEATURE_MODERN_HEADER = 1 << 31;
+    /** Modern UI; the last free bit. */
+    static final int FEATURE_MODERN_UI = 1 << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
     private static final int FEATURES_APPEARANCE = FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV
-        | FEATURE_MODERN_HEADER | FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR;
+        | FEATURE_MODERN_UI | FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR;
 
     static void attach(View root, View anchor, int feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
@@ -884,24 +884,30 @@ public final class NezumiSettingsPage {
             SharedPreferences prefs, boolean[] navigationTabsChanged, boolean[] liquidGlassChanged) {
         Dialog page = ZaloUi.page(context, vietnamese ? "Giao diện" : "Appearance", darkMode);
         LinearLayout list = page.findViewById(android.R.id.content).findViewWithTag("nezumi-list");
-        if ((features & FEATURE_MODERN_HEADER) != 0) {
-            ZaloUi.addGroup(list, context, "Header", darkMode);
+        if ((features & FEATURE_MODERN_UI) != 0) {
+            ZaloUi.addGroup(list, context, "Modern UI", darkMode);
             LinearLayout headerGroup = ZaloUi.linkedRows(list, context, darkMode);
             View[] glassItem = { null };
-            ZaloUi.toggleRow(headerGroup, context, vietnamese ? "Header hiện đại" : "Modern header", "search",
-                prefs.getBoolean(NezumiPrefs.MODERN_HEADER, true), darkMode, (button, checked) -> {
+            ZaloUi.toggleRow(headerGroup, context, vietnamese ? "Header chính" : "Main header", "search",
+                prefs.getBoolean(NezumiPrefs.MODERN_UI_HEADER, true), darkMode, (button, checked) -> {
                 if (glassItem[0] != null) ZaloUi.setChildRowVisible(list, glassItem[0], checked, true);
-                if (prefs.getBoolean(NezumiPrefs.MODERN_HEADER, true) == checked) return;
-                prefs.edit().putBoolean(NezumiPrefs.MODERN_HEADER, checked).apply();
+                if (prefs.getBoolean(NezumiPrefs.MODERN_UI_HEADER, true) == checked) return;
+                prefs.edit().putBoolean(NezumiPrefs.MODERN_UI_HEADER, checked).apply();
                 liquidGlassChanged[0] = true;
+            });
+            ZaloUi.toggleRow(headerGroup, context, vietnamese ? "Màn hình chat" : "Chat", "chat",
+                prefs.getBoolean(NezumiPrefs.MODERN_UI_CHAT, true), darkMode, (button, checked) -> {
+                // Read when a chat row is bound: applies the next time a chat is opened.
+                if (prefs.getBoolean(NezumiPrefs.MODERN_UI_CHAT, true) == checked) return;
+                prefs.edit().putBoolean(NezumiPrefs.MODERN_UI_CHAT, checked).apply();
             });
             glassItem[0] = ZaloUi.toggleRow(headerGroup, context, vietnamese ? "Hiệu ứng kính cho header" : "Glass header",
-                "magic_stick", prefs.getBoolean(NezumiPrefs.MODERN_HEADER_GLASS, false), darkMode, (button, checked) -> {
-                if (prefs.getBoolean(NezumiPrefs.MODERN_HEADER_GLASS, false) == checked) return;
-                prefs.edit().putBoolean(NezumiPrefs.MODERN_HEADER_GLASS, checked).apply();
+                "magic_stick", prefs.getBoolean(NezumiPrefs.MODERN_UI_HEADER_GLASS, false), darkMode, (button, checked) -> {
+                if (prefs.getBoolean(NezumiPrefs.MODERN_UI_HEADER_GLASS, false) == checked) return;
+                prefs.edit().putBoolean(NezumiPrefs.MODERN_UI_HEADER_GLASS, checked).apply();
                 liquidGlassChanged[0] = true;
             });
-            glassItem[0].setVisibility(prefs.getBoolean(NezumiPrefs.MODERN_HEADER, true) ? View.VISIBLE : View.GONE);
+            glassItem[0].setVisibility(prefs.getBoolean(NezumiPrefs.MODERN_UI_HEADER, true) ? View.VISIBLE : View.GONE);
         }
         if ((features & (FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Điều hướng" : "Navigation", darkMode);
