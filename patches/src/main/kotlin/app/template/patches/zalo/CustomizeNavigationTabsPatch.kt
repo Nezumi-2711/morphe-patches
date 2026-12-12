@@ -3,6 +3,7 @@ package app.template.patches.zalo
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.methodCall
@@ -12,6 +13,7 @@ import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
+import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.BuilderInstruction
@@ -55,6 +57,22 @@ private object MainTabResumeFingerprint : Fingerprint(
         methodCall(definingClass = "Landroid/view/View;", name = "animate"),
         methodCall(definingClass = "Landroid/view/ViewPropertyAnimator;", name = "alpha"),
         methodCall(definingClass = "Landroid/view/ViewPropertyAnimator;", name = "withLayer"),
+    ),
+)
+
+/**
+ * Tab red-dot notifier (jkf.d(int tab, View tabView, String source, boolean attention) on 26.12.01):
+ * calls tabView.getClass() as a null check before it tests tab >= 0. A hidden MORE or DISCOVERY tab
+ * keeps its "enabled" flag but gets index -1, so MainTabView.f7 passes a null view and the NPE skips
+ * the rest of the unread-badge update.
+ */
+private object TabBadgeNotifyFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "V",
+    parameters = listOf("I", "Landroid/view/View;", "Ljava/lang/String;", "Z"),
+    filters = listOf(
+        methodCall(definingClass = "Ljava/lang/Object;", name = "getClass"),
+        methodCall(definingClass = "Ljava/lang/String;", name = "length"),
     ),
 )
 
@@ -123,6 +141,17 @@ val customizeNavigationTabsPatch = patch(
             }
             method.addInstruction(pagerReadIndex, "const/4 v$home, 0x0")
             method.addInstruction(0, "invoke-static {p0}, $NAVIGATION_TABS->onMainTabResumed(Ljava/lang/Object;)V")
+            registerHooks(PatchId.CUSTOMIZE_NAVIGATION_TABS, method)
+        }
+
+        // 4. Badge notifier: a hidden tab has no view, so skip it like Zalo skips a negative index.
+        TabBadgeNotifyFingerprint.let { fingerprint ->
+            check(fingerprint.matchAll(1..1).size == 1)
+            val method = fingerprint.method
+            method.addInstructionsWithLabels(0, """
+                if-nez p1, :nezumi_tab_view
+                return-void
+            """.trimIndent(), ExternalLabel("nezumi_tab_view", method.getInstruction(0)))
             registerHooks(PatchId.CUSTOMIZE_NAVIGATION_TABS, method)
         }
 
