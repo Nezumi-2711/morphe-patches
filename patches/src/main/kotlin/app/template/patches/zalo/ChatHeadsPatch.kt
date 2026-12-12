@@ -1,6 +1,7 @@
 package app.template.patches.zalo
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstruction
 import app.morphe.patcher.fieldAccess
@@ -10,7 +11,9 @@ import app.morphe.patcher.string
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -56,6 +59,29 @@ private object CurrentChatPostureFingerprint : Fingerprint(
         methodCall(definingClass = "Landroid/app/UiModeManager;", name = "getCurrentModeType"),
     ),
 )
+
+/**
+ * The mini chat's mixed theme gives the pinned-message banner its dark fill in light mode; the extension
+ * re-resolves the background right after the constructor sets it. `setBackground` is called on the banner
+ * itself (a ModulesView subclass), in a register the constructor may have moved `this` into, so the hook
+ * uses that call's receiver register.
+ */
+private fun hookPinBanner(): MutableMethod {
+    val banner = mutableClassDefBy("Lcom/zing/zalo/pinboard/PinTopicBanner;")
+    val bannerHooks = banner.methods.filter { it.name == "<init>" && it.implementation != null }.flatMap { ctor ->
+        ctor.implementation!!.instructions.withIndex().filter { (_, ins) ->
+            ins.opcode == Opcode.INVOKE_VIRTUAL &&
+                (ins as ReferenceInstruction).reference.toString() ==
+                "Lcom/zing/zalo/uidrawing/ModulesView;->setBackground(Landroid/graphics/drawable/Drawable;)V"
+        }.map { Triple(ctor, it.index, (it.value as FiveRegisterInstruction).registerC) }
+    }
+    check(bannerHooks.size == 1) { "PinTopicBanner: expected one setBackground call, found ${bannerHooks.size}" }
+    val (bannerCtor, bannerIndex, bannerRegister) = bannerHooks.single()
+    check(bannerRegister <= 15) { "PinTopicBanner: setBackground receiver is in v$bannerRegister, above v15" }
+    bannerCtor.addInstruction(bannerIndex + 1,
+        "invoke-static {v$bannerRegister}, $MINI_CHAT_THEME->pinBanner(Landroid/view/View;)V")
+    return bannerCtor
+}
 
 @Suppress("unused")
 val chatHeadsPatch = patch(
@@ -128,7 +154,8 @@ val chatHeadsPatch = patch(
                 if-nez v0, :zalo_observe_posture
                 return-void
             """.trimIndent(), ExternalLabel("zalo_observe_posture", postureInstructions[flowIndex]))
-            registerHooks(PatchId.CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES, initializer, service, posture)
+
+            registerHooks(PatchId.CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES, initializer, service, posture, hookPinBanner())
             return@execute
     }
 }
