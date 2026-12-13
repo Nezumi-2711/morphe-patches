@@ -75,7 +75,7 @@ val modernUiPatch = patch(
 
 /**
  * Zalo re-pads the Messages list to the label tab height on every tab update (each list rebuild while
- * Conversation folders keeps the label tabs on). That dropped the header's extra top padding for a
+ * Conversation labels keeps the label tabs on). That dropped the header's extra top padding for a
  * frame, and the list jumped up and back. The padding now goes through the header, which keeps its share.
  */
 private fun hookMessagesListPadding() {

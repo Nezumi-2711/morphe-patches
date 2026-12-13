@@ -1,14 +1,12 @@
-package app.template.extension.zalo.folders;
+package app.template.extension.zalo.labels;
 
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 
 import java.lang.ref.WeakReference;
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -23,40 +21,37 @@ import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
 import app.template.extension.zalo.messages.MessagesTab;
 import app.template.extension.zalo.messages.OfficialAccounts;
-import app.template.extension.zalo.navigation.FolderGlassBar;
+import app.template.extension.zalo.navigation.LabelGlassBar;
 import app.template.extension.zalo.settings.NezumiPrefs;
 import app.template.extension.zalo.shared.ZaloEnv;
 
 /**
- * Conversation folders: the hooks into Zalo's Messages tab and the per-account data behind them.
+ * The label tab bar of the Messages tab: the hooks into Zalo's Messages screen and the per-account data
+ * behind them.
  *
- * <p>Zalo 26.11.01 already splits the Messages list into "Ưu tiên" (label tab 0) and "Khác" (tab 1)
- * behind its Conversation label feature. This patch forces that feature on and uses label index 2,
- * for which Zalo's own split returns the whole list, for every other tab (All, Unread, Personal,
- * Groups and the user's folders); the filtering for those happens here, on the list
- * MessagesView.V6 hands to the adapter. The selected tab is kept in our preferences; Zalo keeps the
- * label index (CURRENT_LABEL_INDEX) itself.
+ * <p>Zalo 26.12.01 already splits the Messages list into "Ưu tiên" (label tab 0) and "Khác" (tab 1)
+ * behind its Conversation label feature. While the tab bar is enabled the patch forces that feature on
+ * and uses label index 2, for which Zalo's own split returns the whole list, for every tab but Other:
+ * All, Unread, Personal, Groups and one tab per Zalo label. The filtering for those happens here, on the
+ * list MessagesView.V6 hands to the adapter (after Zalo applied its own funnel filter, so both apply).
+ * The selected tab is kept in our preferences; Zalo keeps the label index (CURRENT_LABEL_INDEX) itself.
+ * With the tab bar switched off none of this runs and Zalo's own bar shows.
  */
-public final class Folders {
-    private Folders() { }
+public final class LabelTabs {
+    private LabelTabs() { }
 
-    static final String TAG = "Folders";
-    static final Patch PATCH = Patch.CONVERSATION_FOLDERS;
-    /** Context-menu option id; Zalo's own ids stop at 20. */
-    static final int MENU_ID = 1001;
+    static final String TAG = "LabelTabs";
+    static final Patch PATCH = Patch.CONVERSATION_LABELS;
     /** Zalo's label index for every tab that is not Focused (0) or Other (1). */
     static final int EXTRA_INDEX = 2;
-    private static final int PIN_ID = 9;
-    private static final int UNPIN_ID = 10;
-    private static final int DELETE_ID = 8;
 
     private static WeakReference<Activity> lastActivity = new WeakReference<>(null);
-    private static WeakReference<Object> menuTarget = new WeakReference<>(null);
 
     // ==================== data ====================
 
+    /** The tab bar switch in Nezumi Settings; default on. */
     public static boolean isEnabled(Context context) {
-        return NezumiPrefs.bool(context, NezumiPrefs.CONVERSATION_FOLDERS, true);
+        return NezumiPrefs.bool(context, NezumiPrefs.CONVERSATION_LABELS_TABS, true);
     }
 
     private static String account() {
@@ -67,16 +62,16 @@ public final class Folders {
     private static final Object CACHE_LOCK = new Object();
     private static String cachedKey;
     private static String cachedRaw;
-    private static FolderStore cachedStore;
+    private static LabelTabStore cachedStore;
 
-    /** The saved folders, parsed once per change. Shared: read it, never modify it; use {@link #edit}. */
-    public static FolderStore load(Context context) {
-        String key = NezumiPrefs.CONVERSATION_FOLDERS_DATA + account();
+    /** The saved arrangement, parsed once per change. Shared: read it, never modify it; use {@link #edit}. */
+    public static LabelTabStore load(Context context) {
+        String key = NezumiPrefs.CONVERSATION_LABELS_LAYOUT + account();
         String raw = NezumiPrefs.of(context).getString(key, null);
         synchronized (CACHE_LOCK) {
             if (cachedStore != null && key.equals(cachedKey) && Objects.equals(raw, cachedRaw)) return cachedStore;
         }
-        FolderStore store = FolderStore.parse(raw);
+        LabelTabStore store = LabelTabStore.parse(raw);
         synchronized (CACHE_LOCK) {
             cachedKey = key;
             cachedRaw = raw;
@@ -85,34 +80,34 @@ public final class Folders {
         return store;
     }
 
-    /** A private copy of the saved folders, to change and {@link #save}. */
-    public static FolderStore edit(Context context) {
-        return FolderStore.parse(NezumiPrefs.of(context).getString(NezumiPrefs.CONVERSATION_FOLDERS_DATA + account(), null));
+    /** A private copy of the saved arrangement, to change and {@link #save}. */
+    public static LabelTabStore edit(Context context) {
+        return LabelTabStore.parse(NezumiPrefs.of(context).getString(NezumiPrefs.CONVERSATION_LABELS_LAYOUT + account(), null));
     }
 
-    public static void save(Context context, FolderStore store) {
+    public static void save(Context context, LabelTabStore store) {
         synchronized (CACHE_LOCK) {
             cachedStore = null;
         }
-        NezumiPrefs.of(context).edit().putString(NezumiPrefs.CONVERSATION_FOLDERS_DATA + account(), store.serialize()).apply();
+        NezumiPrefs.of(context).edit().putString(NezumiPrefs.CONVERSATION_LABELS_LAYOUT + account(), store.serialize()).apply();
     }
 
     /** The tab the user picked last; "all" until they pick one, or when that tab is gone or hidden. */
-    public static String selected(Context context, FolderStore store) {
-        String stored = NezumiPrefs.of(context).getString(NezumiPrefs.CONVERSATION_FOLDERS_SELECTED + account(), null);
-        return stored != null && store.visibleTabs().contains(stored) ? stored : FolderStore.ALL;
+    public static String selected(Context context, List<String> visible) {
+        String stored = NezumiPrefs.of(context).getString(NezumiPrefs.CONVERSATION_LABELS_SELECTED + account(), null);
+        return stored != null && visible.contains(stored) ? stored : LabelTabStore.ALL;
     }
 
     static void setSelected(Context context, String tab) {
-        NezumiPrefs.of(context).edit().putString(NezumiPrefs.CONVERSATION_FOLDERS_SELECTED + account(), tab).apply();
+        NezumiPrefs.of(context).edit().putString(NezumiPrefs.CONVERSATION_LABELS_SELECTED + account(), tab).apply();
     }
 
     public static int labelIndexOf(String tab) {
-        if (FolderStore.OTHER.equals(tab)) return 1;
+        if (LabelTabStore.OTHER.equals(tab)) return 1;
         return EXTRA_INDEX;
     }
 
-    /** Drops Zalo's cached Conversation label state (i74.d()) so the folders switch takes effect. */
+    /** Drops Zalo's cached Conversation label state (i74.d()) so the tab bar switch takes effect. */
     public static void resetChatLabels() {
         try {
             Class.forName("i74").getMethod("d").invoke(null);
@@ -127,13 +122,13 @@ public final class Folders {
         selectLabelIndex(messagesView, labelIndexOf(tab));
     }
 
-    /** After a change in Settings or a dialog: redraw the bars and rebuild the list. */
+    /** After a change in Settings or a screen of Zalo's: redraw the bars and rebuild the list. */
     public static void refresh() {
-        FolderGlassBar.refreshAll();
+        LabelGlassBar.refreshAll();
         MessagesTab.refreshList(PATCH);
     }
 
-    /** An Activity to show dialogs on: the one holding the Messages tab. */
+    /** An Activity to open Zalo's screens from: the one holding the Messages tab. */
     public static Activity activity() {
         return lastActivity.get();
     }
@@ -145,7 +140,7 @@ public final class Folders {
 
     // ==================== hooks ====================
 
-    /** Start of i74.b() (is Conversation label on): true forces it on while folders are enabled. */
+    /** Start of i74.b() (is Conversation label on): true forces it on while the tab bar is enabled. */
     public static boolean forceChatLabels() {
         try {
             Context context = ZaloEnv.appContext(PATCH);
@@ -162,11 +157,12 @@ public final class Folders {
             Context context = ZaloEnv.appContext(PATCH);
             if (context == null || messagesView == null) return;
             if (!isEnabled(context)) {
-                // Left on an extra index from when folders were on: back to Zalo's own first tab.
+                // Left on an extra index from when the tab bar was on: back to Zalo's own first tab.
                 if (labelIndex(messagesView) >= EXTRA_INDEX) selectLabelIndex(messagesView, 0);
                 return;
             }
-            FolderGlassBar.sync(messagesView);
+            LabelGlassBar.sync(messagesView);
+            LabelMigration.onMessagesShown();
         } catch (RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(PATCH, TAG, "onTabUi failed", failure);
         }
@@ -176,26 +172,44 @@ public final class Folders {
     private static Handler countHandler;
     private static WeakReference<Object> countView = new WeakReference<>(null);
     private static WeakReference<List> countItems = new WeakReference<>(null);
-    private static String countTab = FolderStore.ALL;
-    private static final Runnable COUNT_JOB = Folders::runCount;
+    private static String countTab = LabelTabStore.ALL;
+    private static final Runnable COUNT_JOB = LabelTabs::runCount;
+    private static String lastTagSignature;
 
     /** MessagesView.V6, the list Zalo is about to show: keeps the selected tab's conversations. */
     public static List filter(Object messagesView, List items) {
         try {
             Context context = ZaloEnv.appContext(PATCH);
             if (context == null || items == null || !isEnabled(context)) return items;
-            FolderStore store = load(context);
+            List<LabelTag> tags = LabelTags.all();
+            List<String> visible = load(context).visibleTabs(LabelTags.ids(tags));
+            notePossibleTagChange(tags);
             int index = labelIndex(messagesView);
-            String tab = index == 1 ? FolderStore.OTHER : selected(context, store);
-            if (index >= EXTRA_INDEX && labelIndexOf(tab) != EXTRA_INDEX) tab = FolderStore.ALL;
-            List result = index >= EXTRA_INDEX ? keep(context, store, tab, items) : items;
-            FolderGlassBar.onEmpty(messagesView, tab, result.isEmpty() && index >= EXTRA_INDEX && !FolderStore.ALL.equals(tab));
-            scheduleCount(messagesView, tab, index >= EXTRA_INDEX && FolderStore.ALL.equals(tab) ? items : null);
+            String tab = index == 1 ? LabelTabStore.OTHER : selected(context, visible);
+            if (index >= EXTRA_INDEX && labelIndexOf(tab) != EXTRA_INDEX) tab = LabelTabStore.ALL;
+            List result = items;
+            boolean degraded = false;
+            if (index >= EXTRA_INDEX && !LabelTabStore.ALL.equals(tab)) {
+                Set<String> members = LabelTabStore.isTag(tab) ? LabelTags.members(LabelTabStore.tagId(tab)) : null;
+                degraded = LabelTabStore.isTag(tab) && members == null;
+                if (!degraded) result = keep(context, tab, members, items);
+            }
+            LabelGlassBar.onEmpty(messagesView, tab, result.isEmpty() && index >= EXTRA_INDEX && !LabelTabStore.ALL.equals(tab));
+            scheduleCount(messagesView, tab, index >= EXTRA_INDEX && LabelTabStore.ALL.equals(tab) ? items : null);
             return result;
         } catch (RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(PATCH, TAG, "filter failed, showing the whole list", failure);
             return items;
         }
+    }
+
+    /** A label was added, removed, renamed or recoloured since the bars last drew: redraw them. */
+    private static void notePossibleTagChange(List<LabelTag> tags) {
+        String signature = LabelTags.signature(tags);
+        if (signature.equals(lastTagSignature)) return;
+        boolean first = lastTagSignature == null;
+        lastTagSignature = signature;
+        if (!first) LabelGlassBar.refreshAll();
     }
 
     /** Unread counts are slow and V6 runs on every sync: note the latest list and count once it settles. */
@@ -215,59 +229,18 @@ public final class Folders {
             if (messagesView == null || context == null || !isEnabled(context)) return;
             List all = countItems.get();
             if (all == null) all = fullList();
-            FolderGlassBar.onListBuilt(messagesView, countTab, counts(context, load(context), all));
+            List<LabelTag> tags = LabelTags.all();
+            notePossibleTagChange(tags);
+            List<String> visible = load(context).visibleTabs(LabelTags.ids(tags));
+            LabelGlassBar.onListBuilt(messagesView, countTab, counts(context, visible, all));
         } catch (RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(PATCH, TAG, "unread counts failed", failure);
         }
     }
 
-    /** Start of TabMsgContextMenuView.Z6(xeq): the row the menu is for. */
-    public static void rememberMenuTarget(Object item) {
-        menuTarget = new WeakReference<>(item);
-    }
-
-    /** Returns of TabMsgContextMenuView.Z6: adds "Add to folder" after Pin/Unpin for a conversation. */
-    public static List addMenuItem(List items) {
-        try {
-            Context context = ZaloEnv.appContext(PATCH);
-            Object target = menuTarget.get();
-            if (context == null || items == null || !isEnabled(context) || !isConversation(target)) return items;
-            Activity activity = activity();
-            Context themed = activity != null ? activity : context;
-            boolean vi = ZaloEnv.isVietnamese(PATCH, themed);
-            Object option = menuOption(themed, vi ? "Thêm vào thư mục" : "Add to folder");
-            int at = -1;
-            for (int index = 0; index < items.size(); index++) {
-                int id = optionId(items.get(index));
-                if (id == PIN_ID || id == UNPIN_ID) at = index + 1;
-                else if (id == DELETE_ID && at < 0) at = index;
-            }
-            ArrayList result = new ArrayList(items);
-            result.add(at < 0 ? result.size() : at, option);
-            return result;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
-            NezumiLog.swallowedOnce(PATCH, TAG, "menu option unavailable", failure);
-            return items;
-        }
-    }
-
-    /** Start of the Messages context-menu click handler (dpf.f0): true when it was our option. */
-    public static boolean onMenuClick(Object option, Object item) {
-        try {
-            if (optionId(option) != MENU_ID) return false;
-            String uid = uid(item);
-            Activity activity = activity();
-            if (uid != null && activity != null && !activity.isFinishing()) FolderDialogs.pick(activity, uid);
-            return true;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
-            NezumiLog.swallowedOnce(PATCH, TAG, "menu click failed", failure);
-            return false;
-        }
-    }
-
     /**
-     * Returns of ManageConversationLabelSetting.W6: hides Zalo's "separate Focused and Other" switch,
-     * which folders keep on; Zalo's tag and filter options stay.
+     * Returns of ManageConversationLabelSetting.V6: hides Zalo's "separate Focused and Other" switch
+     * while the tab bar keeps that split on; Zalo's tag and filter options stay.
      */
     public static void onLabelSettingView(View root) {
         try {
@@ -281,41 +254,24 @@ public final class Folders {
         }
     }
 
-    /**
-     * Start of SettingMessageV2View.d7: hides Zalo's Conversation label row while folders are on, since
-     * the folders bar replaces it and keeps the label split on.
-     */
-    public static void onLabelSettingRow(Object settingView) {
-        try {
-            Context context = ZaloEnv.appContext(PATCH);
-            if (context == null || settingView == null || !isEnabled(context)) return;
-            Object binding = settingView.getClass().getMethod("Z6").invoke(settingView);
-            Object row = binding.getClass().getField("l").get(binding);
-            if (row instanceof View) ((View) row).setVisibility(View.GONE);
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
-            NezumiLog.swallowedOnce(PATCH, TAG, "Conversation label row not hidden", failure);
-        }
-    }
-
     // ==================== filtering ====================
 
-    private static List keep(Context context, FolderStore store, String tab, List items) {
-        if (FolderStore.ALL.equals(tab)) return items;
+    private static List keep(Context context, String tab, Set<String> members, List items) {
         ArrayList result = new ArrayList(items.size());
         for (Object item : items) {
             if (!isConversation(item)) continue;
             String uid = uid(item);
-            if (uid != null && matches(context, store, tab, uid)) result.add(item);
+            if (uid != null && matches(context, tab, members, uid)) result.add(item);
         }
         return result;
     }
 
-    private static boolean matches(Context context, FolderStore store, String tab, String uid) {
+    private static boolean matches(Context context, String tab, Set<String> members, String uid) {
         switch (tab) {
-            case FolderStore.UNREAD: return isUnread(unreadStore(), uid);
-            case FolderStore.GROUPS: return isGroup(uid);
-            case FolderStore.PERSONAL: return !isGroup(uid) && !OfficialAccounts.isOfficialAccount(context, uid);
-            default: return store.contains(tab, uid);
+            case LabelTabStore.UNREAD: return isUnread(unreadStore(), uid);
+            case LabelTabStore.GROUPS: return isGroup(uid);
+            case LabelTabStore.PERSONAL: return !isGroup(uid) && !OfficialAccounts.isOfficialAccount(context, uid);
+            default: return members != null && members.contains(uid);
         }
     }
 
@@ -324,11 +280,16 @@ public final class Folders {
     }
 
     /** Unread conversations that are not muted, per tab; "all" and "unread" get none (Zalo shows that count already). */
-    private static Map<String, Integer> counts(Context context, FolderStore store, List all) {
+    private static Map<String, Integer> counts(Context context, List<String> tabs, List all) {
         Map<String, Integer> counts = new HashMap<>();
         if (all == null) return counts;
-        List<String> tabs = store.visibleTabs();
-        Set<String> other = tabs.contains(FolderStore.OTHER) ? labelUids(1) : null;
+        Set<String> other = tabs.contains(LabelTabStore.OTHER) ? labelUids(1) : null;
+        Map<String, Set<String>> tagMembers = new HashMap<>();
+        for (String tab : tabs) {
+            if (!LabelTabStore.isTag(tab)) continue;
+            Set<String> members = LabelTags.members(LabelTabStore.tagId(tab));
+            tagMembers.put(tab, members == null ? new HashSet<>() : members);
+        }
         Object unreadStore = unreadStore();
         Object muteSettings = muteSettings();
         for (Object item : new ArrayList<Object>(all)) {
@@ -337,9 +298,9 @@ public final class Folders {
             if (uid == null || !isUnread(unreadStore, uid) || isMuted(muteSettings, uid)) continue;
             for (String tab : tabs) {
                 boolean hit;
-                if (FolderStore.ALL.equals(tab) || FolderStore.UNREAD.equals(tab)) continue;
-                if (FolderStore.OTHER.equals(tab)) hit = other != null && other.contains(uid);
-                else hit = matches(context, store, tab, uid);
+                if (LabelTabStore.ALL.equals(tab) || LabelTabStore.UNREAD.equals(tab)) continue;
+                if (LabelTabStore.OTHER.equals(tab)) hit = other != null && other.contains(uid);
+                else hit = matches(context, tab, tagMembers.get(tab), uid);
                 if (hit) counts.put(tab, counts.containsKey(tab) ? counts.get(tab) + 1 : 1);
             }
         }
@@ -536,30 +497,5 @@ public final class Folders {
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(PATCH, TAG, "label bar height not refreshed (G3/J7)", failure);
         }
-    }
-
-    private static volatile Constructor<?> optionConstructor;
-
-    /** A context-menu row: new hnj(id, icon, title, subtitle, false, null, knj.NORMAL, null, null). */
-    private static Object menuOption(Context context, String title) throws ReflectiveOperationException {
-        Constructor<?> constructor = optionConstructor;
-        Class<?> optionClass = Class.forName("hnj");
-        if (constructor == null) {
-            for (Constructor<?> candidate : optionClass.getConstructors()) {
-                if (candidate.getParameterTypes().length == 9) constructor = candidate;
-            }
-            if (constructor == null) throw new NoSuchMethodException("hnj(9 args)");
-            optionConstructor = constructor;
-        }
-        Class<?> style = Class.forName("knj");
-        Object normal = Enum.valueOf((Class) style, "NORMAL");
-        int iconId = context.getResources().getIdentifier("zds_ic_tag_horizontal_line_24", "drawable", context.getPackageName());
-        Drawable icon = iconId == 0 ? null : context.getDrawable(iconId);
-        return constructor.newInstance(MENU_ID, icon, title, "", false, null, normal, null, null);
-    }
-
-    private static int optionId(Object option) throws ReflectiveOperationException {
-        if (option == null) return -1;
-        return option.getClass().getField("a").getInt(option);
     }
 }

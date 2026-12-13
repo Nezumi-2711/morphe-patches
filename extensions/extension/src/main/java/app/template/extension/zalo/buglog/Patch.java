@@ -63,7 +63,7 @@ public enum Patch {
     SHARE_SHEET_PINNED_CHATS("share-sheet-pinned-chats", "share."),
     LOCK_CHATS("lock-chats", "lock."),
     EXPORT_CHAT_HISTORY("export-chat-history", "export."),
-    CONVERSATION_FOLDERS("conversation-folders", "folders.", "navigation.FolderGlassBar");
+    CONVERSATION_LABELS("conversation-labels", "labels.", "navigation.LabelGlassBar");
 
     static final String EXTENSION_PACKAGE = "app.template.extension.zalo.";
 
