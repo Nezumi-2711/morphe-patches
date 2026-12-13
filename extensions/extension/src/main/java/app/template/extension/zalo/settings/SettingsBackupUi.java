@@ -39,18 +39,18 @@ final class SettingsBackupUi {
 
     static void addRows(LinearLayout list, Context context, boolean darkMode, boolean vi) {
         ZaloUi.addGroup(list, context, vi ? "Sao lưu & khôi phục" : "Backup & restore", darkMode);
-        addRow(list, context, vi ? "Xuất ra tệp" : "Export to file", "download", darkMode,
+        addRow(list, context, SearchIndex.of("backup_export_file"), "download", darkMode,
             () -> askExport(context, darkMode, vi, sensitive -> exportToFile(context, darkMode, vi, sensitive)));
-        addRow(list, context, vi ? "Nhập từ tệp" : "Import from file", "folder_open", darkMode,
+        addRow(list, context, SearchIndex.of("backup_import_file"), "folder_open", darkMode,
             () -> importFromFile(context, darkMode, vi));
-        addRow(list, context, vi ? "Sao chép vào bộ nhớ tạm" : "Copy to clipboard", "my_documents", darkMode,
+        addRow(list, context, SearchIndex.of("backup_copy_clipboard"), "my_documents", darkMode,
             () -> askExport(context, darkMode, vi, sensitive -> copyToClipboard(context, vi, sensitive)));
-        addRow(list, context, vi ? "Dán từ bộ nhớ tạm" : "Paste from clipboard", "edit_text", darkMode,
+        addRow(list, context, SearchIndex.of("backup_paste_clipboard"), "edit_text", darkMode,
             () -> importFromClipboard(context, darkMode, vi));
     }
 
-    private static void addRow(LinearLayout list, Context context, String title, String icon, boolean darkMode, Runnable action) {
-        View row = ZaloUi.row(context, title, ZaloUi.icon(context, icon, darkMode), false, darkMode, null);
+    private static void addRow(LinearLayout list, Context context, SearchIndex.Entry entry, String icon, boolean darkMode, Runnable action) {
+        View row = SearchIndex.row(context, entry, ZaloUi.icon(context, icon, darkMode), false, darkMode, null);
         row.setOnClickListener(view -> {
             try {
                 action.run();
