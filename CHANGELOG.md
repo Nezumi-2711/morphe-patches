@@ -1,3 +1,9 @@
+## [2.0.0-dev.3](https://github.com/Nezumi-2711/morphe-patches/compare/v2.0.0-dev.2...v2.0.0-dev.3) (2026-12-13)
+
+### 🐛 Bug Fixes
+
+* **Zalo:** stop gallery picker hooking its own provider regex ([9fcb234](https://github.com/Nezumi-2711/morphe-patches/commit/9fcb2344183cba1339096d04d2a11935144352b9)), closes [#96](https://github.com/Nezumi-2711/morphe-patches/issues/96)
+
 ## [2.0.0-dev.2](https://github.com/Nezumi-2711/morphe-patches/compare/v2.0.0-dev.1...v2.0.0-dev.2) (2026-12-13)
 
 ### ✨ New Features
