@@ -189,4 +189,8 @@ public final class Hits {
     public static void conversationLabels() {
         NezumiLog.hit(Patch.CONVERSATION_LABELS);
     }
+
+    public static void customGalleryPicker() {
+        NezumiLog.hit(Patch.CUSTOM_GALLERY_PICKER);
+    }
 }

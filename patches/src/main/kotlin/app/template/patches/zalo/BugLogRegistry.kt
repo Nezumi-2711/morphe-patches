@@ -78,6 +78,7 @@ internal object PatchId {
     const val LOCK_CHATS = "lock-chats"
     const val EXPORT_CHAT_HISTORY = "export-chat-history"
     const val CONVERSATION_LABELS = "conversation-labels"
+    const val CUSTOM_GALLERY_PICKER = "custom-gallery-picker"
 }
 
 private class BugLogRegistry {
