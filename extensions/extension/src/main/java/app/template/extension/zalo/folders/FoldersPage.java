@@ -27,7 +27,7 @@ public final class FoldersPage {
     /** The settings row; its note lists the visible tabs. */
     public static View settingsRow(Context context, boolean darkMode, boolean vietnamese) {
         String title = vietnamese ? "Quản lý thư mục" : "Manage folders";
-        View row = ZaloUi.row(context, title, ZaloUi.zdsIcon(context, "tag_horizontal", darkMode), true, darkMode, null);
+        View row = ZaloUi.row(context, title, ZaloUi.icon(context, "tag_horizontal", darkMode), true, darkMode, null);
         TextView label = ZaloUi.rowTitle(row);
         Runnable update = () -> ZaloUi.setRowNote(label, title, summary(context, vietnamese), darkMode);
         update.run();
@@ -99,7 +99,7 @@ public final class FoldersPage {
         spacer.setBackgroundColor(ZaloUi.section(context, darkMode));
         list.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ZaloUi.px(context, 8)));
         View add = ZaloUi.row(context, vietnamese ? "Tạo thư mục mới" : "New folder",
-            ZaloUi.zdsIcon(context, "plus", darkMode), false, darkMode, null);
+            ZaloUi.icon(context, "plus", darkMode), false, darkMode, null);
         add.setOnClickListener(view -> FolderDialogs.create(context, id -> rebuild.run()));
         list.addView(add);
 
@@ -112,7 +112,7 @@ public final class FoldersPage {
         FolderStore store = Folders.load(context);
         String title = FolderGlassBar.label(context, store, id, vietnamese);
         boolean folder = store.isFolder(id);
-        View row = ZaloUi.row(context, title, ZaloUi.zdsIcon(context, folder ? "tag_horizontal" : "chat", darkMode),
+        View row = ZaloUi.row(context, title, ZaloUi.icon(context, folder ? "tag_horizontal" : "chat", darkMode),
             false, darkMode, null);
         LinearLayout content = (LinearLayout) ((ViewGroup) row).getChildAt(0);
         if (FolderStore.ALL.equals(id)) {
@@ -121,7 +121,7 @@ public final class FoldersPage {
         }
         if (folder) {
             ImageView delete = new ImageView(context);
-            delete.setImageDrawable(ZaloUi.zdsIcon(context, "delete", darkMode));
+            delete.setImageDrawable(ZaloUi.icon(context, "delete", darkMode));
             delete.setContentDescription(vietnamese ? "Xóa thư mục" : "Delete folder");
             int padding = ZaloUi.px(context, 8);
             delete.setPadding(padding, padding, padding, padding);
