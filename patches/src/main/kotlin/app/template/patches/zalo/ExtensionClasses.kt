@@ -1,5 +1,7 @@
 package app.template.patches.zalo
 
+import com.android.tools.smali.dexlib2.iface.ClassDef
+
 // Smali descriptors of the extension classes (extensions/extension, package app.template.extension.zalo).
 // Keep these in sync when an extension class moves.
 private const val EXTENSION = "Lapp/template/extension/zalo"
@@ -87,3 +89,9 @@ internal const val EXTENSION_DESCRIPTOR_PREFIX = "$EXTENSION/"
 internal const val SOUND_PROVIDER_CLASS = "app.template.extension.zalo.sound.SoundProvider"
 internal const val DELETE_ALL_MEDIA = "$EXTENSION/deleteall/DeleteAllMedia;"
 internal const val DELETE_ALL_BRIDGE = "$EXTENSION/deleteall/DeleteAllBridge;"
+
+/**
+ * The extension is merged into the dex before patches run, so full-dex scans see it too. Skip it,
+ * or a patch can hook Nezumi's own code.
+ */
+internal fun ClassDef.isExtensionClass() = type.startsWith("Lapp/template/extension/")
