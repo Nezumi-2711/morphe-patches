@@ -187,7 +187,7 @@ public final class SearchIndex {
         add(37, "message_ads", "Ẩn quảng cáo trong Messages", "Hide ads in Messages", NezumiSettingsPage.FEATURE_MESSAGE_ADS, Location.MAIN);
         add(38, "sound_notification", "Âm báo tin nhắn", "Notification sound", NezumiSettingsPage.FEATURE_CUSTOM_SOUNDS, Location.MAIN);
         add(39, "sound_ringtone", "Nhạc chuông cuộc gọi", "Incoming-call ringtone", NezumiSettingsPage.FEATURE_CUSTOM_SOUNDS, Location.MAIN);
-        add(40, "camera_real_photo", "Chụp ảnh thật", "Real photo capture", NezumiSettingsPage.FEATURE_CAMERA_CAPTURE, Location.MAIN);
+        add(40, "camera_real_photo", "Chụp ảnh độ phân giải đầy đủ", "Full-resolution photos", NezumiSettingsPage.FEATURE_CAMERA_CAPTURE, Location.MAIN);
         add(41, "camera_max_quality", "Chụp chất lượng tối đa", "Maximum quality capture", NezumiSettingsPage.FEATURE_CAMERA_CAPTURE, Location.MAIN);
         add(42, "call_background", "Nền đen cho màn hình cuộc gọi", "True-black call screen", NezumiSettingsPage.FEATURE_CALL_BACKGROUND, Location.MAIN);
         add(43, "auto_skin_filter", "Tự bật Mịn da khi gọi video", "Auto skin smoothing in video calls", NezumiSettingsPage.FEATURE_AUTO_SKIN_FILTER, Location.MAIN);

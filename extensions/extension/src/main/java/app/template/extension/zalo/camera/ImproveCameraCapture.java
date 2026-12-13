@@ -10,7 +10,7 @@ import app.template.extension.zalo.shared.ZaloEnv;
  * runtime by the two hooks the patch adds to Zalo's in-app camera:
  *
  * <ul>
- *   <li><b>Real photo capture</b>: Zalo's "use_legacy_approach" camera flag makes the quick camera
+ *   <li><b>Full-resolution photos</b>: Zalo's "use_legacy_approach" camera flag makes the quick camera
  *       snapshot the GL preview instead of calling takePicture(). {@link #useLegacyApproach} turns
  *       the flag off, so Zalo takes a real full-resolution photo.
  *   <li><b>Maximum quality capture</b>: the CameraX engine builds its ImageCapture with

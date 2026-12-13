@@ -141,7 +141,7 @@ public final class NezumiPrefs {
     public static final String TRUE_BLACK_CALL_SCREEN = "true_black_call_screen";
     /** Auto skin smoothing in video calls: turn Zalo's "Mịn da" on when a video call connects; default on. */
     public static final String AUTO_SKIN_FILTER = "auto_skin_filter";
-    /** Improve camera capture quality, "Real photo capture": take a real full-resolution photo instead of a preview snapshot; default on. */
+    /** Improve camera capture quality, "Full-resolution photos": take a real full-resolution photo instead of a preview snapshot; default on. */
     public static final String CAMERA_REAL_PHOTO = "camera_real_photo";
     /** Improve camera capture quality, "Maximum quality capture": CameraX captures with maximize-quality mode; default on. */
     public static final String CAMERA_MAX_QUALITY = "camera_max_quality";

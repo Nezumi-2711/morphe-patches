@@ -409,8 +409,8 @@ public final class NezumiSettingsPage {
             SearchIndex.Entry realPhotoEntry = SearchIndex.of("camera_real_photo");
             String realPhotoLabel = realPhotoEntry.title(vietnamese);
             String realPhotoNote = vietnamese
-                ? "Chụp ảnh độ phân giải đầy đủ thay vì ảnh chụp lại từ khung xem trước"
-                : "Take a real full-resolution photo instead of a snapshot of the preview";
+                ? "Lấy ảnh thật từ camera thay vì chụp lại khung xem trước (ảnh nhỏ, mờ)"
+                : "Take the photo from the camera instead of grabbing the preview frame (small, blurry)";
             View realPhoto = SearchIndex.toggleRow(list, context, realPhotoEntry, "photo",
                 prefs.getBoolean(NezumiPrefs.CAMERA_REAL_PHOTO, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CAMERA_REAL_PHOTO, checked).apply());
