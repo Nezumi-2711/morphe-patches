@@ -121,6 +121,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_AUTO_SKIN_FILTER);
     }
 
+    public static void attachCameraCapture(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CAMERA_CAPTURE);
+    }
+
     public static void attachBugLog(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_BUG_LOG);
     }

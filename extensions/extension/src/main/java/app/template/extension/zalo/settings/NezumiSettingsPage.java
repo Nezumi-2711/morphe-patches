@@ -61,74 +61,75 @@ import app.template.extension.zalo.vault.ZVaultSettings;
 public final class NezumiSettingsPage {
     private NezumiSettingsPage() { }
 
-    static final int FEATURE_REACTION = 1;
+    static final long FEATURE_REACTION = 1L;
 
-    static final int FEATURE_TYPING = 1 << 1;
+    static final long FEATURE_TYPING = 1L << 1;
 
-    static final int FEATURE_READ_RECEIPTS = 1 << 2;
+    static final long FEATURE_READ_RECEIPTS = 1L << 2;
 
-    static final int FEATURE_DELIVERY_RECEIPTS = 1 << 3;
+    static final long FEATURE_DELIVERY_RECEIPTS = 1L << 3;
 
-    static final int FEATURE_MEDIA_BOX = 1 << 4;
+    static final long FEATURE_MEDIA_BOX = 1L << 4;
 
-    static final int FEATURE_BUSINESS_BOX = 1 << 10;
+    static final long FEATURE_BUSINESS_BOX = 1L << 10;
 
-    static final int FEATURE_OA_MESSAGES = 1 << 12;
+    static final long FEATURE_OA_MESSAGES = 1L << 12;
 
-    static final int FEATURE_MESSAGE_ADS = 1 << 13;
+    static final long FEATURE_MESSAGE_ADS = 1L << 13;
 
-    static final int FEATURE_FEED_ADS = 1 << 11;
+    static final long FEATURE_FEED_ADS = 1L << 11;
 
-    static final int FEATURE_RECALLED_MESSAGES = 1 << 8;
+    static final long FEATURE_RECALLED_MESSAGES = 1L << 8;
 
-    static final int FEATURE_ONLINE_STATUS = 1 << 5;
+    static final long FEATURE_ONLINE_STATUS = 1L << 5;
 
-    static final int FEATURE_CUSTOM_FONT = 1 << 6;
+    static final long FEATURE_CUSTOM_FONT = 1L << 6;
 
-    static final int FEATURE_NAVIGATION_TABS = 1 << 7;
+    static final long FEATURE_NAVIGATION_TABS = 1L << 7;
 
-    static final int FEATURE_CUSTOM_SOUNDS = 1 << 9;
+    static final long FEATURE_CUSTOM_SOUNDS = 1L << 9;
 
-    static final int FEATURE_CALL_RECORDING = 1 << 14;
+    static final long FEATURE_CALL_RECORDING = 1L << 14;
 
-    static final int FEATURE_CONVERSATION_PROTECTION = 1 << 15;
+    static final long FEATURE_CONVERSATION_PROTECTION = 1L << 15;
 
-    static final int FEATURE_BUG_LOG = 1 << 16;
+    static final long FEATURE_BUG_LOG = 1L << 16;
 
-    static final int FEATURE_CALL_BACKGROUND = 1 << 17;
+    static final long FEATURE_CALL_BACKGROUND = 1L << 17;
 
-    static final int FEATURE_RICH_TEXT = 1 << 18;
+    static final long FEATURE_RICH_TEXT = 1L << 18;
 
-    static final int FEATURE_MUTE_MENTION_ALL = 1 << 19;
+    static final long FEATURE_MUTE_MENTION_ALL = 1L << 19;
 
-    static final int FEATURE_APP_ICON = 1 << 20;
+    static final long FEATURE_APP_ICON = 1L << 20;
 
-    static final int FEATURE_LIQUID_GLASS_NAV = 1 << 21;
+    static final long FEATURE_LIQUID_GLASS_NAV = 1L << 21;
 
-    static final int FEATURE_VIDEO_ADS = 1 << 22;
+    static final long FEATURE_VIDEO_ADS = 1L << 22;
 
-    static final int FEATURE_ZVAULT = 1 << 23;
+    static final long FEATURE_ZVAULT = 1L << 23;
 
-    static final int FEATURE_ACCENT_COLOR = 1 << 24;
+    static final long FEATURE_ACCENT_COLOR = 1L << 24;
 
-    static final int FEATURE_MESSAGE_INPUT_LINES = 1 << 25;
+    static final long FEATURE_MESSAGE_INPUT_LINES = 1L << 25;
 
-    static final int FEATURE_BACKUP_FREQUENCY = 1 << 26;
+    static final long FEATURE_BACKUP_FREQUENCY = 1L << 26;
 
-    static final int FEATURE_NOTIFICATION_KEYWORD_FILTER = 1 << 27;
+    static final long FEATURE_NOTIFICATION_KEYWORD_FILTER = 1L << 27;
 
-    static final int FEATURE_LOCKED_CHATS = 1 << 28;
+    static final long FEATURE_LOCKED_CHATS = 1L << 28;
 
-    static final int FEATURE_CONVERSATION_LABELS = 1 << 29;
+    static final long FEATURE_CONVERSATION_LABELS = 1L << 29;
 
-    static final int FEATURE_AUTO_SKIN_FILTER = 1 << 30;
-    /** Modern UI; the last free bit. */
-    static final int FEATURE_MODERN_UI = 1 << 31;
+    static final long FEATURE_AUTO_SKIN_FILTER = 1L << 30;
+    static final long FEATURE_CAMERA_CAPTURE = 1L << 32;
+    /** Modern UI (the last bit of an int; the feature mask is a long). */
+    static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
-    private static final int FEATURES_APPEARANCE = FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV
+    private static final long FEATURES_APPEARANCE = FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV
         | FEATURE_MODERN_UI | FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR;
 
-    static void attach(View root, View anchor, int feature) {
+    static void attach(View root, View anchor, long feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
         ViewGroup parent = (ViewGroup) anchor.getParent();
         for (int index = 0; index < parent.getChildCount(); index++) {
@@ -158,11 +159,11 @@ public final class NezumiSettingsPage {
     }
 
     private static final class EntryState {
-        private int features;
+        private long features;
         /** Title of the entry row in Zalo's settings screen, renamed live from the page. */
         private final TextView title;
 
-        private EntryState(int features, TextView title) {
+        private EntryState(long features, TextView title) {
             this.features = features;
             this.title = title;
         }
@@ -170,7 +171,7 @@ public final class NezumiSettingsPage {
 
     private static void show(Context context, boolean darkMode, EntryState state) {
         boolean vietnamese = ZaloEnv.isVietnamese(Patch.CORE, context);
-        int features = state.features;
+        long features = state.features;
         boolean hasChatFeatures = (features & (FEATURE_ONLINE_STATUS | FEATURE_REACTION |
             FEATURE_TYPING | FEATURE_READ_RECEIPTS | FEATURE_DELIVERY_RECEIPTS |
             FEATURE_RECALLED_MESSAGES | FEATURE_CONVERSATION_PROTECTION | FEATURE_RICH_TEXT |
@@ -402,6 +403,25 @@ public final class NezumiSettingsPage {
                 vietnamese ? "Âm báo tin nhắn" : "Notification sound", darkMode, vietnamese);
             addSoundRows(list, context, CustomSounds.RINGTONE, "ringtone",
                 vietnamese ? "Nhạc chuông cuộc gọi" : "Incoming-call ringtone", darkMode, vietnamese);
+        }
+        if ((features & FEATURE_CAMERA_CAPTURE) != 0) {
+            ZaloUi.addGroup(list, context, vietnamese ? "Máy ảnh" : "Camera", darkMode);
+            String realPhotoLabel = vietnamese ? "Chụp ảnh thật" : "Real photo capture";
+            String realPhotoNote = vietnamese
+                ? "Chụp ảnh độ phân giải đầy đủ thay vì ảnh chụp lại từ khung xem trước"
+                : "Take a real full-resolution photo instead of a snapshot of the preview";
+            View realPhoto = ZaloUi.toggleRow(list, context, realPhotoLabel, "photo",
+                prefs.getBoolean(NezumiPrefs.CAMERA_REAL_PHOTO, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CAMERA_REAL_PHOTO, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(realPhoto), realPhotoLabel, realPhotoNote, darkMode);
+            String maxQualityLabel = vietnamese ? "Chụp chất lượng tối đa" : "Maximum quality capture";
+            String maxQualityNote = vietnamese
+                ? "CameraX ưu tiên chất lượng hơn tốc độ chụp"
+                : "CameraX capture prioritises quality over shutter speed";
+            View maxQuality = ZaloUi.toggleRow(list, context, maxQualityLabel, "quality",
+                prefs.getBoolean(NezumiPrefs.CAMERA_MAX_QUALITY, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CAMERA_MAX_QUALITY, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(maxQuality), maxQualityLabel, maxQualityNote, darkMode);
         }
         if ((features & (FEATURE_CALL_RECORDING | FEATURE_CALL_BACKGROUND | FEATURE_AUTO_SKIN_FILTER)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Cuộc gọi" : "Calls", darkMode);
@@ -887,7 +907,7 @@ public final class NezumiSettingsPage {
      * The "Customize appearance" sub-page: navigation, header and appearance rows in one place.
      * Changes are recorded in the caller's flags and applied when Nezumi's Settings closes.
      */
-    private static void showAppearance(Context context, boolean darkMode, boolean vietnamese, int features,
+    private static void showAppearance(Context context, boolean darkMode, boolean vietnamese, long features,
             SharedPreferences prefs, boolean[] navigationTabsChanged, boolean[] liquidGlassChanged) {
         Dialog page = ZaloUi.page(context, vietnamese ? "Giao diện" : "Appearance", darkMode);
         LinearLayout list = page.findViewById(android.R.id.content).findViewWithTag("nezumi-list");

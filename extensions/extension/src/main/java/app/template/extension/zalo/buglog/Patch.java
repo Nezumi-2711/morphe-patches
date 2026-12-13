@@ -65,7 +65,8 @@ public enum Patch {
     EXPORT_CHAT_HISTORY("export-chat-history", "export."),
     CONVERSATION_LABELS("conversation-labels", "labels.", "navigation.LabelGlassBar"),
     CUSTOM_GALLERY_PICKER("custom-gallery-picker", "media.CustomGalleryPicker", "media.GalleryPickerDialog", "media.GallerySelection"),
-    DELETE_ALL_MEDIA("delete-all-media", "deleteall.");
+    DELETE_ALL_MEDIA("delete-all-media", "deleteall."),
+    IMPROVE_CAMERA_CAPTURE_QUALITY("improve-camera-capture-quality", "camera.");
 
     static final String EXTENSION_PACKAGE = "app.template.extension.zalo.";
 
