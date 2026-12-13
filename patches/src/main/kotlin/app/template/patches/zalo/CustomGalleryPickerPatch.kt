@@ -63,10 +63,6 @@ private const val GET_CONTENT_ACTION = "android.intent.action.GET_CONTENT"
 private const val QUICK_PICKER_VIEW = "Lcom/zing/zalo/ui/picker/QuickPickerView;"
 private const val STRING_CONTAINS = "Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z"
 
-// The extension is merged into the dex before these scans run, and its own code holds the same strings
-// (CustomGalleryPicker.providerRegex returns the Google Photos regex): hooking it would make it call itself.
-private fun ClassDef.isExtension() = type.startsWith("Lapp/template/extension/")
-
 private val photosPackageOption = stringOption(
     key = "photosPackage",
     default = "",
@@ -260,7 +256,7 @@ private fun patchResultShape(): MutableMethod {
 private fun patchResultSelection(): MutableMethod {
     var target: ClassDef? = null
     classDefForEach { classDef ->
-        if (classDef.isExtension()) return@classDefForEach
+        if (classDef.isExtensionClass()) return@classDefForEach
         if (classDef.methods.any { it.selectionSendIndex() != null }) {
             if (target != null) throw PatchException("More than one class sends the picked gallery result")
             target = classDef
@@ -316,7 +312,7 @@ private fun patchSelectionPrune(): MutableMethod {
     var target: ClassDef? = null
     var matches = 0
     classDefForEach { classDef ->
-        if (classDef.isExtension()) return@classDefForEach
+        if (classDef.isExtensionClass()) return@classDefForEach
         classDef.methods.filter { it.isSelectionPrune() }.forEach {
             matches++
             target = classDef
@@ -361,7 +357,7 @@ private fun com.android.tools.smali.dexlib2.iface.Method.isSelectionPrune(): Boo
 private fun patchProviderChecks(): List<MutableMethod> {
     val targets = mutableListOf<ClassDef>()
     classDefForEach { classDef ->
-        if (classDef.isExtension()) return@classDefForEach
+        if (classDef.isExtensionClass()) return@classDefForEach
         val holdsProvider = classDef.methods.any { method ->
             method.implementation?.instructions?.any { instruction ->
                 (instruction.opcode == Opcode.CONST_STRING || instruction.opcode == Opcode.CONST_STRING_JUMBO) &&
