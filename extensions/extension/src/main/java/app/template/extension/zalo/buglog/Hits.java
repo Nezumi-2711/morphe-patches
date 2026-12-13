@@ -193,4 +193,8 @@ public final class Hits {
     public static void customGalleryPicker() {
         NezumiLog.hit(Patch.CUSTOM_GALLERY_PICKER);
     }
+
+    public static void deleteAllMedia() {
+        NezumiLog.hit(Patch.DELETE_ALL_MEDIA);
+    }
 }
