@@ -37,10 +37,6 @@ import app.template.extension.zalo.ui.ZaloUi;
  * subtitle white at moments of its own (the subtitle colour setter, typing chips ending), so while the header is
  * active a pre-draw check puts the colours back; buttons are tinted on each layout pass. The header lets go by
  * itself when something else replaces its background (Ub's post-feed or grey paths).
- *
- * <p>Liquid glass (pref {@code modern_ui_header_glass}) is not applied to the chat header yet: the glass view of
- * the main header samples the pager behind it, and the chat list does not scroll behind its bar.
- * TODO: share {@code LiquidGlassNav} with a backdrop of the chat list once the list scrolls under the header.
  */
 public final class ModernChatHeader {
     private ModernChatHeader() { }

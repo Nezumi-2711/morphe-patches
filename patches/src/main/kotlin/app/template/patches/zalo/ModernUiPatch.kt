@@ -34,7 +34,7 @@ private object MessagesListPaddingFingerprint : Fingerprint(
 @Suppress("unused")
 val modernUiPatch = patch(
     name = "Modern UI",
-    description = "Modern reskin of Zalo's UI. Main screen: flat theme header (optional liquid glass), " +
+    description = "Modern reskin of Zalo's UI. Main screen: flat theme header, " +
         "the Zalo wordmark and a search bar that folds away while the list scrolls. " +
         "Chat screen: rounded message bubbles that join along a run, an accent fill with white text for " +
         "sent messages, tighter spacing and a narrower maximum width, the avatar on the last message of a run, " +

@@ -55,8 +55,6 @@ public final class NezumiPrefs {
     public static final String MODERN_UI_HEADER = "modern_ui_header";
     /** Modern chat screen (bubbles); default on. Read when a chat row is bound, so it applies when a chat is (re)opened. */
     public static final String MODERN_UI_CHAT = "modern_ui_chat";
-    /** Liquid glass behind the Modern UI header (shares the liquid_glass_* look); default off. */
-    public static final String MODERN_UI_HEADER_GLASS = "modern_ui_header_glass";
     /*
      * Liquid glass look, edited in the "Customize liquid glass" dialog and applied to live bars
      * without a recreate. Defaults and ranges live in LiquidGlassNav.GlassConfig.
