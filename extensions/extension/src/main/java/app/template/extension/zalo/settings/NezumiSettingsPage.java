@@ -458,6 +458,12 @@ public final class NezumiSettingsPage {
         } catch (RuntimeException | LinkageError failure) {
             NezumiLog.e(Patch.CORE, "NezumiSettingsPage", "updates section failed", failure);
         }
+        // Always present with the page, not gated by a feature bit.
+        try {
+            SettingsBackupUi.addRows(list, context, darkMode, vietnamese);
+        } catch (RuntimeException | LinkageError failure) {
+            NezumiLog.e(Patch.CORE, "NezumiSettingsPage", "backup section failed", failure);
+        }
         if ((features & FEATURE_BUG_LOG) != 0 && NezumiLog.isAvailable()) {
             addBugLogRows(list, context, darkMode, vietnamese);
         }
