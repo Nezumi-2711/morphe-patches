@@ -172,9 +172,7 @@ private fun MutableMethod.locals(): Int {
 @Suppress("unused")
 val deleteAllMediaPatch = patch(
     name = "Delete all media",
-    description = "Adds a Delete all item to the Media Store menu in chat info, per tab (photos & videos, links, " +
-        "files, voice messages), that deletes every item of the tab from the chat for you, in batches, " +
-        "after a confirmation.",
+    description = "Adds a Delete all item to each Media Store tab in chat info that deletes every photo, video, link, file or voice message in it after a confirmation.",
     default = true,
 ) {
     compatibleWith(Compatibility(

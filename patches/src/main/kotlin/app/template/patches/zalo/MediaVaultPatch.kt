@@ -328,9 +328,7 @@ private val vaultJobServicePatch = patch {
 @Suppress("unused")
 val mediaVaultPatch = patch(
     name = "Chat File Keeper",
-    description = "Experimental: this patch is still being tested and may not work correctly yet. " +
-        "Backs up chat photos, videos, voice messages and files, encrypted, to your own S3 server and " +
-        "shows them again in the chat after Zalo deletes them from its servers. Set up in Nezumi Settings.",
+    description = "Experimental. Backs up chat media and files, encrypted, to your own S3 server and shows them again after Zalo deletes them. Requires S3 setup.",
     default = false,
 ) {
     compatibleWith(Compatibility(

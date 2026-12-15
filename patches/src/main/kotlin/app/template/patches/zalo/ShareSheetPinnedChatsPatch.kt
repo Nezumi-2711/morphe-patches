@@ -42,8 +42,7 @@ private object ShareSheetRowsFingerprint : Fingerprint(
 @Suppress("unused")
 val shareSheetPinnedChatsPatch = patch(
     name = "Share sheet pinned chats",
-    description = "Adds a Pinned section at the top of the share and forward sheet with your pinned chats " +
-        "(Zalo's own pins plus chats you pin by hand). Adds a Pin to share sheet switch to chat info.",
+    description = "Adds your pinned chats to the top of the share and forward sheet, plus a Pin to share sheet switch in chat info.",
     default = true,
 ) {
     compatibleWith(Compatibility(

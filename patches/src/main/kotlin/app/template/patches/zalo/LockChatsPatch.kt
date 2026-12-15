@@ -245,9 +245,7 @@ private fun hookAfterSuper(method: MutableMethod, hook: String) {
 @Suppress("unused")
 val lockChatsPatch = patch(
     name = "Lock chats",
-    description = "Lock individual chats behind your fingerprint or screen lock. Locked chats open only after " +
-        "you authenticate, and stay open until you leave the app or turn the screen off (optionally a few " +
-        "minutes longer). Adds a Lock chat row to chat info and a Locked chats list to Nezumi's Settings.",
+    description = "Locks individual chats behind your fingerprint or screen lock, with a Lock chat row in chat info. Locked chats stay open until you leave Zalo.",
     default = true,
 ) {
     compatibleWith(Compatibility(

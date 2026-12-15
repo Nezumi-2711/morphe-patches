@@ -19,8 +19,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 @Suppress("unused")
 val exportChatHistoryPatch = patch(
     name = "Export chat history",
-    description = "Adds an Export chat row to chat info that saves the messages and photos stored on this " +
-        "device as a ZIP file with a chat-style HTML page.",
+    description = "Adds an Export chat row to chat info that saves the messages and photos on this device as a ZIP with a chat-style HTML page.",
     default = true,
 ) {
     compatibleWith(Compatibility(
