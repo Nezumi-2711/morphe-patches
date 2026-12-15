@@ -68,7 +68,8 @@ public enum Patch {
     CUSTOM_GALLERY_PICKER("custom-gallery-picker", "media.CustomGalleryPicker", "media.GalleryPickerDialog", "media.GallerySelection"),
     DELETE_ALL_MEDIA("delete-all-media", "deleteall."),
     IMPROVE_CAMERA_CAPTURE_QUALITY("improve-camera-capture-quality", "camera."),
-    OPEN_DOCUMENTS_IN_APP("open-documents-in-app", "document.");
+    OPEN_DOCUMENTS_IN_APP("open-documents-in-app", "document."),
+    CONVERSATION_NOTES("conversation-notes", "notes.");
 
     static final String EXTENSION_PACKAGE = "app.template.extension.zalo.";
 

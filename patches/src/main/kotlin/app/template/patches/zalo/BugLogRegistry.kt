@@ -83,6 +83,7 @@ internal object PatchId {
     const val IMPROVE_CAMERA_CAPTURE_QUALITY = "improve-camera-capture-quality"
     const val DELETE_ALL_MEDIA = "delete-all-media"
     const val OPEN_DOCUMENTS_IN_APP = "open-documents-in-app"
+    const val CONVERSATION_NOTES = "conversation-notes"
 }
 
 private class BugLogRegistry {
