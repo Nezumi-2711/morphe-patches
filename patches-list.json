@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "2.0.0-dev.3",
+  "version": "2.0.0-dev.4",
   "patches": [
     {
       "name": "AMOLED dark theme",
@@ -1116,6 +1116,33 @@
       "name": "Notification keyword filter",
       "description": "Hides notifications that contain one of your keywords, set in Nezumi Settings. Messages that mention you are still notified.",
       "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Open documents in app",
+      "description": "Opens PDF, text and HTML files from chats in a built-in viewer instead of another app.",
+      "default": true,
       "category": null,
       "compatiblePackages": [
         {
