@@ -39,6 +39,7 @@ public enum Patch {
     HIDE_ADS_IN_MESSAGES("hide-ads-in-messages", "messages.MessagesTab#isMessageAdsHidden"),
     HIDE_DELIVERY_RECEIPTS("hide-delivery-receipts", "chat.ChatOptions#isDeliveryReceiptsHidden"),
     HIDE_FEED_ADS("hide-feed-ads", "feed.FeedAds"),
+    HIDE_FEED_ZALO_VIDEO("hide-feed-zalo-video"),
     HIDE_READ_RECEIPTS("hide-read-receipts", "chat.ChatOptions#isReadReceiptsHidden", "chat.MarkAsRead"),
     HIDE_TEXT_TYPING("hide-text-typing", "chat.ChatOptions#isTypingHidden"),
     HIDE_ZALO_VIDEO_ADS("hide-zalo-video-ads", "video.VideoAds"),

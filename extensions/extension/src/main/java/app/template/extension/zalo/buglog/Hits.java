@@ -94,6 +94,10 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_FEED_ADS);
     }
 
+    public static void hideFeedZaloVideo() {
+        NezumiLog.hit(Patch.HIDE_FEED_ZALO_VIDEO);
+    }
+
     public static void hideReadReceipts() {
         NezumiLog.hit(Patch.HIDE_READ_RECEIPTS);
     }
