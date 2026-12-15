@@ -23,7 +23,7 @@ public final class FeedAds {
         boolean hideAds = NezumiSettings.isApplied("attachFeedAds")
             && NezumiPrefs.bool(context, NezumiPrefs.HIDE_FEED_ADS, false);
         boolean hideVideo = NezumiSettings.isApplied("attachFeedZaloVideo")
-            && NezumiPrefs.bool(context, NezumiPrefs.HIDE_FEED_ZALO_VIDEO, true);
+            && NezumiPrefs.bool(context, NezumiPrefs.HIDE_ZALO_VIDEO_IN_FEED, true);
         if (!hideAds && !hideVideo) return items;
         ArrayList filtered = new ArrayList(items.size());
         for (Object item : items) {

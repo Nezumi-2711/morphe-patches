@@ -320,8 +320,8 @@ public final class NezumiSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_FEED_ADS, checked).apply());
         }
         if ((features & FEATURE_FEED_ZALO_VIDEO) != 0) {
-            SearchIndex.toggleRow(list, context, SearchIndex.of("feed_zalo_video"), "video_ads", prefs.getBoolean(NezumiPrefs.HIDE_FEED_ZALO_VIDEO, true), darkMode,
-                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_FEED_ZALO_VIDEO, checked).apply());
+            SearchIndex.toggleRow(list, context, SearchIndex.of("feed_zalo_video"), "video_ads", prefs.getBoolean(NezumiPrefs.HIDE_ZALO_VIDEO_IN_FEED, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ZALO_VIDEO_IN_FEED, checked).apply());
         }
         if ((features & FEATURE_VIDEO_ADS) != 0) {
             ZaloUi.addGroup(list, context, "Zalo Video", darkMode);

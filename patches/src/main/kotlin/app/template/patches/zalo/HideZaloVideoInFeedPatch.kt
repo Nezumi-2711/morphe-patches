@@ -23,8 +23,8 @@ val hideZaloVideoInFeedPatch = patch(
     extendWith("extensions/extension.mpe")
 
     execute {
-        registerApplied(PatchId.HIDE_FEED_ZALO_VIDEO)
-        registerHooks(PatchId.HIDE_FEED_ZALO_VIDEO, feedFilterMethod)
+        registerApplied(PatchId.HIDE_ZALO_VIDEO_IN_FEED)
+        registerHooks(PatchId.HIDE_ZALO_VIDEO_IN_FEED, feedFilterMethod)
         attachNezumiSettings("attachFeedZaloVideo")
     }
 }
