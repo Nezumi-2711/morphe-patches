@@ -100,7 +100,7 @@ public final class ModernChat {
         Look fresh = new Look();
         fresh.owner = new WeakReference<>(context);
         fresh.at = now;
-        fresh.enabled = NezumiPrefs.bool(context, NezumiPrefs.MODERN_UI_CHAT, true);
+        fresh.enabled = NezumiPrefs.modernUi(context);
         fresh.density = context.getResources().getDisplayMetrics().density;
         fresh.scaledDensity = context.getResources().getDisplayMetrics().scaledDensity;
         if (fresh.enabled) {

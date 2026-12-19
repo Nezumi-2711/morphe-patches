@@ -84,7 +84,7 @@ final class SearchBoxStyle {
         View bar = findBar(view);
         if (bar == null) return;
         Context context = bar.getContext();
-        boolean enabled = NezumiPrefs.bool(context, NezumiPrefs.MODERN_UI_HEADER, true);
+        boolean enabled = NezumiPrefs.modernUi(context);
         int backgroundType = (Integer) bar.getClass().getMethod("getBackgroundType").invoke(bar);
         if (!shouldRestyle(enabled, backgroundType)) return;
         EditText field = findEditText(bar);

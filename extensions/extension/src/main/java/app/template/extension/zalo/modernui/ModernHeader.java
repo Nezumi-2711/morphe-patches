@@ -75,7 +75,7 @@ public final class ModernHeader {
 
     /** Pages built by Nezumi (settings and its sub-pages) take the flat header too while it is on. */
     public static boolean pagesUseFlatHeader(Context context) {
-        return patched && NezumiPrefs.bool(context, NezumiPrefs.MODERN_UI_HEADER, true);
+        return patched && NezumiPrefs.modernUi(context);
     }
 
     /** End of MainTabView.onCreateView; {@code root} is the inflated MainTabFrameLayout. */
@@ -84,7 +84,7 @@ public final class ModernHeader {
             patched = true;
             if (!(root instanceof ViewGroup) || SCREENS.containsKey(root)) return;
             Context context = root.getContext();
-            if (!NezumiPrefs.bool(context, NezumiPrefs.MODERN_UI_HEADER, true)) return;
+            if (!NezumiPrefs.modernUi(context)) return;
             ViewGroup frame = (ViewGroup) root;
             View bar = HeaderViews.directChild(frame, HeaderViews.id(root, "zalo_action_bar"));
             View pager = HeaderViews.directChild(frame, HeaderViews.id(root, "pager"));
@@ -149,7 +149,7 @@ public final class ModernHeader {
         try {
             if (attrs == null) return 0;
             Context context = bar.getContext();
-            if (!NezumiPrefs.bool(context, NezumiPrefs.MODERN_UI_HEADER, true)) return 0;
+            if (!NezumiPrefs.modernUi(context)) return 0;
             if ((Integer) bar.getClass().getMethod("getBackgroundType").invoke(bar) != ZDS_BLUE_BACKGROUND) return 0;
             int actionBarType = (Integer) bar.getClass().getMethod("getActionBarType").invoke(bar);
             String name = actionBarType == ZDS_WEB_TYPE ? "WhiteZdsActionBar.WebType" : "WhiteZdsActionBar.AppType";
