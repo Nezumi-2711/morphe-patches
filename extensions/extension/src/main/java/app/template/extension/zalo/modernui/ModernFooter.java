@@ -87,6 +87,9 @@ public final class ModernFooter {
         final Field binding;
         /** {@code V6}: Zalo's footer text paint, for its typeface (Custom font changes it). */
         final Field stockPaint;
+        /** {@code w5}, {@code x5}: the reaction chip is enabled, and its view state. */
+        final Field chipOn;
+        final Field chip;
         final Field messageId;
         final Field messageTime;
         final Field messageType;
@@ -114,6 +117,8 @@ public final class ModernFooter {
             top = base.getField("J2");
             box = base.getField("K2");
             binding = base.getField("j");
+            chipOn = base.getField("w5");
+            chip = base.getField("x5");
             Field paint = null;
             try {
                 paint = base.getField("V6");
@@ -414,6 +419,24 @@ public final class ModernFooter {
         } catch (Throwable failure) {
             NezumiLog.swallowedOnce(Patch.MODERN_UI, TAG, "footer placement failed", failure);
             return stock;
+        }
+    }
+
+    /**
+     * Right after each {@code H2} read that decides whether the reaction chip's lower half is reserved
+     * ({@code C1} and {@code l1}): stock Zalo reserves it only when {@code H2} (the footer is below the
+     * bubble) is false. A modern row sets {@code H2}, so with a reaction chip the footer would start under the
+     * bubble and be covered by the chip; answering false there pushes the footer below the chip, as stock does.
+     */
+    public static boolean chipH2(View row, boolean stock) {
+        if (!stock) return false;
+        try {
+            if (!isDrawn(row) || !ModernChat.look(row.getContext()).enabled) return true;
+            Rows r = rows(row);
+            return !(r.chipOn.getBoolean(row) && r.chip.get(row) != null);
+        } catch (Throwable failure) {
+            NezumiLog.swallowedOnce(Patch.MODERN_UI, TAG, "chip spacing failed", failure);
+            return true;
         }
     }
 

@@ -129,7 +129,36 @@ internal fun hookFooter(row: List<MutableMethod>): List<MutableMethod> {
         return-void
         """,
     )
-    return listOf(bind, rebind, status, measure, draw)
+    return listOf(bind, rebind, status, measure, draw) + hookChipSpacing(row)
+}
+
+/**
+ * Stock Zalo reserves the lower half of the reaction chip below the bubble (and starts the footer under it) only
+ * when `H2` is false: in `C1` (measure; jadx shows two reads, one per branch, but the bytecode has one) and `l1`
+ * (layout). A modern row sets `H2`, so with a reaction the footer would sit under the bubble, covered by the chip. After each of those reads the
+ * extension answers false when the row is modern and the chip is shown. The field itself is untouched: `H2` also
+ * decides drawing elsewhere. The reads are found by field, so only the methods and counts are pinned.
+ */
+private fun hookChipSpacing(row: List<MutableMethod>): List<MutableMethod> {
+    val measure = row.filter { it.name == "C1" && it.parameterTypes.size == 1 && it.returnType == it.parameterTypes[0].toString() }
+    check(measure.size == 1) { "ChatRow.C1: expected one method, found ${measure.size}" }
+    val layout = row.one("l1", listOf("I", "Z"), "V")
+    for ((method, expected) in listOf(measure.single() to 1, layout to 1)) {
+        val reads = method.instructionList().withIndex().filter { (_, instruction) ->
+            instruction.opcode == Opcode.IGET_BOOLEAN &&
+                fieldOf(instruction)?.let { it.definingClass == CHAT_ROW && it.name == "H2" } == true
+        }
+        check(reads.size == expected) { "ChatRow.${method.name}: expected $expected read of H2, found ${reads.size}" }
+        // Back to front, so the earlier indexes stay valid.
+        for (read in reads.reversed()) {
+            val register = (read.value as OneRegisterInstruction).registerA
+            method.addInstructions(read.index + 1, """
+                invoke-static {p0, v$register}, $MODERN_FOOTER->chipH2(${VIEW}Z)Z
+                move-result v$register
+            """.trimIndent())
+        }
+    }
+    return listOf(measure.single(), layout)
 }
 
 /**
