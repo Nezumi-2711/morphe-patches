@@ -423,6 +423,25 @@ public final class ModernFooter {
     }
 
     /**
+     * {@code ChatRow.l1} stores the reaction control's left edge ({@code ff4.a}) as the bubble's right edge less
+     * its width, so on a short received bubble it overflows left over the avatar. For a received row it is
+     * anchored to the bubble's left edge instead ({@code Q}), so it overflows right; a sent row keeps
+     * {@code stock}. Zalo's touch handling reads the same {@code ff4.a}, so it follows.
+     */
+    public static int chipLeft(View row, int stock) {
+        try {
+            Rows r = rows(row);
+            if (footerLook(row, r) == null) return stock;
+            Object message = r.getMessage.invoke(row);
+            if (message == null || flag(r.sent, message)) return stock;
+            return r.left.getInt(row);
+        } catch (Throwable failure) {
+            NezumiLog.swallowedOnce(Patch.MODERN_UI, TAG, "chip position failed", failure);
+            return stock;
+        }
+    }
+
+    /**
      * Right after each {@code H2} read that decides whether the reaction chip's lower half is reserved
      * ({@code C1} and {@code l1}): stock Zalo reserves it only when {@code H2} (the footer is below the
      * bubble) is false. A modern row sets {@code H2}, so with a reaction chip the footer would start under the
