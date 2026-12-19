@@ -1,3 +1,11 @@
+## [2.0.0-dev.7](https://github.com/Nezumi-2711/morphe-patches/compare/v2.0.0-dev.6...v2.0.0-dev.7) (2026-12-19)
+
+### ✨ New Features
+
+* **Zalo:** Confirm before calling ([2d0f264](https://github.com/Nezumi-2711/morphe-patches/commit/2d0f2648788ec27a147ac055ef4900cc4a795b63)), closes [#102](https://github.com/Nezumi-2711/morphe-patches/issues/102)
+* **Zalo:** Group notifications by conversation ([1d3e9a5](https://github.com/Nezumi-2711/morphe-patches/commit/1d3e9a58f4a56d2f00316126c77b4a49215ca10a)), closes [#103](https://github.com/Nezumi-2711/morphe-patches/issues/103)
+* **Zalo:** Send long text as file ([70b8c9d](https://github.com/Nezumi-2711/morphe-patches/commit/70b8c9d64a258d4cf4d4f9a0969fe342b5fee111)), closes [#101](https://github.com/Nezumi-2711/morphe-patches/issues/101)
+
 ## [2.0.0-dev.6](https://github.com/Nezumi-2711/morphe-patches/compare/v2.0.0-dev.5...v2.0.0-dev.6) (2026-12-19)
 
 ### ✨ New Features
