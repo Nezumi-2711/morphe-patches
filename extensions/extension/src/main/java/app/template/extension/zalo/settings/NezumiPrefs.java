@@ -22,6 +22,8 @@ public final class NezumiPrefs {
     public static final String MESSAGE_INPUT_LINES = "message_input_lines";
     /** Send a text longer than Zalo's per-message limit as a .txt file in 1-1 chats, and raise the composer cap; default on. */
     public static final String SEND_LONG_TEXT_AS_FILE = "send_long_text_as_file";
+    /** Ask before a voice, video or group call is placed; default on. */
+    public static final String CONFIRM_BEFORE_CALLING = "confirm_before_calling";
     public static final String HIDE_MEDIA_BOX = "hide_media_box";
     public static final String HIDE_BUSINESS_BOX = "hide_business_box";
     public static final String HIDE_OA_MESSAGES = "hide_oa_messages";

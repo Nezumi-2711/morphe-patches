@@ -65,6 +65,7 @@ public enum Patch {
     SHARE_SHEET_PINNED_CHATS("share-sheet-pinned-chats", "share."),
     LOCK_CHATS("lock-chats", "lock."),
     EXPORT_CHAT_HISTORY("export-chat-history", "export."),
+    CONFIRM_BEFORE_CALLING("confirm-before-calling", "call.CallConfirm"),
     CONVERSATION_LABELS("conversation-labels", "labels.", "navigation.LabelGlassBar"),
     CUSTOM_GALLERY_PICKER("custom-gallery-picker", "media.CustomGalleryPicker", "media.GalleryPickerDialog", "media.GallerySelection"),
     DELETE_ALL_MEDIA("delete-all-media", "deleteall."),

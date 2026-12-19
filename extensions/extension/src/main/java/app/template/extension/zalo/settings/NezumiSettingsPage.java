@@ -126,6 +126,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_CAMERA_CAPTURE = 1L << 32;
     static final long FEATURE_FEED_ZALO_VIDEO = 1L << 33;
     static final long FEATURE_SEND_LONG_TEXT_AS_FILE = 1L << 34;
+    static final long FEATURE_CONFIRM_BEFORE_CALLING = 1L << 35;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
@@ -448,8 +449,22 @@ public final class NezumiSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CAMERA_MAX_QUALITY, checked).apply());
             ZaloUi.setRowNote(ZaloUi.rowTitle(maxQuality), maxQualityLabel, maxQualityNote, darkMode);
         }
-        if ((features & (FEATURE_CALL_RECORDING | FEATURE_CALL_BACKGROUND | FEATURE_AUTO_SKIN_FILTER)) != 0) {
+        if ((features & (FEATURE_CALL_RECORDING | FEATURE_CALL_BACKGROUND | FEATURE_AUTO_SKIN_FILTER
+            | FEATURE_CONFIRM_BEFORE_CALLING)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Cuộc gọi" : "Calls", darkMode);
+        }
+        if ((features & FEATURE_CONFIRM_BEFORE_CALLING) != 0) {
+            try {
+                SearchIndex.Entry confirmEntry = SearchIndex.of("confirm_before_calling");
+                View confirmCall = SearchIndex.toggleRow(list, context, confirmEntry, "warning",
+                    prefs.getBoolean(NezumiPrefs.CONFIRM_BEFORE_CALLING, true), darkMode,
+                    (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CONFIRM_BEFORE_CALLING, checked).apply());
+                ZaloUi.setRowNote(ZaloUi.rowTitle(confirmCall), confirmEntry.title(vietnamese), vietnamese
+                    ? "Hỏi lại trước khi bắt đầu cuộc gọi thoại, video hoặc nhóm"
+                    : "Ask before starting a voice, video or group call", darkMode);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.CONFIRM_BEFORE_CALLING, "NezumiSettingsPage", "confirm before calling row failed", failure);
+            }
         }
         if ((features & FEATURE_CALL_BACKGROUND) != 0) {
             SearchIndex.Entry callBackgroundEntry = SearchIndex.of("call_background");

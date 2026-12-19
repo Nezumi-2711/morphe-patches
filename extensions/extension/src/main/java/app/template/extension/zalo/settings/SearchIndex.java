@@ -226,6 +226,7 @@ public final class SearchIndex {
         add(77, "bug_export", "Xuất log", "Export log", NezumiSettingsPage.FEATURE_BUG_LOG, Location.MAIN);
         add(78, "bug_clear", "Xóa log", "Clear log", NezumiSettingsPage.FEATURE_BUG_LOG, Location.MAIN);
         add(80, "long_text_as_file", "Gửi tin nhắn dài dưới dạng tệp", "Send long text as file", NezumiSettingsPage.FEATURE_SEND_LONG_TEXT_AS_FILE, Location.MAIN);
+        add(81, "confirm_before_calling", "Xác nhận trước khi gọi", "Confirm before calling", NezumiSettingsPage.FEATURE_CONFIRM_BEFORE_CALLING, Location.MAIN);
         add(79, "feed_zalo_video", "Ẩn Zalo Video trong Nhật ký", "Hide Zalo Video in feed", NezumiSettingsPage.FEATURE_FEED_ZALO_VIDEO, Location.MAIN);
     }
 

@@ -134,6 +134,10 @@ public final class Hits {
         NezumiLog.hit(Patch.SEND_LONG_TEXT_AS_FILE);
     }
 
+    public static void confirmBeforeCalling() {
+        NezumiLog.hit(Patch.CONFIRM_BEFORE_CALLING);
+    }
+
     public static void muteAllNotifications() {
         NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }
