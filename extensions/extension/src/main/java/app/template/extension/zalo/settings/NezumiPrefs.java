@@ -20,6 +20,12 @@ public final class NezumiPrefs {
     public static final String RICH_TEXT_TOOLBAR_OPEN = "rich_text_toolbar_open";
     /** Message input lines before scrolling: 1-25 (clamped), 0 = up to the header; default 4 (Zalo's own). */
     public static final String MESSAGE_INPUT_LINES = "message_input_lines";
+    /** Send a text longer than Zalo's per-message limit as a .txt file in 1-1 chats, and raise the composer cap; default on. */
+    public static final String SEND_LONG_TEXT_AS_FILE = "send_long_text_as_file";
+    /** Ask before a voice, video or group call is placed; default on. */
+    public static final String CONFIRM_BEFORE_CALLING = "confirm_before_calling";
+    /** Give every chat notification its own group instead of one shared "Zalo" bundle; default on. */
+    public static final String GROUP_NOTIFICATIONS_BY_CONVERSATION = "group_notifications_by_conversation";
     public static final String HIDE_MEDIA_BOX = "hide_media_box";
     public static final String HIDE_BUSINESS_BOX = "hide_business_box";
     public static final String HIDE_OA_MESSAGES = "hide_oa_messages";
@@ -36,6 +42,8 @@ public final class NezumiPrefs {
     public static final String NOTIFICATION_KEYWORDS = "notification_keywords";
     public static final String HIDE_MESSAGE_ADS = "hide_message_ads";
     public static final String HIDE_FEED_ADS = "hide_feed_ads";
+    /** Hide the Zalo Video tray in the Newsfeed; default on. */
+    public static final String HIDE_ZALO_VIDEO_IN_FEED = "hide_feed_zalo_video";
     /** Hide Zalo Video ads; default on. */
     public static final String HIDE_ZALO_VIDEO_ADS = "hide_zalo_video_ads";
     public static final String KEEP_RECALLED_MESSAGES = "keep_recalled_messages";
@@ -51,6 +59,13 @@ public final class NezumiPrefs {
     public static final String NAV_TAB_ORDER = "nav_tab_order";
     /** Liquid glass navigation bar; default on. Read when the main screen is created (the Activity is recreated on change). */
     public static final String LIQUID_GLASS_NAV = "liquid_glass_nav";
+    /**
+     * Modern UI, one app-wide switch; default on. Covers the main header, search box, flat sub-page headers
+     * and the chat header, bubbles, footer and composer. Read through {@link #modernUi}.
+     */
+    public static final String MODERN_UI = "modern_ui";
+    private static final String LEGACY_MODERN_UI_HEADER = "modern_ui_header";
+    private static final String LEGACY_MODERN_UI_CHAT = "modern_ui_chat";
     /*
      * Liquid glass look, edited in the "Customize liquid glass" dialog and applied to live bars
      * without a recreate. Defaults and ranges live in LiquidGlassNav.GlassConfig.
@@ -71,12 +86,23 @@ public final class NezumiPrefs {
     public static final String LIQUID_GLASS_DRAG = "liquid_glass_drag";
     /** Lens press depth and drop lift on touch. */
     public static final String LIQUID_GLASS_PRESS = "liquid_glass_press";
-    /** Conversation folders tab bar on the Messages tab; default on. Read when the screen is created (the Activity is recreated on change). */
-    public static final String CONVERSATION_FOLDERS = "conversation_folders";
-    /** Prefix of one account's folders, tab order and hidden tabs (FolderStore format), followed by the account id. */
-    public static final String CONVERSATION_FOLDERS_DATA = "conversation_folders_data:";
+    /** Conversation labels tab bar on the Messages tab; default on. Off shows Zalo's own label bar and filter. */
+    public static final String CONVERSATION_LABELS_TABS = "conversation_labels_tabs";
+    /** Prefix of one account's tab order and hidden tabs (LabelTabStore format), followed by the account id. */
+    public static final String CONVERSATION_LABELS_LAYOUT = "conversation_labels_layout:";
     /** Prefix of one account's last selected Messages tab, followed by the account id. */
+    public static final String CONVERSATION_LABELS_SELECTED = "conversation_labels_selected:";
+    /**
+     * Retired Conversation folders data, kept as it was written and only read (see LegacyFolders): prefix of
+     * one account's custom folders (the old FolderStore format), followed by the account id.
+     */
+    public static final String CONVERSATION_FOLDERS_DATA = "conversation_folders_data:";
+    /** Retired Conversation folders: prefix of one account's last selected tab, followed by the account id. Kept, unused. */
     public static final String CONVERSATION_FOLDERS_SELECTED = "conversation_folders_selected:";
+    /** Prefix of one account's state of moving the old folders to labels ("migrated" or "declined"; unset = pending), followed by the account id. */
+    public static final String LEGACY_FOLDERS_STATE = "conversation_folders_migration:";
+    /** Prefix of one account's old folders already turned into labels (keys, one per line), followed by the account id. Lets a retry redo only the rest. */
+    public static final String LEGACY_FOLDERS_DONE = "conversation_folders_migrated:";
     public static final String CALL_RECORDING = "call_recording_button";
     /** Start recording calls automatically once they connect (1-1 by voice/video child, group by its own child). Independent of the button toggle. */
     public static final String CALL_RECORDING_AUTO = "call_recording_auto";
@@ -126,8 +152,14 @@ public final class NezumiPrefs {
     public static final String TRUE_BLACK_CALL_SCREEN = "true_black_call_screen";
     /** Auto skin smoothing in video calls: turn Zalo's "Mịn da" on when a video call connects; default on. */
     public static final String AUTO_SKIN_FILTER = "auto_skin_filter";
+    /** Improve camera capture quality, "Full-resolution photos": take a real full-resolution photo instead of a preview snapshot; default on. */
+    public static final String CAMERA_REAL_PHOTO = "camera_real_photo";
+    /** Improve camera capture quality, "Maximum quality capture": CameraX captures with maximize-quality mode; default on. */
+    public static final String CAMERA_MAX_QUALITY = "camera_max_quality";
     /** Auto-backup frequency in hours (1, 2, 6 or 12); 0 or absent = Zalo default (no override). Applied as min(server, choice). */
     public static final String BACKUP_FREQUENCY_HOURS = "backup_frequency_hours";
+    /** Gallery app behind the chat picker's gallery button (package name); absent means the patch option, else Google Photos. */
+    public static final String GALLERY_PICKER_PACKAGE = "gallery_picker_package";
     /** "Detailed logging": info and warning lines go to the bug-log file too. Keeps the key of the old on/off toggle. */
     public static final String BUG_LOG_DETAILED = "bug_log_enabled";
     /** "Turn off bug log completely": not even errors and crashes are recorded. */
@@ -149,6 +181,10 @@ public final class NezumiPrefs {
     public static final String STAR_NEXT_DUE = "star_next_due";
     /** Set once the user starred or chose "Don't ask again"; the star prompt never shows again. */
     public static final String STAR_DONE = "star_done";
+    /** Ids (string set) of the What's new entries already shown or skipped; see {@code update.WhatsNew}. */
+    public static final String WHATS_NEW_SEEN = "whats_new_seen";
+    /** The patch-bundle version What's new last ran with; a different one shows its release notes. */
+    public static final String WHATS_NEW_VERSION = "whats_new_version";
     /** Custom name of the Nezumi's Settings entry and page title; absent means the default. See {@link SettingsLabel}. */
     public static final String SETTINGS_LABEL = "settings_label";
     /** Share sheet pinned chats: conversation ids (string set) pinned by hand on top of Zalo's own pins. */
@@ -168,6 +204,31 @@ public final class NezumiPrefs {
     /** Reads a boolean option; a missing context means the option is treated as off. */
     public static boolean bool(Context context, String key, boolean fallback) {
         return context != null && of(context).getBoolean(key, fallback);
+    }
+
+    /**
+     * Whether Modern UI is on. Folds the former separate header and chat options into {@link #MODERN_UI} once:
+     * the merged value is on only when both were on.
+     */
+    public static boolean modernUi(Context context) {
+        if (context == null) return false;
+        SharedPreferences prefs = of(context);
+        boolean hasNew = prefs.contains(MODERN_UI);
+        boolean hasHeader = prefs.contains(LEGACY_MODERN_UI_HEADER);
+        boolean hasChat = prefs.contains(LEGACY_MODERN_UI_CHAT);
+        if (!hasNew && (hasHeader || hasChat)) {
+            boolean merged = mergeModernUi(prefs.getBoolean(LEGACY_MODERN_UI_HEADER, true),
+                prefs.getBoolean(LEGACY_MODERN_UI_CHAT, true));
+            prefs.edit().putBoolean(MODERN_UI, merged).remove(LEGACY_MODERN_UI_HEADER)
+                .remove(LEGACY_MODERN_UI_CHAT).apply();
+            return merged;
+        }
+        return prefs.getBoolean(MODERN_UI, true);
+    }
+
+    /** The merged Modern UI value of the two legacy options: on only when both were on. */
+    static boolean mergeModernUi(boolean header, boolean chat) {
+        return header && chat;
     }
 
     /** Reads an int option; a missing context or a value stored with another type gives {@code fallback}. */

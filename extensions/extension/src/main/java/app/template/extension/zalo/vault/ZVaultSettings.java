@@ -30,6 +30,7 @@ import java.util.Map;
 
 import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
+import app.template.extension.zalo.settings.SearchIndex;
 import app.template.extension.zalo.ui.ZaloForm;
 import app.template.extension.zalo.ui.ZaloUi;
 
@@ -62,8 +63,9 @@ public final class ZVaultSettings {
 
         LinearLayout group = ZaloUi.linkedRows(list, context, dark);
         View[] children = new View[8];
-        String enabledLabel = vi ? "Sao lưu ảnh, video, tệp trong chat" : "Back up chat media";
-        View enabled = ZaloUi.toggleRow(group, context, enabledLabel, "cloud_upload",
+        SearchIndex.Entry enabledEntry = SearchIndex.of("vault_enabled");
+        String enabledLabel = enabledEntry.title(vi);
+        View enabled = SearchIndex.toggleRow(group, context, enabledEntry, "cloud_upload",
             prefs.getBoolean(VaultConfig.ENABLED, false), dark, (button, checked) -> {
                 prefs.edit().putBoolean(VaultConfig.ENABLED, checked).apply();
                 VaultServices.invalidate();
@@ -76,8 +78,9 @@ public final class ZVaultSettings {
             : "End-to-end encrypted, stored on your own S3 server", dark);
 
         // Server.
-        String serverLabel = vi ? "Máy chủ" : "Server";
-        View server = ZaloUi.row(context, serverLabel, ZaloUi.zdsIcon(context, "setting", dark), true, dark, null);
+        SearchIndex.Entry serverEntry = SearchIndex.of("vault_server");
+        String serverLabel = serverEntry.title(vi);
+        View server = SearchIndex.row(context, serverEntry, ZaloUi.icon(context, "server", dark), true, dark, null);
         Runnable serverNote = () -> note(server, serverLabel, VaultConfig.hasCredentials(context)
             ? hostOf(VaultConfig.endpoint(context)) + " · " + VaultConfig.bucket(context)
             : (vi ? "Chưa thiết lập" : "Not set up"), dark, !VaultConfig.hasCredentials(context));
@@ -86,8 +89,9 @@ public final class ZVaultSettings {
         children[0] = server;
 
         // Passphrase.
-        String passLabel = vi ? "Mật khẩu kho" : "Vault passphrase";
-        View pass = ZaloUi.row(context, passLabel, ZaloUi.zdsIcon(context, "lock", dark), true, dark, null);
+        SearchIndex.Entry passEntry = SearchIndex.of("vault_passphrase");
+        String passLabel = passEntry.title(vi);
+        View pass = SearchIndex.row(context, passEntry, ZaloUi.icon(context, "lock", dark), true, dark, null);
         Runnable passNote = () -> {
             boolean ready = VaultConfig.vaultKey(context) != null;
             note(pass, passLabel, ready ? (vi ? "Đã thiết lập" : "Set up")
@@ -113,19 +117,21 @@ public final class ZVaultSettings {
             passphraseDialog(context, dark, vi, passNote);
         });
 
-        String wifiLabel = vi ? "Chỉ sao lưu qua Wi-Fi" : "Wi-Fi only";
-        children[2] = ZaloUi.toggleRow(group, context, wifiLabel, "wifi", VaultConfig.wifiOnly(context), dark,
+        SearchIndex.Entry wifiEntry = SearchIndex.of("vault_wifi");
+        String wifiLabel = wifiEntry.title(vi);
+        children[2] = SearchIndex.toggleRow(group, context, wifiEntry, "wifi", VaultConfig.wifiOnly(context), dark,
             (button, checked) -> prefs.edit().putBoolean(VaultConfig.WIFI_ONLY, checked).apply());
         note(children[2], wifiLabel, vi ? "Dùng 4G nếu chờ quá 3 ngày (2 ngày với tệp ≥ 100 MB)"
             : "Uses mobile data after waiting 3 days (2 days for files of 100 MB or more)", dark);
 
-        children[3] = numberRow(group, context, dark, vi, vi ? "Kích thước tệp tối đa" : "Max file size", "file",
+        children[3] = numberRow(group, context, dark, vi, SearchIndex.of("vault_max_file"), "file",
             VaultConfig.MAX_FILE_MB, VaultConfig.DEFAULT_MAX_FILE_MB, " MB", 1, 2048);
-        children[4] = numberRow(group, context, dark, vi, vi ? "Giới hạn thành viên nhóm" : "Group size limit", "group",
+        children[4] = numberRow(group, context, dark, vi, SearchIndex.of("vault_group_limit"), "group",
             VaultConfig.GROUP_LIMIT, VaultConfig.DEFAULT_GROUP_LIMIT, vi ? " thành viên" : " members", 2, 100000);
 
-        String perChatLabel = vi ? "Tuỳ chỉnh theo hội thoại" : "Per-conversation settings";
-        View perChat = ZaloUi.row(context, perChatLabel, ZaloUi.zdsIcon(context, "hide", dark), true, dark, null);
+        SearchIndex.Entry perChatEntry = SearchIndex.of("vault_per_chat");
+        String perChatLabel = perChatEntry.title(vi);
+        View perChat = SearchIndex.row(context, perChatEntry, ZaloUi.icon(context, "chat_settings", dark), true, dark, null);
         Runnable perChatNote = () -> refreshOverridesNote(context, perChat, perChatLabel, dark, vi);
         perChatNote.run();
         perChat.setOnClickListener(view -> conversationsDialog(context, dark, vi, perChatNote));
@@ -133,8 +139,9 @@ public final class ZVaultSettings {
         children[5] = perChat;
 
         // Status line; 7 taps toggle developer mode.
-        String statusLabel = vi ? "Trạng thái" : "Status";
-        View status = ZaloUi.row(context, statusLabel, ZaloUi.zdsIcon(context, "info_circle", dark), false, dark, null);
+        SearchIndex.Entry statusEntry = SearchIndex.of("vault_status");
+        String statusLabel = statusEntry.title(vi);
+        View status = SearchIndex.row(context, statusEntry, ZaloUi.icon(context, "status", dark), false, dark, null);
         Runnable statusNote = () -> refreshStatus(context, status, statusLabel, dark, vi);
         statusNote.run();
         group.addView(status);
@@ -175,7 +182,7 @@ public final class ZVaultSettings {
     private static void buildDevRows(LinearLayout group, Context context, boolean dark, boolean vi) {
         SharedPreferences prefs = VaultConfig.prefs(context);
         String simulateLabel = vi ? "Giả lập hết hạn sau N phút" : "Simulate rolled after N minutes";
-        View simulate = ZaloUi.row(context, simulateLabel, ZaloUi.zdsIcon(context, "setting", dark), true, dark, null);
+        View simulate = ZaloUi.row(context, simulateLabel, ZaloUi.icon(context, "simulate", dark), true, dark, null);
         Runnable simulateNote = () -> {
             int minutes = prefs.getInt(VaultConfig.SIMULATE_ROLLED_MINUTES, 0);
             note(simulate, simulateLabel, minutes <= 0 ? (vi ? "Tắt" : "Off")
@@ -198,7 +205,7 @@ public final class ZVaultSettings {
         group.addView(simulate);
 
         String deleteLabel = vi ? "Xóa bản cục bộ của tệp đã sao lưu" : "Delete local copy of backed-up media";
-        View delete = ZaloUi.row(context, deleteLabel, ZaloUi.zdsIcon(context, "delete", dark), true, dark, null);
+        View delete = ZaloUi.row(context, deleteLabel, ZaloUi.icon(context, "delete", dark), true, dark, null);
         note(delete, deleteLabel, vi ? "Để thử khôi phục từ kho" : "To test restoring from the vault", dark);
         delete.setOnClickListener(view -> deleteLocalDialog(context, dark, vi));
         group.addView(delete);
@@ -329,7 +336,7 @@ public final class ZVaultSettings {
     /** Red trash icon button (20dp icon, 36dp touch area) for one list entry, with a ripple and a spoken label. */
     private static View removeButton(Context context, boolean dark, boolean vi) {
         ImageView icon = new ImageView(context);
-        android.graphics.drawable.Drawable trash = ZaloUi.zdsIcon(context, "delete", dark);
+        android.graphics.drawable.Drawable trash = ZaloUi.icon(context, "delete", dark);
         if (trash != null) trash.setTint(ERROR_COLOR);
         icon.setImageDrawable(trash);
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -657,7 +664,7 @@ public final class ZVaultSettings {
         LinearLayout notice = new LinearLayout(context);
         notice.setPadding(px(context, 12), px(context, 10), px(context, 12), px(context, 10));
         notice.setBackground(rounded(dark ? 0xFF3A2A14 : 0xFFFFF1DC, 10, context));
-        android.graphics.drawable.Drawable icon = ZaloUi.zdsIcon(context, "warning", dark);
+        android.graphics.drawable.Drawable icon = ZaloUi.icon(context, "warning", dark);
         if (icon != null) {
             icon.setTint(amber);
             android.widget.ImageView image = new android.widget.ImageView(context);
@@ -703,7 +710,7 @@ public final class ZVaultSettings {
             int tint, int iconDp) {
         android.widget.FrameLayout tile = new android.widget.FrameLayout(context);
         tile.setBackground(rounded(fill, radiusDp, context));
-        android.graphics.drawable.Drawable drawable = ZaloUi.zdsIcon(context, icon, dark);
+        android.graphics.drawable.Drawable drawable = ZaloUi.icon(context, icon, dark);
         if (drawable != null) {
             drawable.setTint(tint);
             android.widget.ImageView image = new android.widget.ImageView(context);
@@ -738,7 +745,7 @@ public final class ZVaultSettings {
         if (!last) circle.setStroke(Math.max(1, px(context, 1.5f)), blend(accent, ZaloUi.dialogColor(context, dark), 0.45f));
         android.widget.FrameLayout badge = new android.widget.FrameLayout(context);
         badge.setBackground(circle);
-        android.graphics.drawable.Drawable drawable = ZaloUi.zdsIcon(context, step[0], dark);
+        android.graphics.drawable.Drawable drawable = ZaloUi.icon(context, step[0], dark);
         if (drawable != null) {
             drawable.setTint(last ? 0xFFFFFFFF : accent);
             android.widget.ImageView image = new android.widget.ImageView(context);
@@ -830,10 +837,10 @@ public final class ZVaultSettings {
             Patch.CHAT_FILE_KEEPER, TAG, handler);
     }
 
-    private static View numberRow(LinearLayout group, Context context, boolean dark, boolean vi, String label, String icon,
-            String key, int fallback, String unit, int min, int max) {
-        return ZaloForm.numberRow(group, context, dark, vi, VaultConfig.prefs(context), key, label, icon, fallback, unit,
-            min, max, Patch.CHAT_FILE_KEEPER, TAG);
+    private static View numberRow(LinearLayout group, Context context, boolean dark, boolean vi, SearchIndex.Entry entry,
+            String icon, String key, int fallback, String unit, int min, int max) {
+        return SearchIndex.tag(ZaloForm.numberRow(group, context, dark, vi, VaultConfig.prefs(context), key,
+            entry.title(vi), icon, fallback, unit, min, max, Patch.CHAT_FILE_KEEPER, TAG), entry);
     }
 
     private static Integer parseInt(String raw, int min, int max) {

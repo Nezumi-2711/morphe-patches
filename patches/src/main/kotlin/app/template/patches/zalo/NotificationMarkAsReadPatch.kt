@@ -43,9 +43,7 @@ private object ZaloReceiverHandleFingerprint : Fingerprint(
 @Suppress("unused")
 val notificationMarkAsReadPatch = patch(
     name = "Mark as read from notifications",
-    description = "Adds Mark as read to chat, reaction, message error and missed Zalo call notifications, " +
-        "and Mark all as read when two or more conversations have notifications. " +
-        "Read receipts follow the Hide read receipts setting.",
+    description = "Adds Mark as read to chat, reaction and missed call notifications, and Mark all as read when several conversations have notifications.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -53,7 +51,7 @@ val notificationMarkAsReadPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
     dependsOn(nativeSignaturePatch, hideReadReceiptsPatch)

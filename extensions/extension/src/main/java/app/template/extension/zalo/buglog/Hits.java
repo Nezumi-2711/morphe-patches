@@ -94,6 +94,10 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_FEED_ADS);
     }
 
+    public static void hideZaloVideoInFeed() {
+        NezumiLog.hit(Patch.HIDE_ZALO_VIDEO_IN_FEED);
+    }
+
     public static void hideReadReceipts() {
         NezumiLog.hit(Patch.HIDE_READ_RECEIPTS);
     }
@@ -114,12 +118,28 @@ public final class Hits {
         NezumiLog.hit(Patch.LIQUID_GLASS_NAVIGATION_BAR);
     }
 
+    public static void modernUi() {
+        NezumiLog.hit(Patch.MODERN_UI);
+    }
+
     public static void markAsReadFromNotifications() {
         NezumiLog.hit(Patch.MARK_AS_READ_FROM_NOTIFICATIONS);
     }
 
     public static void messageInputLines() {
         NezumiLog.hit(Patch.MESSAGE_INPUT_LINES);
+    }
+
+    public static void sendLongTextAsFile() {
+        NezumiLog.hit(Patch.SEND_LONG_TEXT_AS_FILE);
+    }
+
+    public static void confirmBeforeCalling() {
+        NezumiLog.hit(Patch.CONFIRM_BEFORE_CALLING);
+    }
+
+    public static void groupNotificationsByConversation() {
+        NezumiLog.hit(Patch.GROUP_NOTIFICATIONS_BY_CONVERSATION);
     }
 
     public static void muteAllNotifications() {
@@ -158,6 +178,10 @@ public final class Hits {
         NezumiLog.hit(Patch.SEND_PHOTOS_IN_ORIGINAL_QUALITY);
     }
 
+    public static void improveCameraCaptureQuality() {
+        NezumiLog.hit(Patch.IMPROVE_CAMERA_CAPTURE_QUALITY);
+    }
+
     public static void unlimitedQuickMessages() {
         NezumiLog.hit(Patch.UNLIMITED_QUICK_MESSAGES);
     }
@@ -182,7 +206,23 @@ public final class Hits {
         NezumiLog.hit(Patch.EXPORT_CHAT_HISTORY);
     }
 
-    public static void conversationFolders() {
-        NezumiLog.hit(Patch.CONVERSATION_FOLDERS);
+    public static void conversationLabels() {
+        NezumiLog.hit(Patch.CONVERSATION_LABELS);
+    }
+
+    public static void customGalleryPicker() {
+        NezumiLog.hit(Patch.CUSTOM_GALLERY_PICKER);
+    }
+
+    public static void deleteAllMedia() {
+        NezumiLog.hit(Patch.DELETE_ALL_MEDIA);
+    }
+
+    public static void openDocumentsInApp() {
+        NezumiLog.hit(Patch.OPEN_DOCUMENTS_IN_APP);
+    }
+
+    public static void conversationNotes() {
+        NezumiLog.hit(Patch.CONVERSATION_NOTES);
     }
 }

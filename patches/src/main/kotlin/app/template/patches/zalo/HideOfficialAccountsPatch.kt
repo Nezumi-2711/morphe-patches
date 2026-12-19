@@ -27,7 +27,7 @@ private object MessagesListFingerprint : Fingerprint(
     ),
 )
 
-// Chat-notification entry (q44.f(ContactProfile, vv3, Z, Z)V). Runs before the canEnterNotificationFlow
+// Chat-notification entry (e94.f(ContactProfile, h04, Z, Z)V). Runs before the canEnterNotificationFlow
 // gate, whose server forceNotify check returns true ahead of the native mute test.
 private object ChatNotificationEntryFingerprint : Fingerprint(
     returnType = "V",
@@ -42,7 +42,7 @@ private object ChatNotificationEntryFingerprint : Fingerprint(
 @Suppress("unused")
 val hideOfficialAccountsPatch = patch(
     name = "Hide OA accounts in Messages",
-    description = "Hide OA accounts in Messages and/or mute their notifications. Both options are configurable in Nezumi Settings.",
+    description = "Hides OA accounts in Messages and/or mutes their notifications.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -50,7 +50,7 @@ val hideOfficialAccountsPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
     dependsOn(nativeSignaturePatch)

@@ -41,7 +41,7 @@ internal object ZaloSettingsFingerprint : Fingerprint(
 @Suppress("unused")
 val chatReactionPickerPatch = patch(
     name = "Chat reaction picker",
-    description = "Allow the enabled chat reaction UI without a matching subscription package.",
+    description = "Enables the chat reaction picker without the matching subscription package.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -49,7 +49,7 @@ val chatReactionPickerPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
     dependsOn(nativeSignaturePatch)

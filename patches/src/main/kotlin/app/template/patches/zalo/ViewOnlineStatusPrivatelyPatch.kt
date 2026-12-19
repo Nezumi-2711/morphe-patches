@@ -74,7 +74,7 @@ private object ChatOnlineListRefresh : Fingerprint(
 @Suppress("unused")
 val viewOnlineStatusPrivatelyPatch = patch(
     name = "View online status privately",
-    description = "Hide your activity and show confirmed current-online status in the individual chat header when available.",
+    description = "Hides your activity status and shows the other person's confirmed online status in the chat header when available.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -82,7 +82,7 @@ val viewOnlineStatusPrivatelyPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
     dependsOn(nativeSignaturePatch)
@@ -96,6 +96,7 @@ val viewOnlineStatusPrivatelyPatch = patch(
         val sharingSetter = OnlineSharingSetter.method
         val incomingMethods = mutableListOf<Pair<app.morphe.patcher.util.proxy.mutableTypes.MutableMethod, Int>>()
         classDefForEach { classDef ->
+            if (classDef.isExtensionClass()) return@classDefForEach
             classDef.methods.filter { it.implementation != null }.forEach { original ->
                 val instructions = original.implementation!!.instructions.toList()
                 val gateIndexes = instructions.indices.filter { index ->
@@ -357,4 +358,4 @@ val viewOnlineStatusPrivatelyPatch = patch(
             response, friendResponse, lastSeen, refresh, chatArguments, subtitleMethod, subtitleSetter)
         attachNezumiSettings("attachOnlineStatus")
     }
-}
+}

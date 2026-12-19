@@ -23,6 +23,8 @@ private const val NEZUMI_LOG_INSTALL = "$NEZUMI_LOG->install(Landroid/content/Co
 /** Adds the Nezumi's Settings entry for the feature behind [methodName] to Zalo's settings screen. */
 internal fun attachNezumiSettings(methodName: String) {
     installNezumiCore()
+    // Which settings rows exist in this build; the search index only lists rows of applied features.
+    bakeAppliedFeature(methodName)
     check(ZaloSettingsFingerprint.matchAll(1..1).size == 1)
     val settings = ZaloSettingsFingerprint.method
     if (settings.implementation!!.instructions.any {
@@ -48,8 +50,8 @@ internal fun attachNezumiSettings(methodName: String) {
 
 /**
  * Once per patching run (the injected call doubles as the marker): bakes the bundle version into
- * `NezumiBuildInfo.version()`, starts the update checker from `MainApplication.attachBaseContext` and
- * adds the browser `<queries>` the page's links need.
+ * `NezumiBuildInfo.version()`, starts the update checker from `MainApplication.attachBaseContext`,
+ * adds the browser `<queries>` the page's links need and the Hugeicons drawables its rows use.
  */
 private fun installNezumiCore() {
     val attach = mainApplicationAttachBaseContext()
@@ -58,9 +60,14 @@ private fun installNezumiCore() {
     }) return
 
     bakeStringStub(NEZUMI_BUILD_INFO, "version", nezumiBundleVersion())
+    bakeStringStub(NEZUMI_BUILD_INFO, "releaseNotes", nezumiReleaseNotes())
     // The page's GitHub/report links and the update dialog open pages through Browser.open.
     // Done here rather than as a dependsOn of every settings-row patch; idempotent like browserQueriesPatch.
     addBrowserQueries()
+    // The Hugeicons the page draws its rows with; same reasoning: once here, not per settings-row patch.
+    addNezumiIcons()
+    // Nezumi's rows in Zalo's own Settings search; skipped as a whole (with a warning) when Zalo's search code differs.
+    installNezumiSearch()
 
     // Right after the super call; after the bug log's install when that is already there, so
     // anything the checker logs at startup goes straight to the log file.
@@ -97,5 +104,10 @@ private fun nezumiBundleVersion(): String = runCatching {
         }
     }
 }.getOrNull() ?: "unknown"
+
+/** This bundle version's release notes (markdown), bundled by the releaseNotes Gradle task; empty when absent. */
+private fun nezumiReleaseNotes(): String = runCatching {
+    NezumiCoreMarker::class.java.getResourceAsStream("/nezumi/release-notes.md")?.use { it.readBytes().toString(Charsets.UTF_8) }
+}.getOrNull().orEmpty()
 
 private object NezumiCoreMarker

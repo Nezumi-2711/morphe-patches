@@ -45,7 +45,7 @@ private val driveCompatibility = Compatibility(
     packageName = "com.zing.zalo",
     apkFileType = ApkFileType.APKM,
     appIconColor = 0x0068FF,
-    targets = listOf(AppTarget(version = "26.11.01")),
+    targets = listOf(AppTarget(version = "26.12.01")),
 )
 
 private object BackupConfiguration : Fingerprint(
@@ -260,7 +260,7 @@ private fun Method.invokes(predicate: (MethodReference) -> Boolean) =
 @Suppress("unused")
 val replaceGoogleServicesMicroGPatch = patch(
     name = "Replace Google services via microG",
-    description = "Use microG for Google Drive photo backup and Google Maps. Requires microG (app.revanced.android.gms).",
+    description = "Uses microG for Google Drive photo backup and Google Maps. Requires microG (app.revanced.android.gms).",
     default = true,
 ) {
     compatibleWith(driveCompatibility)

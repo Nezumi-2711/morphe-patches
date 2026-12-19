@@ -7,14 +7,10 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
-import android.graphics.PorterDuff;
-import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -23,7 +19,6 @@ import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
-import android.util.Base64;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -44,6 +39,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 import app.template.extension.zalo.appearance.AccentColor;
+import app.template.extension.zalo.modernui.ModernHeader;
 import app.template.extension.zalo.appearance.CustomFont;
 import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
@@ -68,7 +64,7 @@ public final class ZaloUi {
 
     private static final int ROW_ICON_KEY = 0x7E4E5A04;
 
-    /** Drawables made by {@link #zdsIcon}: child rows re-tint only these, not swatches or avatars. */
+    /** Drawables made by {@link #icon} and {@link #zdsIcon}: child rows re-tint only these, not swatches or avatars. */
     private static final Set<Drawable> ZDS_ICONS = Collections.synchronizedSet(
         Collections.newSetFromMap(new WeakHashMap<>()));
 
@@ -81,8 +77,6 @@ public final class ZaloUi {
     private static final int DIVIDER = 0xFFE9EAEC;
 
     private static final int SECTION = 0xFFF2F3F5;
-
-    private static final String GEAR_ICON = "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAQAAAD9CzEMAAADgklEQVR42u1Yv09UQRD+7viRozjACCZiYsRSQE2MgEQtjI2ggCgkiv+AdmDhj4LYKWo8FK7wB7HSKFFjY+dJCAhaaRQUC0iMCQGRAiGBxJPPgmFu99493oNgbNwt9u3szJuX2W++2X0B4u+2IP47WDMHQTSgB1OYQg/qV2BHfz2dT2i2Lqb5s/Tr4BqTW+taOsjlT4eDn8zxY5vuErn9aMAGxPECTzGPMwgDAEZwAEHEsBVAGKdxBSEcQxUyMI7H6PO7B1m8b3zpFAe4IM9NBMFmmS1wgD8MzU5m+QvRfaZuk1xPEMyzXkvLhQ8He12M53hIdao476JV4e2gXVQ/8AhbOC7B6OVuS6uUfaI3zhZWc1BmN70dPBfVKsF/EfdwY0qEFLCMJUwnCFaL1TNvFM3JuAsvAMQx5JqjYxjT551J1sugqFG+ZUK+zU/P4IRYnfQOUUgxUmLJi9nGIc5ylkOMsNha2644C/mB6RtR36OSTEYZt9ASZwczdb1CpAPeMM3hRUmrBd3aTMZSQjKmLgrU5kIygdiMeZ0zat6n8ijdWofq9BocddVk2sTrgxYhzynuizU4w6xlmGHWclgDVaR5MWeRecDpoMEihUTWtonsM3NVto5fRHpDZZUWgRx3OuiRpRE2Cecs9iGR11qxPSrSQUOWxyaOiLzb6WBKljYnbfvSroQtabZG3NYu1BiIJGhk3GILODJxJS3gXvQHZexGM/IMjW8yHrTslmZfDVk+mvFSnj86qaLe2KIfQnXmJg9z3bKbfFiDTJJ1qWDaZSjMszQFTI8ym9ms09cnYFpuVYhHqWAKprHVKO69PhKtXXVeq2yal1Mn2hI6zvumipdKFZvU5hyzvcnubQqy63CQ3S2D7JbKbL+fmpyga5uSixjhIGc4w4+8obFf7DtWQtentNaupOB8dys4zkNslYxRxH2n1y9E5akyeclZk7NkfAcAyMA2hDFqVN9EK8AWzOIT4gDeJ1kvU5PblcZqeImTWh1KLa0yrQATbGGNUmLEew/2uWB+npVG1rodvMr91OROj6NjvuvR8Y6/s2kW71mvfZ10+D0rs9/st1zddYLU/X5QwQi7+IAnGCJ4XotRIbdyVGbnCIbYyIfsYsRIy1VcQMKcXu0FxN9lbga3HbIoptfyEphmkTn5aK0vgWCAx/iKk5xkjHUJvvfqgf//Kv65gz/gmFMG8oKg/wAAAABJRU5ErkJggg==";
 
     static int dp(Context context, int value) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value,
@@ -171,6 +165,10 @@ public final class ZaloUi {
 
     private static int headerColor(Context context, boolean darkMode) {
         return darkMode ? attrColor(context, "header_blue_container", HEADER_BLUE) : HEADER_BLUE;
+    }
+
+    private static int flatHeaderColor(Context context, boolean darkMode) {
+        return attrColor(context, "header_white_container", surfaceColor(context, darkMode));
     }
 
     private static int textColor(Context context, boolean darkMode) {
@@ -265,20 +263,6 @@ public final class ZaloUi {
         return wrapper;
     }
 
-    public static Drawable gearIcon(Context context) {
-        try {
-            byte[] bytes = Base64.decode(GEAR_ICON, Base64.DEFAULT);
-            Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
-            if (bitmap == null) throw new IllegalStateException("Invalid icon image");
-            Drawable icon = new BitmapDrawable(context.getResources(), bitmap);
-            icon.setColorFilter(accentColor(false), PorterDuff.Mode.SRC_IN);
-            return icon;
-        } catch (Exception failure) {
-            NezumiLog.swallowedOnce(Patch.CORE, "ZaloUi", "gear icon unavailable, using line icon", failure);
-            return new LineIcon(accentColor(false), 0);
-        }
-    }
-
     public static void addGroup(LinearLayout list, Context context, String title, boolean darkMode) {
         View spacer = new View(context);
         spacer.setBackgroundColor(sectionColor(context, darkMode));
@@ -297,7 +281,7 @@ public final class ZaloUi {
      */
     public static void addGroup(LinearLayout list, Context context, String title, boolean darkMode, String icon,
             String description, Runnable onAction) {
-        Drawable drawable = zdsIcon(context, icon, darkMode);
+        Drawable drawable = icon(context, icon, darkMode);
         if (drawable == null) {
             addGroup(list, context, title, darkMode);
             return;
@@ -334,7 +318,7 @@ public final class ZaloUi {
     /** Settings row with a leading Zalo icon, a label and a trailing Zalo-style switch. */
     public static View toggleRow(LinearLayout list, Context context, String title, String icon, boolean checked,
             boolean darkMode, CompoundButton.OnCheckedChangeListener listener) {
-        return switchRow(list, context, title, zdsIcon(context, icon, darkMode), checked, darkMode, listener);
+        return switchRow(list, context, title, icon(context, icon, darkMode), checked, darkMode, listener);
     }
 
     /**
@@ -393,7 +377,7 @@ public final class ZaloUi {
     /**
      * Restyles a {@link #row} as a dependent row under its parent: the content is indented 58dp so the
      * icon starts where the parent's title starts, the icon shrinks to 20dp with a 14dp gap, and Zalo
-     * icons from {@link #zdsIcon} turn the muted secondary colour (other drawables keep their colours).
+     * icons from {@link #icon} and {@link #zdsIcon} turn the muted secondary colour (other drawables keep their colours).
      * Views that are not rows are left alone.
      */
     private static void styleChildRow(View row, boolean darkMode) {
@@ -542,9 +526,22 @@ public final class ZaloUi {
         return new ZaloToggle(context, darkMode);
     }
 
+    /**
+     * Nezumi's own icon (Hugeicons, bundled as {@code nezumi_ic_<name>} drawables by the Nezumi icons
+     * resource patch), tinted with the accent colour. Null when the drawable is missing: never falls
+     * back to a Zalo icon.
+     */
+    public static Drawable icon(Context context, String name, boolean darkMode) {
+        return tintedIcon(context, "nezumi_ic_" + name, name, darkMode);
+    }
+
+    /** Zalo's own line icon, for the spots where Nezumi injects into Zalo's screens. Null when missing. */
     public static Drawable zdsIcon(Context context, String name, boolean darkMode) {
-        int id = context.getResources().getIdentifier("zds_ic_" + name + "_line_24", "drawable",
-            context.getPackageName());
+        return tintedIcon(context, "zds_ic_" + name + "_line_24", name, darkMode);
+    }
+
+    private static Drawable tintedIcon(Context context, String resource, String name, boolean darkMode) {
+        int id = context.getResources().getIdentifier(resource, "drawable", context.getPackageName());
         if (id == 0) return null;
         try {
             Drawable icon = context.getDrawable(id);
@@ -652,16 +649,18 @@ public final class ZaloUi {
     public static Dialog page(Context context, String title, boolean darkMode) {
         Dialog page = new Dialog(context);
         page.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        // Modern UI: the flat theme header of Zalo's white headers, no accent (as on the main screen).
+        boolean flat = ModernHeader.pagesUseFlatHeader(context);
         // Light mode with a Custom accent color: Zalo's header gradient and its on-header content color.
-        int[] accentHeader = darkMode ? null : accentHeader();
-        int onHeader = accentHeader == null ? 0xFFFFFFFF : accentHeader[2];
+        int[] accentHeader = darkMode || flat ? null : accentHeader();
+        int onHeader = flat ? textColor(context, darkMode) : accentHeader == null ? 0xFFFFFFFF : accentHeader[2];
         LinearLayout screen = new LinearLayout(context);
         screen.setOrientation(LinearLayout.VERTICAL);
         if (accentHeader != null) {
             screen.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[] { accentHeader[0], accentHeader[1] }));
         } else {
-            screen.setBackgroundColor(headerColor(context, darkMode));
+            screen.setBackgroundColor(flat ? flatHeaderColor(context, darkMode) : headerColor(context, darkMode));
         }
         screen.setOnApplyWindowInsetsListener((view, insets) -> {
             view.setPadding(0, insets.getSystemWindowInsetTop(), 0, 0);
@@ -669,11 +668,12 @@ public final class ZaloUi {
         });
         LinearLayout bar = new LinearLayout(context);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        if (accentHeader == null) bar.setBackgroundColor(headerColor(context, darkMode));
+        if (accentHeader == null) {
+            bar.setBackgroundColor(flat ? flatHeaderColor(context, darkMode) : headerColor(context, darkMode));
+        }
         ImageView back = new ImageView(context);
-        int backId = context.getResources().getIdentifier(
-            "zds_ic_arrow_left_line_24", "drawable", context.getPackageName());
-        if (backId != 0) back.setImageResource(backId);
+        Drawable backIcon = icon(context, "arrow_left", darkMode);
+        if (backIcon != null) back.setImageDrawable(backIcon);
         else {
             back.setImageDrawable(new LineIcon(onHeader, 1));
             back.setRotation(180f);
@@ -709,8 +709,8 @@ public final class ZaloUi {
         window.setStatusBarColor(0x00000000);
         int systemUi = (window.getDecorView().getSystemUiVisibility() | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
             | View.SYSTEM_UI_FLAG_LAYOUT_STABLE) & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-        // Dark status bar icons over a light accent header.
-        if (onHeader != 0xFFFFFFFF) systemUi |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+        // Dark status bar icons over a light accent or flat header.
+        if (onHeader != 0xFFFFFFFF && !darkMode) systemUi |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
         window.getDecorView().setSystemUiVisibility(systemUi);
         return page;
     }
@@ -781,7 +781,7 @@ public final class ZaloUi {
         strip.setGravity(Gravity.CENTER_VERTICAL);
         strip.setPadding(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12));
         strip.setBackgroundColor(brand(darkMode ? 0xFF12253F : 0xFFE8F1FF));
-        Drawable icon = zdsIcon(context, "info_circle", darkMode);
+        Drawable icon = icon(context, "info_circle", darkMode);
         if (icon != null) {
             View leading = new View(context);
             leading.setBackground(icon);
@@ -892,6 +892,29 @@ public final class ZaloUi {
                 context.getResources().getDisplayMetrics()));
     }
 
+    /** Clips {@code view} and its children to a rounded rectangle of {@code radiusPx}. */
+    public static void clipRounded(View view, float radiusPx) {
+        view.setClipToOutline(true);
+        view.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(View target, android.graphics.Outline outline) {
+                outline.setRoundRect(0, 0, target.getWidth(), target.getHeight(), radiusPx);
+            }
+        });
+    }
+
+    /** {start, end, on-header} of Zalo's classic header (blue, or the Custom accent gradient), for drawn previews. */
+    public static int[] classicHeader(Context context, boolean darkMode) {
+        int[] accent = darkMode ? null : accentHeader();
+        if (accent != null) return accent;
+        int fill = headerColor(context, darkMode);
+        return new int[] { fill, fill, 0xFFFFFFFF };
+    }
+
+    /** {fill, on-header} of Modern UI's flat header, for drawn previews. */
+    public static int[] flatHeader(Context context, boolean darkMode) {
+        return new int[] { flatHeaderColor(context, darkMode), textColor(context, darkMode) };
+    }
+
     /** {start, end, on-header} of the accented light header, or null for the stock blue header. */
     private static int[] accentHeader() {
         try {
@@ -901,7 +924,7 @@ public final class ZaloUi {
         }
     }
 
-    static int attrColor(Context context, String name, int fallback) {
+    public static int attrColor(Context context, String name, int fallback) {
         int attribute = context.getResources().getIdentifier(name, "attr", context.getPackageName());
         return attribute == 0 ? fallback : themeColor(context, attribute, fallback);
     }

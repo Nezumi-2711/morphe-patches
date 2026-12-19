@@ -14,6 +14,7 @@ import android.widget.Toast;
 
 import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
+import app.template.extension.zalo.settings.SearchIndex;
 import app.template.extension.zalo.ui.ZaloUi;
 
 /** The "App icon" and "App name" rows in Nezumi's Settings and the picker pages they open. */
@@ -40,8 +41,9 @@ public final class AppIconPage {
 
     /** Settings row showing the active preset; opens the picker. */
     public static View settingsRow(Context context, boolean darkMode, boolean vietnamese) {
-        String title = vietnamese ? "Biểu tượng ứng dụng" : "App icon";
-        View row = ZaloUi.row(context, title, ZaloUi.zdsIcon(context, "more_grid", darkMode), true, darkMode, null);
+        SearchIndex.Entry entry = SearchIndex.of("app_icon");
+        String title = entry.title(vietnamese);
+        View row = SearchIndex.row(context, entry, ZaloUi.icon(context, "more_grid", darkMode), true, darkMode, null);
         TextView label = ZaloUi.rowTitle(row);
         Runnable update = () -> {
             ZaloUi.setRowNote(label, title, CustomIcon.NAMES[safeSelected(context)], darkMode);
@@ -53,8 +55,9 @@ public final class AppIconPage {
 
     /** Settings row showing the launcher name in use; opens the name picker. */
     private static View nameRow(Context context, boolean darkMode, boolean vietnamese) {
-        String title = vietnamese ? "Tên ứng dụng" : "App name";
-        View row = ZaloUi.row(context, title, ZaloUi.zdsIcon(context, "edit", darkMode), true, darkMode, null);
+        SearchIndex.Entry entry = SearchIndex.of("app_name");
+        String title = entry.title(vietnamese);
+        View row = SearchIndex.row(context, entry, ZaloUi.icon(context, "edit", darkMode), true, darkMode, null);
         TextView label = ZaloUi.rowTitle(row);
         Runnable update = () -> ZaloUi.setRowNote(label, title, nameLabel(context, safeAltSelected(context)), darkMode);
         update.run();
@@ -110,7 +113,7 @@ public final class AppIconPage {
             }
             int choice = preset;
             Drawable icon = CustomIcon.icon(context, preset);
-            if (icon == null) icon = ZaloUi.zdsIcon(context, "more_grid", darkMode);
+            if (icon == null) icon = ZaloUi.icon(context, "more_grid", darkMode);
             View row = ZaloUi.row(context, CustomIcon.NAMES[preset], icon, false, darkMode, null, 64);
             checks[preset] = decorate(context, row, darkMode);
             row.setOnClickListener(view -> {
@@ -145,7 +148,7 @@ public final class AppIconPage {
             boolean alt = variant == 1;
             String name = nameLabel(context, alt);
             Drawable rowIcon = icon != null && icon.getConstantState() != null
-                ? icon.getConstantState().newDrawable().mutate() : ZaloUi.zdsIcon(context, "edit", darkMode);
+                ? icon.getConstantState().newDrawable().mutate() : ZaloUi.icon(context, "edit", darkMode);
             View row = ZaloUi.row(context, name, rowIcon, false, darkMode, null, 64);
             checks[variant] = decorate(context, row, darkMode);
             row.setOnClickListener(view -> {
@@ -173,7 +176,7 @@ public final class AppIconPage {
         String hint = vietnamese
             ? "Chưa có. Thêm ảnh ở các option \"Custom icon\" của patch Custom app icon and name trong Morphe, rồi patch lại."
             : "Not added. Set the \"Custom icon\" options of the Custom app icon and name patch in Morphe, then patch again.";
-        View row = ZaloUi.row(context, title, ZaloUi.zdsIcon(context, "more_grid", darkMode), false, darkMode, null, 72);
+        View row = ZaloUi.row(context, title, ZaloUi.icon(context, "more_grid", darkMode), false, darkMode, null, 72);
         decorate(context, row, darkMode);
         TextView label = ZaloUi.rowTitle(row);
         ZaloUi.setRowNote(label, title, hint, darkMode);
@@ -187,8 +190,7 @@ public final class AppIconPage {
     /** Enlarges the row's leading icon to launcher-icon size and appends a hidden check mark. */
     private static ImageView decorate(Context context, View row, boolean darkMode) {
         ImageView check = new ImageView(context);
-        int checkId = context.getResources().getIdentifier("zds_ic_check_line_24", "drawable", context.getPackageName());
-        if (checkId != 0) check.setImageResource(checkId);
+        check.setImageDrawable(ZaloUi.icon(context, "check", darkMode));
         check.setImageTintList(ColorStateList.valueOf(ZaloUi.accentColor(darkMode)));
         check.setVisibility(View.INVISIBLE);
         if (!(row instanceof ViewGroup) || ((ViewGroup) row).getChildCount() == 0

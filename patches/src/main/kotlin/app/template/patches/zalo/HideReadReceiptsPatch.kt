@@ -42,9 +42,7 @@ private object ChatDrawerButtonFingerprint : Fingerprint(
 @Suppress("unused")
 val hideReadReceiptsPatch = patch(
     name = "Hide read receipts",
-    description = "Keep outgoing read receipts private while retaining delivery ACKs when enabled in Nezumi Settings. " +
-        "Adds a Mark as read button to the chat toolbar for sending a read receipt on demand; " +
-        "the button can be hidden in Nezumi Settings.",
+    description = "Stops sending read receipts while keeping delivery receipts, and adds a Mark as read button to the chat toolbar to send one on demand.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -52,7 +50,7 @@ val hideReadReceiptsPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
     dependsOn(nativeSignaturePatch)

@@ -22,7 +22,7 @@ private val cloneCompatibility = Compatibility(
         packageName = ORIGINAL_PACKAGE,
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     )
 private val cloneIdentities = linkedMapOf<String, String>()
 private object CloneMainProcess : Fingerprint(
@@ -157,7 +157,7 @@ private val clonePackageResources = patch{
 @Suppress("unused")
 val clonePackagePatch = patch(
     name = "Clone package",
-    description = "Install an ARM64 Zalo clone alongside the original with a custom package and app name. Separate accounts are required.",
+    description = "Installs an ARM64 Zalo clone alongside the original with a custom package and app name. Separate accounts are required.",
     default = false,
 ) {
     compatibleWith(cloneCompatibility)
@@ -212,4 +212,4 @@ val clonePackagePatch = patch(
             }
         }
     }
-}
+}

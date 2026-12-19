@@ -29,7 +29,7 @@ private object MediaBoxListFingerprint : Fingerprint(
 @Suppress("unused")
 val hideMediaBoxPatch = patch(
     name = "Hide Media Box in Messages",
-    description = "Hide the Media Box row in Messages when enabled in Nezumi Settings.",
+    description = "Hides the Media Box row in Messages.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -37,7 +37,7 @@ val hideMediaBoxPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
     dependsOn(nativeSignaturePatch)

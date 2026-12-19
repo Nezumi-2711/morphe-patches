@@ -255,10 +255,7 @@ private fun MutableMethod.registersWrittenBetween(from: Int, until: Int) =
 @Suppress("unused")
 val openLinksExternallyPatch = patch(
     name = "Open links in external browser",
-    description = "Applies Zalo's \"Mở bằng trình duyệt web\" choice (Settings > Privacy > Chọn cách mở link) to all " +
-        "links, including link-preview video cards, feed and comment links, group board/My Cloud links and " +
-        "scanned QR links. Zalo's own links (zalo.me) still open in Zalo. You must select " +
-        "\"Mở bằng trình duyệt web\" in that setting; with the default \"Mở bằng Zalo\" nothing changes.",
+    description = "Applies Zalo's \"Open in web browser\" link setting to all links, including video cards, feed, My Cloud and QR links. That setting must be selected.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -266,7 +263,7 @@ val openLinksExternallyPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
     dependsOn(nativeSignaturePatch, browserQueriesPatch)
@@ -328,6 +325,7 @@ val openLinksExternallyPatch = patch(
         val (cardType, cardInfoType) = OaVideoPlaylistFingerprint.originalMethod.parameterTypes.map { it.toString() }
         val cardTaps = mutableListOf<Pair<MutableMethod, Int>>()
         classDefForEach { classDef ->
+            if (classDef.isExtensionClass()) return@classDefForEach
             classDef.methods.filter { it.implementation != null }.forEach { original ->
                 original.implementation!!.instructions.forEachIndexed { index, instruction ->
                     val ref = instruction.methodRef ?: return@forEachIndexed

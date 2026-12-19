@@ -23,7 +23,7 @@ public enum Patch {
     BUG_LOG("bug-log", "buglog."),
     BYPASS_CONVERSATION_PROTECTION("bypass-conversation-protection", "chat.ChatOptions#isConversationProtectionBypassed"),
     CALL_RECORDING("call-recording", "call."),
-    CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES("chat-heads-instead-of-android-bubbles", "chat.ChatHeadAction"),
+    CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES("chat-heads-instead-of-android-bubbles", "chat.ChatHeadAction", "chat.MiniChatTheme", "chat.MiniChatKeyboard"),
     CHAT_REACTION_PICKER("chat-reaction-picker", "chat.ChatOptions#isReactionEnabled"),
     CLONE_PACKAGE("clone-package"),
     CUSTOM_ACCENT_COLOR("custom-accent-color", "appearance.AccentColor", "appearance.AccentPalette",
@@ -39,6 +39,7 @@ public enum Patch {
     HIDE_ADS_IN_MESSAGES("hide-ads-in-messages", "messages.MessagesTab#isMessageAdsHidden"),
     HIDE_DELIVERY_RECEIPTS("hide-delivery-receipts", "chat.ChatOptions#isDeliveryReceiptsHidden"),
     HIDE_FEED_ADS("hide-feed-ads", "feed.FeedAds"),
+    HIDE_ZALO_VIDEO_IN_FEED("hide-zalo-video-in-feed"),
     HIDE_READ_RECEIPTS("hide-read-receipts", "chat.ChatOptions#isReadReceiptsHidden", "chat.MarkAsRead"),
     HIDE_TEXT_TYPING("hide-text-typing", "chat.ChatOptions#isTypingHidden"),
     HIDE_ZALO_VIDEO_ADS("hide-zalo-video-ads", "video.VideoAds"),
@@ -46,6 +47,7 @@ public enum Patch {
     LIQUID_GLASS_NAVIGATION_BAR("liquid-glass-navigation-bar", "navigation.LiquidGlassNav", "navigation.liquidglass."),
     MARK_AS_READ_FROM_NOTIFICATIONS("mark-as-read-from-notifications", "chat.NotificationMarkAsRead"),
     MESSAGE_INPUT_LINES("message-input-lines", "chat.MessageInputLines"),
+    MODERN_UI("modern-ui", "modernui."),
     MUTE_ALL_NOTIFICATIONS("mute-all-notifications", "chat.MuteMentionAll"),
     NATIVE_SIGNATURE_FIX("native-signature-fix"),
     NOTIFICATION_KEYWORD_FILTER("notification-keyword-filter", "chat.NotificationKeywordFilter",
@@ -55,6 +57,7 @@ public enum Patch {
     REPLACE_GOOGLE_SERVICES_VIA_MICROG("replace-google-services-via-microg", "backup."),
     RICH_TEXT_FORMATTING("rich-text-formatting", "chat.richtext.", "chat.ChatOptions#isRichTextEnabled"),
     SAVE_MEDIA("save-media", "media."),
+    SEND_LONG_TEXT_AS_FILE("send-long-text-as-file", "chat.LongTextFile"),
     SEND_PHOTOS_IN_ORIGINAL_QUALITY("send-photos-in-original-quality"),
     UNLIMITED_QUICK_MESSAGES("unlimited-quick-messages", "quickmessage."),
     VIEW_ONLINE_STATUS_PRIVATELY("view-online-status-privately", "chat.OnlineStatus"),
@@ -62,7 +65,14 @@ public enum Patch {
     SHARE_SHEET_PINNED_CHATS("share-sheet-pinned-chats", "share."),
     LOCK_CHATS("lock-chats", "lock."),
     EXPORT_CHAT_HISTORY("export-chat-history", "export."),
-    CONVERSATION_FOLDERS("conversation-folders", "folders.", "navigation.FolderGlassBar");
+    CONFIRM_BEFORE_CALLING("confirm-before-calling", "call.CallConfirm"),
+    CONVERSATION_LABELS("conversation-labels", "labels.", "navigation.LabelGlassBar"),
+    CUSTOM_GALLERY_PICKER("custom-gallery-picker", "media.CustomGalleryPicker", "media.GalleryPickerDialog", "media.GallerySelection"),
+    DELETE_ALL_MEDIA("delete-all-media", "deleteall."),
+    IMPROVE_CAMERA_CAPTURE_QUALITY("improve-camera-capture-quality", "camera."),
+    OPEN_DOCUMENTS_IN_APP("open-documents-in-app", "document."),
+    GROUP_NOTIFICATIONS_BY_CONVERSATION("group-notifications-by-conversation", "chat.GroupNotifications"),
+    CONVERSATION_NOTES("conversation-notes", "notes.");
 
     static final String EXTENSION_PACKAGE = "app.template.extension.zalo.";
 

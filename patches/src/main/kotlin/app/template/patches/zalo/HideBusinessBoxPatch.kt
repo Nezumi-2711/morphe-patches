@@ -31,7 +31,7 @@ private object BusinessBoxListFingerprint : Fingerprint(
 @Suppress("unused")
 val hideBusinessBoxPatch = patch(
     name = "Hide Business Box in Messages",
-    description = "Hide the Business Box row in Messages when enabled in Nezumi Settings.",
+    description = "Hides the Business Box row in Messages.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -39,7 +39,7 @@ val hideBusinessBoxPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
     dependsOn(nativeSignaturePatch)
@@ -102,4 +102,4 @@ val hideBusinessBoxPatch = patch(
         registerHooks(PatchId.HIDE_BUSINESS_BOX_IN_MESSAGES, method)
         attachNezumiSettings("attachBusinessBox")
     }
-}
+}

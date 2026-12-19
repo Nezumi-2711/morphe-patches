@@ -193,11 +193,13 @@ private fun MutableMethod.deadAt(start: Int, registers: Set<Int>): String? {
     return null
 }
 
+/** Null when none of [registers] is read before being written from [start] on (see [deadAt]). */
+internal fun MutableMethod.registerDeadAt(start: Int, registers: Set<Int>): String? = deadAt(start, registers)
+
 @Suppress("unused")
 val notificationKeywordFilterPatch = patch(
     name = "Notification keyword filter",
-    description = "Hides notifications whose content contains one of your keywords. Messages that mention you " +
-        "are still notified. Keywords are set in Nezumi Settings.",
+    description = "Hides notifications that contain one of your keywords, set in Nezumi Settings. Messages that mention you are still notified.",
     default = false,
 ) {
     compatibleWith(Compatibility(
@@ -205,7 +207,7 @@ val notificationKeywordFilterPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
     dependsOn(nativeSignaturePatch)

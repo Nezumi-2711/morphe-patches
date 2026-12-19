@@ -28,7 +28,7 @@ private object DeliveryAckFingerprint : Fingerprint(
 @Suppress("unused")
 val hideDeliveryReceiptsPatch = patch(
     name = "Hide delivery receipts",
-    description = "Suppress outgoing message delivery ACKs when enabled in Nezumi Settings.",
+    description = "Stops sending delivery receipts for received messages.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -36,7 +36,7 @@ val hideDeliveryReceiptsPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
     dependsOn(nativeSignaturePatch)

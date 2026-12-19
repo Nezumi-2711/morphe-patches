@@ -102,7 +102,7 @@ private val amoledCompatibility = Compatibility(
     packageName = "com.zing.zalo",
     apkFileType = ApkFileType.APKM,
     appIconColor = 0x0068FF,
-    targets = listOf(AppTarget(version = "26.11.01")),
+    targets = listOf(AppTarget(version = "26.12.01")),
 )
 
 private val amoledThemeResourcePatch = patch{
@@ -194,7 +194,7 @@ private object GroupCallOnCreateFingerprint : Fingerprint(
 @Suppress("unused")
 val amoledThemePatch = patch(
     name = "AMOLED dark theme",
-    description = "Use true-black backgrounds in Zalo's dark mode, with slightly lifted popups, sheets and chat bubbles, and a dimmed call screen that can be made true black in Nezumi's Settings.",
+    description = "Uses true-black backgrounds in Zalo's dark mode, with slightly lifted popups, sheets and chat bubbles.",
     default = false,
 ) {
     compatibleWith(amoledCompatibility)

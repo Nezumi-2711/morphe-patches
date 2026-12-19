@@ -56,7 +56,7 @@ private object ZaloFontStartupFingerprint : Fingerprint(
 @Suppress("unused")
 val customFontPatch = patch(
     name = "Custom font",
-    description = "Choose a font in Nezumi's Settings for Zalo's text, chat messages, info card, options, and contacts.",
+    description = "Changes the font of Zalo's text, chat messages, info card, options and contacts.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -64,7 +64,7 @@ val customFontPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
     dependsOn(nativeSignaturePatch)

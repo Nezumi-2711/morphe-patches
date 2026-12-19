@@ -37,7 +37,7 @@ private object NotificationChannelBuilderFingerprint : Fingerprint(
     parameters = listOf("Landroid/content/Context;", "Ljava/lang/String;"),
     filters = listOf(methodCall(definingClass = "Landroid/app/Notification\$Builder;", name = "<init>")),
     // The extension's own CustomSounds.notificationBuilder has the same shape.
-    custom = { _, classDef -> !classDef.type.startsWith("Lapp/template/extension/") },
+    custom = { _, classDef -> !classDef.isExtensionClass() },
 )
 
 private object IncomingRingtoneFingerprint : Fingerprint(
@@ -69,7 +69,7 @@ private object OneShotNotificationFingerprint : Fingerprint(
 @Suppress("unused")
 val customSoundsPatch = patch(
     name = "Custom sounds",
-    description = "Choose custom notification and incoming-call sounds in Nezumi's Settings.",
+    description = "Sets custom notification and incoming-call sounds.",
     default = true,
 ) {
     compatibleWith(Compatibility(
@@ -77,7 +77,7 @@ val customSoundsPatch = patch(
         packageName = "com.zing.zalo",
         apkFileType = ApkFileType.APKM,
         appIconColor = 0x0068FF,
-        targets = listOf(AppTarget(version = "26.11.01")),
+        targets = listOf(AppTarget(version = "26.12.01")),
     ))
     dependsOn(nativeSignaturePatch, soundProviderPatch)
     extendWith("extensions/extension.mpe")
