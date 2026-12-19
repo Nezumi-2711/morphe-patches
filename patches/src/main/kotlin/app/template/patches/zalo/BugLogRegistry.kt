@@ -80,6 +80,7 @@ internal object PatchId {
     const val LOCK_CHATS = "lock-chats"
     const val EXPORT_CHAT_HISTORY = "export-chat-history"
     const val CONFIRM_BEFORE_CALLING = "confirm-before-calling"
+    const val GROUP_NOTIFICATIONS_BY_CONVERSATION = "group-notifications-by-conversation"
     const val CONVERSATION_LABELS = "conversation-labels"
     const val CUSTOM_GALLERY_PICKER = "custom-gallery-picker"
     const val IMPROVE_CAMERA_CAPTURE_QUALITY = "improve-camera-capture-quality"

@@ -138,6 +138,10 @@ public final class Hits {
         NezumiLog.hit(Patch.CONFIRM_BEFORE_CALLING);
     }
 
+    public static void groupNotificationsByConversation() {
+        NezumiLog.hit(Patch.GROUP_NOTIFICATIONS_BY_CONVERSATION);
+    }
+
     public static void muteAllNotifications() {
         NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }

@@ -127,6 +127,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_FEED_ZALO_VIDEO = 1L << 33;
     static final long FEATURE_SEND_LONG_TEXT_AS_FILE = 1L << 34;
     static final long FEATURE_CONFIRM_BEFORE_CALLING = 1L << 35;
+    static final long FEATURE_GROUP_NOTIFICATIONS = 1L << 36;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
@@ -345,7 +346,8 @@ public final class NezumiSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ZALO_VIDEO_ADS, checked).apply());
         }
         if ((features & (FEATURE_MEDIA_BOX | FEATURE_BUSINESS_BOX | FEATURE_OA_MESSAGES | FEATURE_MESSAGE_ADS
-                | FEATURE_MUTE_MENTION_ALL | FEATURE_NOTIFICATION_KEYWORD_FILTER | FEATURE_CONVERSATION_LABELS)) != 0) {
+                | FEATURE_MUTE_MENTION_ALL | FEATURE_NOTIFICATION_KEYWORD_FILTER | FEATURE_CONVERSATION_LABELS
+                | FEATURE_GROUP_NOTIFICATIONS)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Hội thoại" : "Conversation", darkMode);
         }
         if ((features & FEATURE_CONVERSATION_LABELS) != 0) {
@@ -406,6 +408,19 @@ public final class NezumiSettingsPage {
                 MuteMentionAll.isEnabledGlobally(context), darkMode,
                 (button, checked) -> MuteMentionAll.setEnabledGlobally(context, checked));
             ZaloUi.setRowNote(ZaloUi.rowTitle(muteAll), muteAllLabel, muteAllNote, darkMode);
+        }
+        if ((features & FEATURE_GROUP_NOTIFICATIONS) != 0) {
+            try {
+                SearchIndex.Entry groupEntry = SearchIndex.of("group_notifications");
+                View groupRow = SearchIndex.toggleRow(list, context, groupEntry, "notif",
+                    prefs.getBoolean(NezumiPrefs.GROUP_NOTIFICATIONS_BY_CONVERSATION, true), darkMode,
+                    (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.GROUP_NOTIFICATIONS_BY_CONVERSATION, checked).apply());
+                ZaloUi.setRowNote(ZaloUi.rowTitle(groupRow), groupEntry.title(vietnamese), vietnamese
+                    ? "Mỗi cuộc trò chuyện hiện thành một thông báo riêng thay vì gộp chung thành \"Zalo\""
+                    : "Shows each conversation as its own notification instead of one \"Zalo\" bundle", darkMode);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.GROUP_NOTIFICATIONS_BY_CONVERSATION, "NezumiSettingsPage", "group notifications row failed", failure);
+            }
         }
         if ((features & FEATURE_NOTIFICATION_KEYWORD_FILTER) != 0) {
             try {
