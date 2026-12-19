@@ -125,6 +125,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_AUTO_SKIN_FILTER = 1L << 30;
     static final long FEATURE_CAMERA_CAPTURE = 1L << 32;
     static final long FEATURE_FEED_ZALO_VIDEO = 1L << 33;
+    static final long FEATURE_SEND_LONG_TEXT_AS_FILE = 1L << 34;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
@@ -188,7 +189,7 @@ public final class NezumiSettingsPage {
         boolean hasChatFeatures = (features & (FEATURE_ONLINE_STATUS | FEATURE_REACTION |
             FEATURE_TYPING | FEATURE_READ_RECEIPTS | FEATURE_DELIVERY_RECEIPTS |
             FEATURE_RECALLED_MESSAGES | FEATURE_CONVERSATION_PROTECTION | FEATURE_RICH_TEXT |
-            FEATURE_MESSAGE_INPUT_LINES)) != 0;
+            FEATURE_MESSAGE_INPUT_LINES | FEATURE_SEND_LONG_TEXT_AS_FILE)) != 0;
         SharedPreferences prefs = NezumiPrefs.of(context);
         if ((features & FEATURE_CUSTOM_FONT) != 0) CustomFont.trackForRestart(context);
         if ((features & FEATURE_ACCENT_COLOR) != 0) AccentColor.trackForRestart(context);
@@ -295,6 +296,20 @@ public final class NezumiSettingsPage {
                 prefs.getBoolean(NezumiPrefs.RICH_TEXT, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.RICH_TEXT, checked).apply());
             ZaloUi.setRowNote(ZaloUi.rowTitle(richText), richTextLabel, richTextNote, darkMode);
+        }
+        if ((features & FEATURE_SEND_LONG_TEXT_AS_FILE) != 0) {
+            try {
+                SearchIndex.Entry longTextEntry = SearchIndex.of("long_text_as_file");
+                View longText = SearchIndex.toggleRow(list, context, longTextEntry, "file",
+                    prefs.getBoolean(NezumiPrefs.SEND_LONG_TEXT_AS_FILE, true), darkMode,
+                    (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.SEND_LONG_TEXT_AS_FILE, checked).apply());
+                ZaloUi.setRowNote(ZaloUi.rowTitle(longText), longTextEntry.title(vietnamese), vietnamese
+                    ? "Tin nhắn 1-1 dài hơn giới hạn của Zalo được gửi dưới dạng tệp .txt thay vì bị tách thành nhiều tin. Nâng giới hạn ô nhập lên 100000 ký tự."
+                    : "A 1-1 message longer than Zalo's limit is sent as a .txt file instead of being split into many messages. Raises the input limit to 100000 characters.",
+                    darkMode);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.SEND_LONG_TEXT_AS_FILE, "NezumiSettingsPage", "send long text as file row failed", failure);
+            }
         }
         if ((features & FEATURE_MESSAGE_INPUT_LINES) != 0) {
             try {

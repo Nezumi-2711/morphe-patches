@@ -57,6 +57,7 @@ public enum Patch {
     REPLACE_GOOGLE_SERVICES_VIA_MICROG("replace-google-services-via-microg", "backup."),
     RICH_TEXT_FORMATTING("rich-text-formatting", "chat.richtext.", "chat.ChatOptions#isRichTextEnabled"),
     SAVE_MEDIA("save-media", "media."),
+    SEND_LONG_TEXT_AS_FILE("send-long-text-as-file", "chat.LongTextFile"),
     SEND_PHOTOS_IN_ORIGINAL_QUALITY("send-photos-in-original-quality"),
     UNLIMITED_QUICK_MESSAGES("unlimited-quick-messages", "quickmessage."),
     VIEW_ONLINE_STATUS_PRIVATELY("view-online-status-privately", "chat.OnlineStatus"),

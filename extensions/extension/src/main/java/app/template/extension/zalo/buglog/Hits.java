@@ -130,6 +130,10 @@ public final class Hits {
         NezumiLog.hit(Patch.MESSAGE_INPUT_LINES);
     }
 
+    public static void sendLongTextAsFile() {
+        NezumiLog.hit(Patch.SEND_LONG_TEXT_AS_FILE);
+    }
+
     public static void muteAllNotifications() {
         NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }

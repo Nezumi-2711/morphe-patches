@@ -71,6 +71,7 @@ internal object PatchId {
     const val REPLACE_GOOGLE_SERVICES_VIA_MICROG = "replace-google-services-via-microg"
     const val RICH_TEXT_FORMATTING = "rich-text-formatting"
     const val SAVE_MEDIA = "save-media"
+    const val SEND_LONG_TEXT_AS_FILE = "send-long-text-as-file"
     const val SEND_PHOTOS_IN_ORIGINAL_QUALITY = "send-photos-in-original-quality"
     const val UNLIMITED_QUICK_MESSAGES = "unlimited-quick-messages"
     const val VIEW_ONLINE_STATUS_PRIVATELY = "view-online-status-privately"
