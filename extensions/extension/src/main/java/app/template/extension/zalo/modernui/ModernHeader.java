@@ -29,6 +29,8 @@ import app.template.extension.zalo.ui.ZaloUi;
  *   <li>{@link #pagerHeight} in MainTabFrameLayout.onMeasure (through {@link MainScreen}): the
  *   pager gets the action bar height back and is shifted up by it, so content can scroll behind the
  *   header; each page is padded down by the header height instead.</li>
+ *   <li>{@link #restyleSearchBox} at the end of SearchSettingView.f6: the Settings search box built in
+ *   code for a blue header takes the white header's colors ({@link SearchBoxStyle}).</li>
  *   <li>{@link #defaultLightStatusBar} where the launcher picks the default status bar icons
  *   (through {@link MainScreen}): dark icons over the light header.</li>
  * </ul>
@@ -181,6 +183,19 @@ public final class ModernHeader {
             }
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(Patch.MODERN_UI, TAG, "sub-screen header buttons failed", failure);
+        }
+    }
+
+    /**
+     * End of SearchSettingView.f6 (the Settings search screen builds its white-on-blue search box in code
+     * after the header was restyled white): recolors the box for the white header. {@code view} is the
+     * SearchSettingView.
+     */
+    public static void restyleSearchBox(Object view) {
+        try {
+            SearchBoxStyle.restyle(view);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            NezumiLog.swallowedOnce(Patch.MODERN_UI, TAG, "settings search box style failed", failure);
         }
     }
 
