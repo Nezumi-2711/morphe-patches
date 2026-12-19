@@ -12,6 +12,7 @@ import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 
 private const val CHAT_ROW = "Lcom/zing/zalo/ui/chat/chatrow/ChatRow;"
 private const val VIEW = "Landroid/view/View;"
@@ -129,7 +130,7 @@ internal fun hookFooter(row: List<MutableMethod>): List<MutableMethod> {
         return-void
         """,
     )
-    return listOf(bind, rebind, status, measure, draw) + hookChipSpacing(row)
+    return listOf(bind, rebind, status, measure, draw) + hookChipSpacing(row) + hookQuickReact(row)
 }
 
 /**
@@ -138,6 +139,11 @@ internal fun hookFooter(row: List<MutableMethod>): List<MutableMethod> {
  * (layout). A modern row sets `H2`, so with a reaction the footer would sit under the bubble, covered by the chip. After each of those reads the
  * extension answers false when the row is modern and the chip is shown. The field itself is untouched: `H2` also
  * decides drawing elsewhere. The reads are found by field, so only the methods and counts are pinned.
+ *
+ * `C1` also reads `w5` (the row can be reacted to) once: when it is true the row reserves the chip's height
+ * (`y`), 14dp under the bubble (the `H2` part) and 5dp, and `l1` places the chip and the footer around it. The
+ * extension answers false for a modern row without reactions, so such a row reserves nothing: `y` stays 0, which
+ * also makes `l1` skip the chip. `w5` itself is untouched (touch handling reads it).
  */
 private fun hookChipSpacing(row: List<MutableMethod>): List<MutableMethod> {
     val measure = row.filter { it.name == "C1" && it.parameterTypes.size == 1 && it.returnType == it.parameterTypes[0].toString() }
@@ -158,7 +164,67 @@ private fun hookChipSpacing(row: List<MutableMethod>): List<MutableMethod> {
             """.trimIndent())
         }
     }
+
+    // C1: the single read of w5 (after the H2 hook, whose reads come later in the method, so the index is fresh).
+    val chipReads = measure.single().instructionList().withIndex().filter { (_, instruction) ->
+        instruction.opcode == Opcode.IGET_BOOLEAN &&
+            fieldOf(instruction)?.let { it.definingClass == CHAT_ROW && it.name == "w5" } == true
+    }
+    check(chipReads.size == 1) { "ChatRow.C1: expected one read of w5, found ${chipReads.size}" }
+    val chipRegister = (chipReads.single().value as OneRegisterInstruction).registerA
+    measure.single().addInstructions(chipReads.single().index + 1, """
+        invoke-static {p0, v$chipRegister}, $MODERN_FOOTER->chipSlot(${VIEW}Z)Z
+        move-result v$chipRegister
+    """.trimIndent())
     return listOf(measure.single(), layout)
+}
+
+private const val REACTION_BAR = "Lff4;"
+
+/**
+ * The quick-react heart is `ff4.n`, a field with three writers: the default `true` in the constructor and the
+ * `n = z` store at the end of `ff4.j(int, ArrayList)`, which runs on every bind (`ChatRow.setupReaction`); `m26908f`
+ * (layout of the control), draw, and the hit tests of `ChatRow` (`D0`, `getReactionRect`) only read it. Both writes
+ * pass through the extension, which answers false in a modern chat, so no row ever has a heart: not before its
+ * first bind, and not in the reset path (`ChatRow` clears the chips and calls `f()`), because the flag is already
+ * false then. The chip (emoji and count) is a separate part of the control and keeps drawing and its tap.
+ * `ff4` holds its `Context` (`m`) but no row, so Modern UI being on is read from the context's pref; the
+ * constructor has the context as its parameter, `j` reads the field in the extension.
+ *
+ * The store in `j` is a branch target (two `if`s skip to it), so it is replaced by the call and re-added behind it.
+ */
+private fun hookQuickReact(row: List<MutableMethod>): List<MutableMethod> {
+    val methods = mutableClassDefBy(REACTION_BAR).methods.toList()
+    val constructor = methods.single { it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == listOf(CONTEXT, "Lef4;") }
+    val bind = methods.one("j", listOf("I", "Ljava/util/ArrayList;"), "V")
+
+    fun heartStore(method: MutableMethod): Int {
+        val stores = method.instructionList().withIndex().filter { (_, instruction) ->
+            instruction.opcode == Opcode.IPUT_BOOLEAN &&
+                fieldOf(instruction)?.let { it.definingClass == REACTION_BAR && it.name == "n" } == true
+        }
+        check(stores.size == 1) { "ff4.${method.name}: expected one store of n, found ${stores.size}" }
+        val store = stores.single().value as TwoRegisterInstruction
+        check(store.registerA < 16 && store.registerB < 16) { "ff4.${method.name}: registers too high" }
+        return stores.single().index
+    }
+
+    for ((method, call) in listOf(
+        constructor to "quickReact(${CONTEXT}Z)Z",
+        bind to "quickReactOf(Ljava/lang/Object;Z)Z",
+    )) {
+        val index = heartStore(method)
+        val store = method.instructionList()[index] as TwoRegisterInstruction
+        val owner = store.registerB
+        val first = if (method === constructor) "p1" else "v$owner"
+        method.replaceInstruction(index, "invoke-static {$first, v${store.registerA}}, $MODERN_FOOTER->$call")
+        method.addInstructions(index + 1, """
+            move-result v${store.registerA}
+            iput-boolean v${store.registerA}, v$owner, $REACTION_BAR->n:Z
+        """.trimIndent())
+    }
+
+    return listOf(constructor, bind)
 }
 
 /**
