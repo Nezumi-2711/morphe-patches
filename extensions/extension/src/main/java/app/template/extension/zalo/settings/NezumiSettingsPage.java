@@ -131,6 +131,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_CONFIRM_BEFORE_CALLING = 1L << 35;
     static final long FEATURE_GROUP_NOTIFICATIONS = 1L << 36;
     static final long FEATURE_COLLAPSE_CHAT_HEADER = 1L << 37;
+    static final long FEATURE_ME_TAB = 1L << 38;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
@@ -354,6 +355,18 @@ public final class NezumiSettingsPage {
             ZaloUi.addGroup(list, context, "Zalo Video", darkMode);
             SearchIndex.toggleRow(list, context, SearchIndex.of("video_ads"), "video_ads", prefs.getBoolean(NezumiPrefs.HIDE_ZALO_VIDEO_ADS, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ZALO_VIDEO_ADS, checked).apply());
+        }
+        if ((features & FEATURE_ME_TAB) != 0) {
+            ZaloUi.addGroup(list, context, vietnamese ? "Tab Cá nhân" : "Me tab", darkMode);
+            SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zbusiness"), "business_suite",
+                prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZBUSINESS, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZBUSINESS, checked).apply());
+            SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zcloud"), "cloud",
+                prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZCLOUD, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZCLOUD, checked).apply());
+            SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zstyle"), "paint_brush",
+                prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZSTYLE, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZSTYLE, checked).apply());
         }
         if ((features & (FEATURE_MEDIA_BOX | FEATURE_BUSINESS_BOX | FEATURE_OA_MESSAGES | FEATURE_MESSAGE_ADS
                 | FEATURE_MUTE_MENTION_ALL | FEATURE_NOTIFICATION_KEYWORD_FILTER | FEATURE_CONVERSATION_LABELS

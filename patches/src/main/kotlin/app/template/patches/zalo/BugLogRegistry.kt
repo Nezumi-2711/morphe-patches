@@ -49,6 +49,7 @@ internal object PatchId {
     const val CUSTOMIZE_NAVIGATION_TABS = "customize-navigation-tabs"
     const val FIX_VIDEO_CALL_VOLUME = "fix-video-call-volume"
     const val HIDE_BUSINESS_BOX_IN_MESSAGES = "hide-business-box-in-messages"
+    const val HIDE_ME_TAB_PROMOTIONS = "hide-me-tab-promotions"
     const val HIDE_MEDIA_BOX_IN_MESSAGES = "hide-media-box-in-messages"
     const val HIDE_OA_ACCOUNTS_IN_MESSAGES = "hide-oa-accounts-in-messages"
     const val HIDE_ADS_IN_MESSAGES = "hide-ads-in-messages"

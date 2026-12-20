@@ -57,6 +57,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_BUSINESS_BOX);
     }
 
+    public static void attachMeTabPromotions(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ME_TAB);
+    }
+
     public static void attachOAMessages(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_OA_MESSAGES);
     }
@@ -186,6 +190,7 @@ public final class NezumiSettings {
             case "attachGroupNotificationsByConversation": return NezumiSettingsPage.FEATURE_GROUP_NOTIFICATIONS;
             case "attachMediaBox": return NezumiSettingsPage.FEATURE_MEDIA_BOX;
             case "attachBusinessBox": return NezumiSettingsPage.FEATURE_BUSINESS_BOX;
+            case "attachMeTabPromotions": return NezumiSettingsPage.FEATURE_ME_TAB;
             case "attachOAMessages": return NezumiSettingsPage.FEATURE_OA_MESSAGES;
             case "attachMuteMentionAll": return NezumiSettingsPage.FEATURE_MUTE_MENTION_ALL;
             case "attachNotificationKeywordFilter": return NezumiSettingsPage.FEATURE_NOTIFICATION_KEYWORD_FILTER;

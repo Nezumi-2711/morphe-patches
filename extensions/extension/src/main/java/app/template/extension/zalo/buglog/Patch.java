@@ -34,6 +34,7 @@ public enum Patch {
     CUSTOMIZE_NAVIGATION_TABS("customize-navigation-tabs", "navigation.NavigationTabs", "navigation.NavigationTabsPage"),
     FIX_VIDEO_CALL_VOLUME("fix-video-call-volume", "call.VideoCallAudioFix"),
     HIDE_BUSINESS_BOX_IN_MESSAGES("hide-business-box-in-messages", "messages.MessagesTab#isBusinessBoxHidden"),
+    HIDE_ME_TAB_PROMOTIONS("hide-me-tab-promotions", "metab.MeTab"),
     HIDE_MEDIA_BOX_IN_MESSAGES("hide-media-box-in-messages", "messages.MessagesTab#isMediaBoxHidden"),
     HIDE_OA_ACCOUNTS_IN_MESSAGES("hide-oa-accounts-in-messages", "messages.OfficialAccounts"),
     HIDE_ADS_IN_MESSAGES("hide-ads-in-messages", "messages.MessagesTab#isMessageAdsHidden"),

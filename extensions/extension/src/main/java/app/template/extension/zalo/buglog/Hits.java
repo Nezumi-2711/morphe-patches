@@ -74,6 +74,10 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_BUSINESS_BOX_IN_MESSAGES);
     }
 
+    public static void hideMeTabPromotions() {
+        NezumiLog.hit(Patch.HIDE_ME_TAB_PROMOTIONS);
+    }
+
     public static void hideMediaBoxInMessages() {
         NezumiLog.hit(Patch.HIDE_MEDIA_BOX_IN_MESSAGES);
     }
