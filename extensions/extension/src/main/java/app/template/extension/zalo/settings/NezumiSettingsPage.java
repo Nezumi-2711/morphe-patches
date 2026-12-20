@@ -34,6 +34,7 @@ import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
 import app.template.extension.zalo.call.CallRecorder;
 import app.template.extension.zalo.call.RecordingFolder;
+import app.template.extension.zalo.chat.ChatOptions;
 import app.template.extension.zalo.chat.MessageInputLines;
 import app.template.extension.zalo.chat.MuteMentionAll;
 import app.template.extension.zalo.chat.NotificationKeywordFilter;
@@ -55,6 +56,7 @@ import app.template.extension.zalo.ui.ZaloForm;
 import app.template.extension.zalo.ui.ZaloUi;
 import app.template.extension.zalo.update.UpdateChecker;
 import app.template.extension.zalo.update.WhatsNewPrompt;
+import app.template.extension.zalo.lock.LockChoiceDialog;
 import app.template.extension.zalo.lock.LockedChatsSettings;
 import app.template.extension.zalo.vault.ZVaultSettings;
 
@@ -128,6 +130,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_SEND_LONG_TEXT_AS_FILE = 1L << 34;
     static final long FEATURE_CONFIRM_BEFORE_CALLING = 1L << 35;
     static final long FEATURE_GROUP_NOTIFICATIONS = 1L << 36;
+    static final long FEATURE_COLLAPSE_CHAT_HEADER = 1L << 37;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
@@ -191,7 +194,7 @@ public final class NezumiSettingsPage {
         boolean hasChatFeatures = (features & (FEATURE_ONLINE_STATUS | FEATURE_REACTION |
             FEATURE_TYPING | FEATURE_READ_RECEIPTS | FEATURE_DELIVERY_RECEIPTS |
             FEATURE_RECALLED_MESSAGES | FEATURE_CONVERSATION_PROTECTION | FEATURE_RICH_TEXT |
-            FEATURE_MESSAGE_INPUT_LINES | FEATURE_SEND_LONG_TEXT_AS_FILE)) != 0;
+            FEATURE_MESSAGE_INPUT_LINES | FEATURE_SEND_LONG_TEXT_AS_FILE | FEATURE_COLLAPSE_CHAT_HEADER)) != 0;
         SharedPreferences prefs = NezumiPrefs.of(context);
         if ((features & FEATURE_CUSTOM_FONT) != 0) CustomFont.trackForRestart(context);
         if ((features & FEATURE_ACCENT_COLOR) != 0) AccentColor.trackForRestart(context);
@@ -318,6 +321,13 @@ public final class NezumiSettingsPage {
                 addMessageInputLinesRow(list, context, prefs, darkMode, vietnamese);
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.e(Patch.MESSAGE_INPUT_LINES, "NezumiSettingsPage", "message input lines row failed", failure);
+            }
+        }
+        if ((features & FEATURE_COLLAPSE_CHAT_HEADER) != 0) {
+            try {
+                addHeaderAutoCollapseRow(list, context, darkMode, vietnamese);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.COLLAPSE_CHAT_HEADER_BUTTONS, "NezumiSettingsPage", "header auto-collapse row failed", failure);
             }
         }
         if ((features & FEATURES_APPEARANCE) != 0) {
@@ -978,6 +988,41 @@ public final class NezumiSettingsPage {
         keywordsItem[0] = keywords;
         updateNote.run();
         keywords.setVisibility(NotificationKeywordFilter.isSwitchOn(context) ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * "Auto-collapse header buttons": how long the chat header buttons stay revealed after the more button is
+     * tapped (3/5/10/15 seconds). Read at each expand, so a change applies without a restart.
+     */
+    private static void addHeaderAutoCollapseRow(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {
+        SearchIndex.Entry entry = SearchIndex.of("chat_header_auto_collapse");
+        String title = entry.title(vietnamese);
+        View item = SearchIndex.row(context, entry, ZaloUi.icon(context, "clock", darkMode), true, darkMode, null);
+        TextView label = ZaloUi.rowTitle(item);
+        Runnable updateNote = () -> ZaloUi.setRowNote(label, title,
+            ChatOptions.headerAutoCollapseLabel((int) ChatOptions.headerAutoCollapseMs(context), vietnamese),
+            ZaloUi.secondaryText(darkMode));
+        item.setOnClickListener(view -> {
+            int[] options = ChatOptions.HEADER_AUTO_COLLAPSE_CHOICES;
+            String[] labels = new String[options.length];
+            int selected = 0;
+            for (int index = 0; index < options.length; index++) {
+                labels[index] = ChatOptions.headerAutoCollapseLabel(options[index], vietnamese)
+                    + (options[index] == ChatOptions.HEADER_AUTO_COLLAPSE_DEFAULT ? (vietnamese ? " (mặc định)" : " (default)") : "");
+                if (options[index] == ChatOptions.headerAutoCollapseMs(context)) selected = index;
+            }
+            LockChoiceDialog.show(context, darkMode, title, vietnamese
+                ? "Thời gian các nút trên thanh tiêu đề tự thu gọn sau khi bấm nút ⋮."
+                : "How long the header buttons stay open after tapping the ⋮ button.",
+                labels, selected, index -> {
+                    NezumiPrefs.of(context).edit().putInt(NezumiPrefs.CHAT_HEADER_AUTO_COLLAPSE_MS, options[index]).apply();
+                    NezumiLog.i(Patch.COLLAPSE_CHAT_HEADER_BUTTONS, "NezumiSettingsPage",
+                        "setting chat_header_auto_collapse_ms=" + options[index]);
+                    updateNote.run();
+                });
+        });
+        list.addView(item);
+        updateNote.run();
     }
 
     /**

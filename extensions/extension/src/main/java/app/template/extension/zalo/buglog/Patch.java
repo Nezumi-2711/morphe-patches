@@ -72,6 +72,7 @@ public enum Patch {
     IMPROVE_CAMERA_CAPTURE_QUALITY("improve-camera-capture-quality", "camera."),
     OPEN_DOCUMENTS_IN_APP("open-documents-in-app", "document."),
     GROUP_NOTIFICATIONS_BY_CONVERSATION("group-notifications-by-conversation", "chat.GroupNotifications"),
+    COLLAPSE_CHAT_HEADER_BUTTONS("collapse-chat-header-buttons", "chat.ChatHeaderCollapse"),
     CONVERSATION_NOTES("conversation-notes", "notes.");
 
     static final String EXTENSION_PACKAGE = "app.template.extension.zalo.";

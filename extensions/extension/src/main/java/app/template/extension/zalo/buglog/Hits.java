@@ -222,6 +222,10 @@ public final class Hits {
         NezumiLog.hit(Patch.OPEN_DOCUMENTS_IN_APP);
     }
 
+    public static void collapseChatHeaderButtons() {
+        NezumiLog.hit(Patch.COLLAPSE_CHAT_HEADER_BUTTONS);
+    }
+
     public static void conversationNotes() {
         NezumiLog.hit(Patch.CONVERSATION_NOTES);
     }
