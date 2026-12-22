@@ -359,7 +359,7 @@ public final class NezumiSettingsPage {
         if ((features & FEATURE_ME_TAB) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Tab Cá nhân" : "Me tab", darkMode);
             SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zbusiness"), "business_suite",
-                prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZBUSINESS, false), darkMode,
+                prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZBUSINESS, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZBUSINESS, checked).apply());
             SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zcloud"), "cloud",
                 prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZCLOUD, false), darkMode,
