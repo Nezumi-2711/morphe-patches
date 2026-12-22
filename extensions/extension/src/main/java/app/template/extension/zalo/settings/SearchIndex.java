@@ -207,6 +207,8 @@ public final class SearchIndex {
         add(59, "vault_enabled", "Sao lưu ảnh, video, tệp trong chat", "Back up chat media", NezumiSettingsPage.FEATURE_ZVAULT, Location.MAIN);
         add(60, "vault_server", "Máy chủ", "Server", NezumiSettingsPage.FEATURE_ZVAULT, Location.MAIN);
         add(61, "vault_passphrase", "Mật khẩu kho", "Vault passphrase", NezumiSettingsPage.FEATURE_ZVAULT, Location.MAIN);
+        add(87, "vault_text", "Sao lưu tin nhắn", "Back up messages", NezumiSettingsPage.FEATURE_ZVAULT, Location.MAIN);
+        add(88, "vault_text_restore", "Khôi phục tin nhắn từ S3", "Restore messages from S3", NezumiSettingsPage.FEATURE_ZVAULT, Location.MAIN);
         add(62, "vault_wifi", "Chỉ sao lưu qua Wi-Fi", "Wi-Fi only", NezumiSettingsPage.FEATURE_ZVAULT, Location.MAIN);
         add(63, "vault_max_file", "Kích thước tệp tối đa", "Max file size", NezumiSettingsPage.FEATURE_ZVAULT, Location.MAIN);
         add(64, "vault_group_limit", "Giới hạn thành viên nhóm", "Group size limit", NezumiSettingsPage.FEATURE_ZVAULT, Location.MAIN);

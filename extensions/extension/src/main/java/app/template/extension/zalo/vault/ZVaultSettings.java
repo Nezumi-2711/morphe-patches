@@ -62,7 +62,7 @@ public final class ZVaultSettings {
             () -> introDialog(context, dark, vi, setupRows));
 
         LinearLayout group = ZaloUi.linkedRows(list, context, dark);
-        View[] children = new View[8];
+        View[] children = new View[9];
         SearchIndex.Entry enabledEntry = SearchIndex.of("vault_enabled");
         String enabledLabel = enabledEntry.title(vi);
         View enabled = SearchIndex.toggleRow(group, context, enabledEntry, "cloud_upload",
@@ -116,6 +116,40 @@ public final class ZVaultSettings {
             }
             passphraseDialog(context, dark, vi, passNote);
         });
+
+        SearchIndex.Entry textEntry = SearchIndex.of("vault_text");
+        children[7] = SearchIndex.toggleRow(group, context, textEntry, "chat_settings",
+            prefs.getBoolean(VaultConfig.TEXT_ENABLED, false), dark, (button, checked) -> {
+                prefs.edit().putBoolean(VaultConfig.TEXT_ENABLED, checked)
+                    .putLong(VaultConfig.TEXT_ENABLED_AT, System.currentTimeMillis()).apply();
+                if (checked) VaultWorker.kick(5_000);
+            });
+        note(children[7], textEntry.title(vi), vi ? "Khoảng mỗi giờ" : "About once an hour", dark);
+
+        SearchIndex.Entry restoreEntry = SearchIndex.of("vault_text_restore");
+        View restore = SearchIndex.row(context, restoreEntry, ZaloUi.icon(context, "chat_settings", dark), true, dark, null);
+        Runnable restoreNote = new Runnable() {
+            @Override
+            public void run() {
+                note(restore, restoreEntry.title(vi), TextRestore.describe(vi), dark, TextRestore.failed());
+                if (TextRestore.running() && (restore.isAttachedToWindow() || restore.getParent() == null)) {
+                    restore.postDelayed(this, 500);
+                }
+            }
+        };
+        restoreNote.run();
+        restore.setOnClickListener(view -> {
+            if (!VaultServices.active()) {
+                Toast.makeText(context, vi ? "Hãy thiết lập máy chủ và mật khẩu kho trước" : "Set up the server and passphrase first",
+                    Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (TextRestore.running()) return;
+            TextRestore.request(context);
+            restoreNote.run();
+        });
+        group.addView(restore);
+        children[8] = restore;
 
         SearchIndex.Entry wifiEntry = SearchIndex.of("vault_wifi");
         String wifiLabel = wifiEntry.title(vi);
@@ -209,6 +243,22 @@ public final class ZVaultSettings {
         note(delete, deleteLabel, vi ? "Để thử khôi phục từ kho" : "To test restoring from the vault", dark);
         delete.setOnClickListener(view -> deleteLocalDialog(context, dark, vi));
         group.addView(delete);
+
+        String checkLabel = vi ? "Sao lưu tin nhắn ngay và kiểm tra" : "Back up messages now and verify";
+        View check = ZaloUi.row(context, checkLabel, ZaloUi.icon(context, "simulate", dark), true, dark, null);
+        note(check, checkLabel, vi ? "Đọc lại mọi gói từ máy chủ" : "Reads every pack back from the server", dark);
+        check.setOnClickListener(view -> {
+            check.setEnabled(false);
+            VaultServices.BACKFILL.execute(() -> {
+                String report = TextBackup.runAndVerify(context.getApplicationContext());
+                NezumiLog.i(Patch.CHAT_FILE_KEEPER, TAG, "message backup check: " + report);
+                VaultServices.MAIN.post(() -> {
+                    check.setEnabled(true);
+                    note(check, checkLabel, report, dark);
+                });
+            });
+        });
+        group.addView(check);
     }
 
     // ==================== per-conversation settings ====================
@@ -880,6 +930,14 @@ public final class ZVaultSettings {
                     builder.append('\n').append(vi ? "Quét bù: +" : "Backfill: +").append(backfillAdded)
                         .append(vi ? " tệp (" : backfillAdded == 1 ? " file (" : " files (")
                         .append(DateUtils.getRelativeTimeSpanString(backfillDoneAt)).append(')');
+                }
+                TextBackup.Status messages = TextBackup.status(context);
+                if (messages != null) {
+                    builder.append('\n').append(vi ? "Tin nhắn: đã sao lưu " : "Messages: backed up ").append(messages.messages)
+                        .append(" · ");
+                    if (messages.running) builder.append(vi ? "đang chạy…" : "running…");
+                    else if (messages.finishedAt > 0) builder.append(DateUtils.getRelativeTimeSpanString(messages.finishedAt));
+                    else builder.append(vi ? "chưa xong lần đầu" : "first backup not finished");
                 }
                 if (hookFailingSince != 0 || ZVault.bridgeBroken()) {
                     builder.append('\n').append(vi ? "Lỗi: không tương thích với thiết bị này — hãy gửi bug log"
