@@ -371,9 +371,13 @@ Conversations excluded with the old "Excluded conversations" ID field are moved 
 
 ### 4.5. Status
 
-The **Status** row shows how many files are backed up and pending, the last upload and the last error
-(never keys or passphrases). With **Back up messages** on, it also shows how many messages are in the backup and
-when the last run finished.
+The **Status** row shows in a few words whether the backup is healthy, and how much is backed up. Tap it for the
+dashboard: what is wrong and what to do about it, the number of files and messages, the size, what is still waiting,
+the last upload and message backup, and the connection. It updates while it is open and never shows keys or
+passphrases.
+
+The file count starts at 0 after a reinstall: it only counts uploads by the current install. Files uploaded earlier
+are still in the vault and still open.
 
 ---
 
