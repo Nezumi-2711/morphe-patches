@@ -394,8 +394,6 @@ public final class NezumiSettingsPage {
                 arrangeItem[0] = LabelsPage.settingsRow(context, darkMode, vietnamese);
                 labelsGroup.addView(arrangeItem[0]);
                 arrangeItem[0].setVisibility(prefs.getBoolean(NezumiPrefs.CONVERSATION_LABELS_TABS, true) ? View.VISIBLE : View.GONE);
-                // Zalo's own label screen, whatever the tab bar does.
-                list.addView(LabelsPage.manageRow(context, darkMode, vietnamese));
                 // Hook point of the folder migration: only while old folders still wait to be moved.
                 if (LegacyFolders.hasPending(context)) list.addView(LabelsPage.migrateRow(context, darkMode, vietnamese));
             } catch (RuntimeException | LinkageError failure) {
