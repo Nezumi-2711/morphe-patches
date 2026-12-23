@@ -40,6 +40,8 @@ final class VaultDashboard {
     final LinearLayout list;
     private final Runnable refresh = this::refresh;
     private String shown;
+    /** Files were waiting in the last round. */
+    private boolean waiting;
     /** Counts refreshes; only the newest one is shown. */
     private int round;
     private int month = VaultTotals.MONTHS - 1;
@@ -97,6 +99,10 @@ final class VaultDashboard {
                 if (!page.isShowing() || current != round) return;
                 render(loaded, listed);
                 VaultServices.MAIN.postDelayed(refresh, REFRESH_MS);
+                boolean wasWaiting = waiting;
+                waiting = loaded != null && loaded.pending > 0;
+                // The last one just went up: count it below too.
+                if (wasWaiting && loaded != null && !waiting) reload(false);
             });
         });
     }

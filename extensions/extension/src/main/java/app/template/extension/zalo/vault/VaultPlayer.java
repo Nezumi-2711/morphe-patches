@@ -28,7 +28,8 @@ final class VaultPlayer extends LinearLayout {
         setOrientation(LinearLayout.VERTICAL);
         FrameLayout screen = new FrameLayout(context);
         player = new VideoView(context);
-        screen.addView(player, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        // A black box until it has a picture, so tiny till then; it needs some size to load.
+        screen.addView(player, new FrameLayout.LayoutParams(1, 1, Gravity.CENTER));
         addView(screen, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         play = ZaloUi.button(context, "", false, dark);
         play.setOnClickListener(view -> {
@@ -54,6 +55,11 @@ final class VaultPlayer extends LinearLayout {
                 float scale = Math.min((float) screen.getWidth() / media.getVideoWidth(), (float) screen.getHeight() / media.getVideoHeight());
                 player.setLayoutParams(new FrameLayout.LayoutParams(Math.round(media.getVideoWidth() * scale),
                     Math.round(media.getVideoHeight() * scale), Gravity.CENTER));
+            } else {
+                int color = VaultCharts.kindColors(dark)[VaultEntry.Kind.VOICE.ordinal()];
+                screen.addView(ZVaultSettings.iconTile(context, VaultLabels.icon(VaultEntry.Kind.VOICE), dark, 120, 24,
+                    ZVaultSettings.blend(color, ZaloUi.surface(context, dark), 0.16f), color, 56),
+                    new FrameLayout.LayoutParams(ZaloUi.px(context, 120), ZaloUi.px(context, 120), Gravity.CENTER));
             }
             position.setMax(Math.max(1, player.getDuration()));
             player.start();
