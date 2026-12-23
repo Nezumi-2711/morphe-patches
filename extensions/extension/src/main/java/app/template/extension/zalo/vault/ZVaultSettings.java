@@ -36,7 +36,7 @@ import app.template.extension.zalo.ui.ZaloUi;
 
 /**
  * The "Chat File Keeper" section (ZVault in code) of Nezumi's Settings: on/off, server, passphrase, network and size rules,
- * per-conversation settings, the status ({@link VaultDashboard}), and (developer mode, toggled by tapping its state card 7 times)
+ * per-conversation settings, the backup vault ({@link VaultDashboard}), and (developer mode, toggled by tapping its state card 7 times)
  * the testing tools.
  */
 public final class ZVaultSettings {
@@ -426,7 +426,7 @@ public final class ZVaultSettings {
     }
 
     /** Saved name, else the id ("Group 123…" for groups). */
-    private static String displayName(String owner, String name, boolean vi) {
+    static String displayName(String owner, String name, boolean vi) {
         if (name != null && !name.isEmpty()) return name;
         return owner.startsWith("group_") ? (vi ? "Nhóm " : "Group ") + owner.substring("group_".length()) : owner;
     }
@@ -893,7 +893,8 @@ public final class ZVaultSettings {
             try {
                 VaultStatus status = VaultStatus.load(context);
                 VaultStatus.State state = status.state(System.currentTimeMillis());
-                text = status.summary(state, vi);
+                text = status.summary(state, VaultCatalog.listedAt(context) == 0 ? null
+                    : VaultTotals.of(VaultCatalog.entries(context), System.currentTimeMillis()), vi);
                 error = state == VaultStatus.State.ERROR || state == VaultStatus.State.INCOMPATIBLE;
             } catch (RuntimeException failure) {
                 NezumiLog.swallowedOnce(Patch.CHAT_FILE_KEEPER, TAG, "status unavailable", failure);

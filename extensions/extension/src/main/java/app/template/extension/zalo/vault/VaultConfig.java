@@ -73,6 +73,9 @@ public final class VaultConfig {
     /** When the last backfill scan completed, and how many files it added to the queue. */
     static final String BACKFILL_DONE_AT = "backfill_done_at";
     static final String BACKFILL_ADDED = "backfill_added";
+    /** Server, bucket and account of the listing kept by {@link VaultCatalog}, and when it was made. */
+    static final String CATALOG_TARGET = "catalog_target";
+    static final String CATALOG_AT = "catalog_at";
 
     /** Keys a settings backup always includes: plain preferences, no secrets. */
     public static final String[] BACKUP_KEYS = { WIFI_ONLY, MAX_FILE_MB, GROUP_LIMIT, CONVERSATION_OVERRIDES };

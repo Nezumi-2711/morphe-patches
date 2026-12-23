@@ -80,6 +80,11 @@ final class VaultWorker {
         pendingKick = VaultServices.WORKER.schedule(VaultWorker::tickSafely, delayMs, TimeUnit.MILLISECONDS);
     }
 
+    /** "Wi-Fi only" holds {@code item} back: no Wi-Fi, and not waiting for days. */
+    static boolean waitsForWifi(VaultStore.Item item, boolean wifi, boolean wifiOnly, long now) {
+        return wifiOnly && !wifi && !escalated(item, now);
+    }
+
     private static void registerNetworkCallback() {
         Context context = VaultServices.context();
         if (context == null || networkCallback != null) return;
@@ -271,7 +276,7 @@ final class VaultWorker {
                 store.delete(item);
                 continue;
             }
-            if (!wifi && wifiOnly && !escalated(item, now)) continue;
+            if (waitsForWifi(item, wifi, wifiOnly, now)) continue;
             try {
                 process(context, store, item, now);
             } catch (RuntimeException | LinkageError failure) {
@@ -346,6 +351,12 @@ final class VaultWorker {
     }
 
     private static void process(Context context, VaultStore store, VaultStore.Item item, long now) {
+        byte[] salt = VaultConfig.vaultSalt(context);
+        if (salt != null && store.isDeleted(VaultKeys.objectKey(salt, item.owner, item.gid, 0))) {
+            // The user deleted it from the server.
+            store.delete(item);
+            return;
+        }
         if (item.state == VaultStore.READY && item.path != null && new File(item.path).isFile()) {
             upload(context, item);
             return;
@@ -420,10 +431,8 @@ final class VaultWorker {
             store.setState(item, VaultStore.SKIPPED, "larger than the size limit");
             return;
         }
-        if (VaultConfig.wifiOnly(context) && !VaultServices.onWifi(context)) {
-            item.size = size;
-            if (!escalated(item, now)) return;
-        }
+        item.size = size;
+        if (waitsForWifi(item, VaultServices.onWifi(context), VaultConfig.wifiOnly(context), now)) return;
         byte[] key = VaultConfig.vaultKey(context);
         byte[] salt = VaultConfig.vaultSalt(context);
         S3Client client = VaultServices.client(context);

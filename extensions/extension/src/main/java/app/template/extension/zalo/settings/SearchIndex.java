@@ -213,7 +213,7 @@ public final class SearchIndex {
         add(63, "vault_max_file", "Kích thước tệp tối đa", "Max file size", NezumiSettingsPage.FEATURE_ZVAULT, Location.MAIN);
         add(64, "vault_group_limit", "Giới hạn thành viên nhóm", "Group size limit", NezumiSettingsPage.FEATURE_ZVAULT, Location.MAIN);
         add(65, "vault_per_chat", "Tuỳ chỉnh theo hội thoại", "Per-conversation settings", NezumiSettingsPage.FEATURE_ZVAULT, Location.MAIN);
-        add(66, "vault_status", "Trạng thái", "Status", NezumiSettingsPage.FEATURE_ZVAULT, Location.MAIN);
+        add(66, "vault_status", "Kho sao lưu", "Backup vault", NezumiSettingsPage.FEATURE_ZVAULT, Location.MAIN);
         add(67, "locked_grace", "Thời gian giữ mở khóa", "Keep unlocked for", NezumiSettingsPage.FEATURE_LOCKED_CHATS, Location.MAIN);
         add(68, "update_notify", "Thông báo bản patch mới", "New patch notifications", 0, Location.MAIN);
         add(69, "update_preview", "Nhận bản preview", "Receive preview versions", 0, Location.MAIN);

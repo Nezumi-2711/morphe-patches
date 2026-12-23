@@ -33,7 +33,7 @@ final class VaultBackfill {
     private static final long START_DELAY_S = 30;
     private static final int PAGE = 200;
     /** Same types as {@link ZVault#isMediaType}: photo, photo, voice, video, file. */
-    private static final long[] MEDIA_TYPES = {3, 4, 6, 19, 22};
+    static final long[] MEDIA_TYPES = {3, 4, 6, 19, 22};
 
     private static boolean scheduled;
     /** A scan is running in this process (the stored start time may be left over from a killed one). */
