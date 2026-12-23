@@ -200,7 +200,7 @@ public final class LabelGlassBar {
             if (!field.getName().equals(name) || !type.isAssignableFrom(field.getType())) continue;
             return field.get(owner);
         }
-        throw new NoSuchFieldException(name + " (" + type.getName() + ")");
+        throw new NoSuchFieldException(name + " (" + type.getName() + ") in " + owner.getClass().getName());
     }
 
     /** The list for {@code tab} was built: show or hide the empty hint right away. */

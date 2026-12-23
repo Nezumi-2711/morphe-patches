@@ -152,7 +152,7 @@ public final class LabelTabs {
         }
     }
 
-    /** End of MessagesView.X7 (updateTabUI): puts the glass bar in place of Zalo's label tabs. */
+    /** MessagesView.X7 (updateTabUI), before it scrolls the list to the top: puts the glass bar in place of Zalo's label tabs. */
     public static void onTabUi(Object messagesView) {
         try {
             Context context = ZaloEnv.appContext(PATCH);
