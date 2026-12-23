@@ -40,6 +40,12 @@ final class VaultStatus {
     boolean messagesRunning;
     long messages;
     long messagesAt;
+    /** Host and bucket; null when not set up. */
+    String server;
+    /** Of the bucket's listing, as in {@link VaultCatalog}. */
+    long listedAt;
+    boolean listing;
+    String listError;
 
     /** Reads SQLite: not on the main thread. */
     static VaultStatus load(Context context) {
@@ -74,6 +80,12 @@ final class VaultStatus {
             status.messages = text.messages;
             status.messagesAt = text.finishedAt;
         }
+        if (VaultConfig.hasCredentials(context)) {
+            status.server = ZVaultSettings.hostOf(VaultConfig.endpoint(context)) + " · " + VaultConfig.bucket(context);
+        }
+        status.listedAt = VaultCatalog.listedAt(context);
+        status.listing = VaultCatalog.refreshing();
+        status.listError = VaultCatalog.error();
         return status;
     }
 

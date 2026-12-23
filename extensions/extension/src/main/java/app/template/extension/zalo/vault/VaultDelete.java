@@ -30,15 +30,26 @@ final class VaultDelete {
 
     /** Asks, deletes from the server with a progress box, reports. {@code onDone} runs unless the user said no. */
     static void confirm(Context context, boolean dark, boolean vi, Collection<VaultEntry> files, Runnable onDone) {
+        ZaloUi.confirm(context, dark, question(files, vi), warning(files, vi), vi ? "Huỷ" : "Cancel", vi ? "Xoá" : "Delete", () -> { },
+            () -> delete(context, dark, vi, files, onDone));
+    }
+
+    static String question(Collection<VaultEntry> files, boolean vi) {
+        return (vi ? "Xoá " : "Delete ") + VaultLabels.count(files.size(), vi) + " (" + ZVaultSettings.formatSize(bytes(files))
+            + (vi ? ") khỏi S3?" : ") from S3?");
+    }
+
+    static String warning(Collection<VaultEntry> files, boolean vi) {
         int unknown = 0;
         for (VaultEntry entry : files) if (entry.type == VaultContent.UNKNOWN) unknown++;
-        String message = (vi ? "Không thể hoàn tác. Máy khác dùng chung kho này cũng mất bản sao lưu. Tin nhắn và tệp trên máy vẫn giữ nguyên."
+        return (vi ? "Không thể hoàn tác. Máy khác dùng chung kho này cũng mất bản sao lưu. Tin nhắn và tệp trên máy vẫn giữ nguyên."
             : "This cannot be undone. Other phones using this vault lose the backup too. Messages and files on this phone stay.")
             + (unknown == 0 ? "" : vi ? "\n\n" + VaultLabels.count(unknown, true) + " chưa rõ nguồn sẽ được kiểm tra trước; tệp nào không chắc chắn sẽ được giữ lại."
                 : "\n\n" + VaultLabels.count(unknown, false) + " of unknown origin will be checked first; whatever is not certain is kept.");
-        ZaloUi.confirm(context, dark, (vi ? "Xoá " : "Delete ") + VaultLabels.count(files.size(), vi) + " (" + ZVaultSettings.formatSize(bytes(files))
-            + (vi ? ") khỏi S3?" : ") from S3?"), message, vi ? "Huỷ" : "Cancel", vi ? "Xoá" : "Delete", () -> { },
-            () -> delete(context, dark, vi, files, onDone));
+    }
+
+    static String done(int files, long bytes, boolean vi) {
+        return (vi ? "Đã xoá " : "Deleted ") + VaultLabels.count(files, vi) + " · " + ZVaultSettings.formatSize(bytes);
     }
 
     private static void delete(Context context, boolean dark, boolean vi, Collection<VaultEntry> files, Runnable onDone) {
@@ -72,7 +83,7 @@ final class VaultDelete {
     }
 
     private static void report(Context context, boolean dark, boolean vi, VaultObjects.Deletion result) {
-        String done = (vi ? "Đã xoá " : "Deleted ") + VaultLabels.count(result.deleted, vi) + " · " + ZVaultSettings.formatSize(result.bytes);
+        String done = done(result.deleted, result.bytes, vi);
         if (result.kept == 0 && result.failed == 0) {
             Toast.makeText(context, done, Toast.LENGTH_SHORT).show();
             return;

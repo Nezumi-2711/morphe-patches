@@ -36,15 +36,15 @@ final class VaultDashboard {
     private final boolean dark;
     private final boolean vi;
     private final VaultOverview overview;
-    private final Dialog page;
-    private final LinearLayout list;
+    final Dialog page;
+    final LinearLayout list;
     private final Runnable refresh = this::refresh;
     private String shown;
     /** Counts refreshes; only the newest one is shown. */
     private int round;
     private int month = VaultTotals.MONTHS - 1;
 
-    private VaultDashboard(Context context, String title, boolean dark, boolean vi, Runnable onDevMode) {
+    VaultDashboard(Context context, String title, boolean dark, boolean vi, Runnable onDevMode) {
         this.context = context;
         this.dark = dark;
         this.vi = vi;
@@ -101,7 +101,7 @@ final class VaultDashboard {
         });
     }
 
-    private void render(VaultStatus status, List<VaultEntry> objects) {
+    void render(VaultStatus status, List<VaultEntry> objects) {
         if (status == null) {
             if (shown == null) list.addView(ZVaultSettings.small(context, dark,
                 vi ? "Không đọc được trạng thái" : "Status unavailable", 14));
@@ -111,17 +111,16 @@ final class VaultDashboard {
         long now = System.currentTimeMillis();
         VaultStatus.State state = status.state(now);
         String advice = status.advice(state, vi);
-        long listedAt = VaultCatalog.listedAt(context);
         String content = state + advice + status.files + '/' + Arrays.toString(status.waiting) + status.lost + '/' + month
-            + '/' + listedAt + '/' + objects.size() + VaultCatalog.refreshing() + VaultCatalog.error()
-            + status.online + status.wifi + status.wifiOnly + VaultConfig.target(context) + status.messagesOn + status.messages + '/'
+            + '/' + status.listedAt + '/' + objects.size() + status.listing + status.listError
+            + status.online + status.wifi + status.wifiOnly + status.server + status.messagesOn + status.messages + '/'
             + status.backfillAdded + '/' + VaultLabels.ago(status.lastUpload) + VaultLabels.ago(status.messagesAt) + VaultLabels.ago(status.backfillAt);
         // Rebuilt only on a change, so that TalkBack keeps its place.
         if (content.equals(shown)) return;
         shown = content;
         list.removeAllViews();
         list.addView(overview.card(status, state));
-        VaultTotals totals = listedAt == 0 ? null : VaultTotals.of(objects, now);
+        VaultTotals totals = status.listedAt == 0 ? null : VaultTotals.of(objects, now);
         if (status.setUp || totals != null) storage(status, totals);
         if (status.pending > 0) waiting(status);
         if (totals != null && totals.files > 0) {
@@ -135,7 +134,7 @@ final class VaultDashboard {
 
     /** What the bucket holds; before the first listing, or when the server refuses it, why there is nothing to show. */
     private void storage(VaultStatus status, VaultTotals totals) {
-        boolean busy = VaultCatalog.refreshing();
+        boolean busy = status.listing;
         LinearLayout card = section(vi ? "Dung lượng trên S3" : "Storage on S3", busy ? "…" : vi ? "Làm mới" : "Refresh",
             busy ? null : () -> reload(true));
         if (totals != null) {
@@ -143,9 +142,9 @@ final class VaultDashboard {
                 totals.bytes == 0 ? "0 KB" : ZVaultSettings.formatSize(totals.bytes), 32));
             card.addView(size);
             card.addView(ZVaultSettings.small(context, dark, VaultLabels.count(totals.files, vi) + (vi ? " · cập nhật " : " · updated ")
-                + VaultStatus.when(VaultCatalog.listedAt(context), vi), 13));
+                + VaultStatus.when(status.listedAt, vi), 13));
         }
-        String error = VaultCatalog.error();
+        String error = status.listError;
         if (!busy && error != null) {
             TextView failed = VaultViews.text(context, dark, (vi ? "Không đọc được danh sách trên máy chủ: " : "Could not list the server: ")
                 + error + (!error.startsWith("access denied") ? "" : vi ? ". Khoá S3 cần quyền liệt kê (List) trên bucket."

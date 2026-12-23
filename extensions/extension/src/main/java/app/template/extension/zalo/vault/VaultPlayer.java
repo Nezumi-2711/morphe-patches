@@ -30,20 +30,13 @@ final class VaultPlayer extends LinearLayout {
         player = new VideoView(context);
         screen.addView(player, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         addView(screen, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
-        LinearLayout controls = new LinearLayout(context);
-        controls.setGravity(Gravity.CENTER_VERTICAL);
-        controls.setPadding(ZaloUi.px(context, 12), ZaloUi.px(context, 8), ZaloUi.px(context, 12), 0);
         play = ZaloUi.button(context, "", false, dark);
         play.setOnClickListener(view -> {
             if (player.isPlaying()) player.pause();
             else player.start();
             showPlaying();
         });
-        controls.addView(play);
         position = new SeekBar(context);
-        ColorStateList accent = ColorStateList.valueOf(ZaloUi.accentColor(dark));
-        position.setProgressTintList(accent);
-        position.setThumbTintList(accent);
         position.setContentDescription(vi ? "Vị trí phát" : "Position");
         position.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
@@ -54,8 +47,7 @@ final class VaultPlayer extends LinearLayout {
 
             @Override public void onStopTrackingTouch(SeekBar bar) { }
         });
-        controls.addView(position, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        addView(controls);
+        addView(controls(dark, play, position));
         player.setOnPreparedListener(media -> {
             // VideoView itself squeezes a tall video into the screen's width.
             if (media.getVideoWidth() > 0 && media.getVideoHeight() > 0) {
@@ -75,6 +67,20 @@ final class VaultPlayer extends LinearLayout {
         });
         showPlaying();
         player.setVideoPath(file.getPath());
+    }
+
+    /** The line under the picture. */
+    static LinearLayout controls(boolean dark, TextView play, SeekBar position) {
+        Context context = play.getContext();
+        LinearLayout controls = new LinearLayout(context);
+        controls.setGravity(Gravity.CENTER_VERTICAL);
+        controls.setPadding(ZaloUi.px(context, 12), ZaloUi.px(context, 8), ZaloUi.px(context, 12), 0);
+        controls.addView(play);
+        ColorStateList accent = ColorStateList.valueOf(ZaloUi.accentColor(dark));
+        position.setProgressTintList(accent);
+        position.setThumbTintList(accent);
+        controls.addView(position, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        return controls;
     }
 
     private void follow() {

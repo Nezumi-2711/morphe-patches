@@ -38,8 +38,8 @@ final class VaultPreview {
     private final VaultEntry entry;
     private final boolean dark;
     private final boolean vi;
-    private final Dialog page;
-    private final FrameLayout stage;
+    final Dialog page;
+    final FrameLayout stage;
     private final LinearLayout actions;
     private volatile boolean closed;
     /** The decrypted copy, to remove; null when Zalo's own file is shown. */
@@ -48,7 +48,11 @@ final class VaultPreview {
 
     static void show(Context context, VaultEntry entry, boolean dark, boolean vi, Runnable onClosed) {
         boolean here = entry.path != null && new File(entry.path).isFile();
-        Runnable open = () -> new VaultPreview(context, entry, dark, vi, onClosed).load(here);
+        Runnable open = () -> {
+            VaultPreview preview = new VaultPreview(context, entry, dark, vi, onClosed);
+            VaultViews.showPage(preview.page);
+            preview.load(here);
+        };
         if (here || entry.size <= ASK_ABOVE || VaultServices.onWifi(context)) {
             open.run();
             return;
@@ -59,7 +63,7 @@ final class VaultPreview {
             () -> { }, open);
     }
 
-    private VaultPreview(Context context, VaultEntry entry, boolean dark, boolean vi, Runnable onClosed) {
+    VaultPreview(Context context, VaultEntry entry, boolean dark, boolean vi, Runnable onClosed) {
         this.context = context;
         this.entry = entry;
         this.dark = dark;
@@ -88,7 +92,6 @@ final class VaultPreview {
             if (file != null) file.delete();
             onClosed.run();
         });
-        VaultViews.showPage(page);
     }
 
     private void load(boolean here) {
@@ -183,14 +186,20 @@ final class VaultPreview {
         } else {
             message(vi ? "Loại tệp này không xem trước được. Hãy lưu về máy để mở." : "No preview for this kind of file. Save it to open it.");
         }
+        TextView save = addActions();
+        save.setOnClickListener(view -> save(save, file, head));
+    }
+
+    /** Delete and save; returns the save button. */
+    TextView addActions() {
         TextView delete = VaultDelete.button(context, dark, vi);
         delete.setOnClickListener(view -> VaultDelete.confirm(context, dark, vi, Collections.singletonList(entry), page::dismiss));
         actions.addView(delete);
         TextView save = ZaloUi.button(context, vi ? "Lưu về máy" : "Save to phone", true, dark);
-        save.setOnClickListener(view -> save(save, file, head));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         params.leftMargin = px(8);
         actions.addView(save, params);
+        return save;
     }
 
     private TextView message(String text) {

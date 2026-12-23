@@ -41,8 +41,7 @@ final class VaultOverview {
         top.setGravity(Gravity.CENTER_VERTICAL);
         int accent = ZaloUi.accentColor(dark);
         int surface = ZaloUi.surface(context, dark);
-        top.addView(VaultViews.iconText(context, dark, "server", VaultConfig.hasCredentials(context)
-            ? ZVaultSettings.hostOf(VaultConfig.endpoint(context)) + " · " + VaultConfig.bucket(context)
+        top.addView(VaultViews.iconText(context, dark, "server", status.server != null ? status.server
             : vi ? "Chưa thiết lập" : "Not set up", 13), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         // The icon is the network now, the words are what backups wait for, red is waiting.

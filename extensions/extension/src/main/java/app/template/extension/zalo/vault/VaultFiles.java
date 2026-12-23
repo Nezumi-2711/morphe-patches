@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import app.template.extension.zalo.ui.ZaloUi;
 
@@ -33,22 +34,26 @@ final class VaultFiles {
     private final Context context;
     private final boolean dark;
     private final boolean vi;
-    private final Dialog page;
-    private final LinearLayout chips;
+    /** The bucket, as last listed. */
+    private final Supplier<List<VaultEntry>> bucket;
+    final Dialog page;
+    final LinearLayout chips;
+    final ListView list;
     private final TextView chatFilter;
     private final TextView order;
     private final TextView all;
     private final LinearLayout deleteBar;
     private final TextView chosenText;
-    private final VaultFileRows rows;
+    final TextView delete;
+    final VaultFileRows rows;
 
-    private VaultEntry.Kind kind;
+    VaultEntry.Kind kind;
     private String owner;
     private boolean oldestFirst;
 
     /** Opens the list, with {@code kind} and {@code owner} (each may be null) as its filters. */
     static void show(Context context, boolean dark, boolean vi, VaultEntry.Kind kind, String owner, Runnable onClosed) {
-        VaultFiles files = new VaultFiles(context, dark, vi, kind, owner);
+        VaultFiles files = new VaultFiles(context, dark, vi, kind, owner, () -> VaultCatalog.entries(context));
         files.page.setOnDismissListener(dialog -> {
             files.rows.closed = true;
             onClosed.run();
@@ -57,12 +62,14 @@ final class VaultFiles {
         files.filter();
     }
 
-    private VaultFiles(Context context, boolean dark, boolean vi, VaultEntry.Kind kind, String owner) {
+    VaultFiles(Context context, boolean dark, boolean vi, VaultEntry.Kind kind, String owner,
+            Supplier<List<VaultEntry>> bucket) {
         this.context = context;
         this.dark = dark;
         this.vi = vi;
         this.kind = kind;
         this.owner = owner;
+        this.bucket = bucket;
         rows = new VaultFileRows(context, dark, vi, this::showChosen,
             entry -> VaultPreview.show(context, entry, dark, vi, this::refresh));
         page = ZaloUi.page(context, vi ? "Tệp trên S3" : "Files on S3", dark);
@@ -98,7 +105,7 @@ final class VaultFiles {
         tools.addView(line);
         body.addView(tools);
 
-        ListView list = new ListView(context);
+        list = new ListView(context);
         list.setDivider(new ColorDrawable(0));
         list.setDividerHeight(px(6));
         list.setSelector(new ColorDrawable(0));
@@ -119,7 +126,7 @@ final class VaultFiles {
         deleteBar.setPadding(px(16), px(10), px(12), px(10));
         chosenText = VaultViews.text(context, dark, "", 14);
         deleteBar.addView(chosenText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView delete = VaultDelete.button(context, dark, vi);
+        delete = VaultDelete.button(context, dark, vi);
         delete.setOnClickListener(view -> VaultDelete.confirm(context, dark, vi, new ArrayList<>(rows.chosen.values()), () -> {
             rows.chosen.clear();
             refresh();
@@ -142,7 +149,7 @@ final class VaultFiles {
 
     private List<VaultEntry> files() {
         List<VaultEntry> out = new ArrayList<>();
-        for (VaultEntry entry : VaultCatalog.entries(context)) {
+        for (VaultEntry entry : bucket.get()) {
             if (entry.kind() != VaultEntry.Kind.MESSAGES) out.add(entry);
         }
         return out;
@@ -153,7 +160,7 @@ final class VaultFiles {
         if (page.isShowing()) filter();
     }
 
-    private void filter() {
+    void filter() {
         List<VaultEntry> visible = new ArrayList<>();
         for (VaultEntry entry : files()) {
             if (kind != null && entry.kind() != kind) continue;
@@ -223,12 +230,12 @@ final class VaultFiles {
         menu.show();
     }
 
-    private void showChosen() {
+    void showChosen() {
         all.setVisibility(rows.isEmpty() ? View.GONE : View.VISIBLE);
         all.setText(rows.allChosen() ? (vi ? "Bỏ chọn" : "Clear") : (vi ? "Chọn hết" : "Select all"));
         deleteBar.setVisibility(rows.chosen.isEmpty() ? View.GONE : View.VISIBLE);
         if (rows.chosen.isEmpty()) return;
-        long total = VaultDelete.bytes(VaultCatalog.entries(context));
+        long total = VaultDelete.bytes(bucket.get());
         long bytes = VaultDelete.bytes(rows.chosen.values());
         chosenText.setText(VaultLabels.count(rows.chosen.size(), vi) + " · " + ZVaultSettings.formatSize(bytes) + '\n'
             + (vi ? "Giải phóng " : "Frees ") + (bytes * 100 < total ? "<1" : Math.round(100.0 * bytes / Math.max(1, total))) + (vi ? "% kho" : "% of the vault"));
