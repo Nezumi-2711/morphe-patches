@@ -300,7 +300,7 @@ val callRecordingPatch = patch(
         targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
-    dependsOn(nativeSignaturePatch)
+    dependsOn(nativeSignaturePatch, nativeCallRecorderPatch)
     extendWith("extensions/extension.mpe")
 
     execute {
