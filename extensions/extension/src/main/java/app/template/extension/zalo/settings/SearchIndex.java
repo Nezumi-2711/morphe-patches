@@ -233,6 +233,7 @@ public final class SearchIndex {
         add(84, "me_tab_zbusiness", "Ẩn zBusiness", "Hide zBusiness", NezumiSettingsPage.FEATURE_ME_TAB, Location.MAIN);
         add(85, "me_tab_zcloud", "Ẩn zCloud", "Hide zCloud", NezumiSettingsPage.FEATURE_ME_TAB, Location.MAIN);
         add(86, "me_tab_zstyle", "Ẩn zStyle", "Hide zStyle", NezumiSettingsPage.FEATURE_ME_TAB, Location.MAIN);
+        add(89, "auto_reply_interval", "Trả lời tự động lại cùng một người sau", "Auto-reply to the same person again after", NezumiSettingsPage.FEATURE_AUTO_REPLIES, Location.MAIN);
         add(79, "feed_zalo_video", "Ẩn Zalo Video trong Nhật ký", "Hide Zalo Video in feed", NezumiSettingsPage.FEATURE_FEED_ZALO_VIDEO, Location.MAIN);
     }
 

@@ -109,7 +109,7 @@ private object TextureRendererRenderFrameFingerprint : Fingerprint(
 
 // h04.a7(int): a chat message's send state setter (2 = sent, 0 = failed). The message class is obfuscated
 // like the other names this patch checks, so it is matched by class and name.
-private object MessageSendStateFingerprint : Fingerprint(
+internal object MessageSendStateFingerprint : Fingerprint(
     definingClass = "Lh04;",
     name = "a7",
     returnType = "V",

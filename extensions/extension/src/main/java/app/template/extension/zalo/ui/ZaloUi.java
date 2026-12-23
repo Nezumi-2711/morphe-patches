@@ -647,10 +647,14 @@ public final class ZaloUi {
     public static final String PAGE_TITLE_TAG = "nezumi-page-title";
 
     public static Dialog page(Context context, String title, boolean darkMode) {
+        // Modern UI: the flat theme header of Zalo's white headers, no accent (as on the main screen).
+        return page(context, title, darkMode, ModernHeader.pagesUseFlatHeader(context));
+    }
+
+    /** {@link #page(Context, String, boolean)} with the header kind chosen by the caller: flat or coloured. */
+    public static Dialog page(Context context, String title, boolean darkMode, boolean flat) {
         Dialog page = new Dialog(context);
         page.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        // Modern UI: the flat theme header of Zalo's white headers, no accent (as on the main screen).
-        boolean flat = ModernHeader.pagesUseFlatHeader(context);
         // Light mode with a Custom accent color: Zalo's header gradient and its on-header content color.
         int[] accentHeader = darkMode || flat ? null : accentHeader();
         int onHeader = flat ? textColor(context, darkMode) : accentHeader == null ? 0xFFFFFFFF : accentHeader[2];
