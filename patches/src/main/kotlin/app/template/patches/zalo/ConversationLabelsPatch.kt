@@ -79,6 +79,17 @@ private object MessagesTabUiFingerprint : Fingerprint(
     filters = listOf(string("updateTabUI -> exception")),
 )
 
+/** MainTabView.T6(): on Back, whether Messages is off its first label tab, so Back goes there instead of leaving Zalo. */
+private object BackToFirstTabFingerprint : Fingerprint(
+    definingClass = "Lcom/zing/zalo/ui/maintab/MainTabView;",
+    returnType = "Z",
+    parameters = listOf(),
+    filters = listOf(
+        string("android.new_back_behaviour.enable"),
+        methodCall(definingClass = MESSAGES_VIEW, name = "o7", parameters = listOf(), returnType = "I"),
+    ),
+)
+
 /** ManageConversationLabelSetting.V6: inflates the Conversation label settings (separate switch, tags, filters). */
 private object LabelSettingViewFingerprint : Fingerprint(
     definingClass = "Lcom/zing/zalo/ui/settings/ManageConversationLabelSetting;",
@@ -263,7 +274,7 @@ val conversationLabelsPatch = patch(
         // ---- the tab bar ----
         listOf(
             ChatLabelSettingFingerprint, MessagesTabListFingerprint, MessagesTabUiFingerprint,
-            LabelSettingViewFingerprint,
+            LabelSettingViewFingerprint, BackToFirstTabFingerprint,
         ).forEach { fingerprint ->
             check(fingerprint.matchAll(1..1).size == 1) { "${fingerprint.javaClass.simpleName} did not match once" }
         }
@@ -297,7 +308,18 @@ val conversationLabelsPatch = patch(
         val tabUi = MessagesTabUiFingerprint.method
         beforeScrollToTop(tabUi, "invoke-static/range {p0 .. p0}, $LABEL_TABS->onTabUi(Ljava/lang/Object;)V")
 
-        // 4. Zalo's own settings: hide its Focused/Other switch while the tab bar keeps that split on.
+        // 4. Back leaves Zalo from "All", the bar's first tab, as it does from Zalo's own first tab.
+        val backToFirstTab = BackToFirstTabFingerprint.method
+        val indexCall = BackToFirstTabFingerprint.instructionMatches.last().index
+        val indexResult = backToFirstTab.getInstruction(indexCall + 1)
+        check(indexResult.opcode == Opcode.MOVE_RESULT) { "MainTabView.T6: no move-result after MessagesView.o7" }
+        val tabIndex = (indexResult as OneRegisterInstruction).registerA
+        backToFirstTab.addInstructions(indexCall + 2, """
+            invoke-static/range {v$tabIndex .. v$tabIndex}, $LABEL_TABS->backIndex(I)I
+            move-result v$tabIndex
+        """.trimIndent())
+
+        // 5. Zalo's own settings: hide its Focused/Other switch while the tab bar keeps that split on.
         //    The Conversation label row of Messages settings stays: it leads to tag management.
         val labelSettingView = LabelSettingViewFingerprint.method
         indicesOf(labelSettingView, Opcode.RETURN_OBJECT).forEach { index ->
@@ -309,7 +331,7 @@ val conversationLabelsPatch = patch(
         }
 
         registerHooks(PatchId.CONVERSATION_LABELS, TagListFingerprint.method, PeriodicTagSyncFingerprint.method, method,
-            labelSetting, tabList, tabUi, labelSettingView)
+            labelSetting, tabList, tabUi, backToFirstTab, labelSettingView)
         attachNezumiSettings("attachConversationLabels")
     }
 }
