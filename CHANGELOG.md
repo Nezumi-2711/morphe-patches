@@ -1,3 +1,16 @@
+## [2.1.0-dev.4](https://github.com/Nezumi-2711/morphe-patches/compare/v2.1.0-dev.3...v2.1.0-dev.4) (2026-12-23)
+
+### ✨ New Features
+
+* **Zalo:** back up messages and missed files with "Back up now" ([69d23f1](https://github.com/Nezumi-2711/morphe-patches/commit/69d23f131c59085973d8baa523e583017c534129)), closes [#113](https://github.com/Nezumi-2711/morphe-patches/issues/113)
+
+### 🐛 Bug Fixes
+
+* **Zalo:** add Zalo's Focused tab to the label tab bar ([eb1fafc](https://github.com/Nezumi-2711/morphe-patches/commit/eb1fafcaa0c545ef8f6e43bad9d65a6e3774c398)), closes [#120](https://github.com/Nezumi-2711/morphe-patches/issues/120)
+* **Zalo:** show mini chat while a video call is in picture-in-picture ([4714cd1](https://github.com/Nezumi-2711/morphe-patches/commit/4714cd177debe1c66da3e18fa910effe13d029cf)), closes [#121](https://github.com/Nezumi-2711/morphe-patches/issues/121)
+* **Zalo:** stop crashes when recording a 1-1 call again ([501a0dd](https://github.com/Nezumi-2711/morphe-patches/commit/501a0dd7a1b8830e0e56c1f1cdbeb50b510274a1)), closes [#118](https://github.com/Nezumi-2711/morphe-patches/issues/118)
+* **Zalo:** update the label tab bar when Zalo scrolls the list to the top ([11862ff](https://github.com/Nezumi-2711/morphe-patches/commit/11862ff4697661a20522d1c41e14aef63e8455f5))
+
 ## [2.1.0-dev.3](https://github.com/Nezumi-2711/morphe-patches/compare/v2.1.0-dev.2...v2.1.0-dev.3) (2026-12-23)
 
 ### ✨ New Features
