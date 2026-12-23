@@ -1,3 +1,15 @@
+## [2.1.0-dev.3](https://github.com/Nezumi-2711/morphe-patches/compare/v2.1.0-dev.2...v2.1.0-dev.3) (2026-12-23)
+
+### ✨ New Features
+
+* **Zalo:** add "Back up now" to the backup vault ([f1e7be6](https://github.com/Nezumi-2711/morphe-patches/commit/f1e7be680a83d0b50d9f7f6f994528b2f5ce3a58)), closes [#113](https://github.com/Nezumi-2711/morphe-patches/issues/113)
+* **Zalo:** add Custom auto replies for personal accounts ([43c4596](https://github.com/Nezumi-2711/morphe-patches/commit/43c459665bef2bb087fbfcba8ac1b4d73b291c2f)), closes [#112](https://github.com/Nezumi-2711/morphe-patches/issues/112)
+* **Zalo:** browse and delete the files Chat File Keeper keeps on S3 ([c4ad9fe](https://github.com/Nezumi-2711/morphe-patches/commit/c4ad9fea5a43f11cc1f806b244697dd37e9ce6f8)), closes [#113](https://github.com/Nezumi-2711/morphe-patches/issues/113)
+
+### 🐛 Bug Fixes
+
+* **Zalo:** show voice messages and fresh totals in the backup vault ([26628ee](https://github.com/Nezumi-2711/morphe-patches/commit/26628eef05c01aa3182bd613e8bb0204267d44c2)), closes [#113](https://github.com/Nezumi-2711/morphe-patches/issues/113)
+
 ## [2.1.0-dev.2](https://github.com/Nezumi-2711/morphe-patches/compare/v2.1.0-dev.1...v2.1.0-dev.2) (2026-12-22)
 
 ### ✨ New Features
