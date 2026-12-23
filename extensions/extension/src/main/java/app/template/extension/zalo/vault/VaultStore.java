@@ -198,6 +198,13 @@ final class VaultStore extends SQLiteOpenHelper {
         update(item, values);
     }
 
+    /** "Back up now": every unfinished row is due at once, whatever its backoff. */
+    void retryAllNow() {
+        ContentValues values = new ContentValues();
+        values.put("next_try", 0);
+        getWritableDatabase().update("queue", values, "state IN (0, 1, 2)", null);
+    }
+
     /** Drops one queue row (its conversation is no longer backed up). */
     void delete(Item item) {
         getWritableDatabase().delete("queue", "owner = ? AND gid = ?", new String[] { item.owner, item.gid });

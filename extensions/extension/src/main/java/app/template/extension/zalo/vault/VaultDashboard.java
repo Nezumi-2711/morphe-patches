@@ -6,6 +6,7 @@ import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -190,6 +191,36 @@ final class VaultDashboard {
         bar.bottomMargin = ZaloUi.px(context, 6);
         card.addView(VaultCharts.split(context, status.waiting, VaultCharts.waitingColors(dark), labels, null), bar);
         card.addView(VaultCharts.legend(context, dark, names, counts, VaultCharts.waitingColors(dark), null));
+        if (!status.setUp) return;
+        TextView now = ZaloUi.button(context, vi ? "Sao lưu ngay" : "Back up now", true, dark);
+        now.setGravity(Gravity.CENTER);
+        now.setOnClickListener(view -> backUpNow(status));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = ZaloUi.px(context, 10);
+        card.addView(now, params);
+    }
+
+    private void backUpNow(VaultStatus status) {
+        if (!VaultServices.online(context)) {
+            Toast.makeText(context, vi ? "Không có mạng" : "No connection", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!VaultConfig.wifiOnly(context) || VaultServices.onWifi(context)) {
+            runNow(false);
+            return;
+        }
+        ZaloUi.confirm(context, dark, vi ? "Dùng dữ liệu di động?" : "Use mobile data?",
+            vi ? "Bạn đang bật “Chỉ sao lưu qua Wi‑Fi”. Cho phép tải lên " + VaultStatus.number(status.pending, true)
+                + " tệp đang chờ qua dữ liệu di động, chỉ lần này?"
+                : "“Wi‑Fi only” is on. Upload the " + VaultStatus.number(status.pending, false)
+                + " waiting files over mobile data, just this once?",
+            vi ? "Chờ Wi‑Fi" : "Wait for Wi‑Fi", vi ? "Dùng lần này" : "Use it once", () -> { }, () -> runNow(true));
+    }
+
+    private void runNow(boolean mobileData) {
+        VaultWorker.runNow(mobileData);
+        Toast.makeText(context, vi ? "Đang sao lưu…" : "Backing up…", Toast.LENGTH_SHORT).show();
+        refreshNow();
     }
 
     private void months(VaultTotals totals, long now) {

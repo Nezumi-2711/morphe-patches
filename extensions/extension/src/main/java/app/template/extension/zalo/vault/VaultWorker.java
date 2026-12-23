@@ -52,6 +52,10 @@ final class VaultWorker {
     private static final Set<String> IN_FLIGHT = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private static ScheduledFuture<?> pendingKick;
     private static boolean started;
+    /** "Back up now" is in effect until this time: the queue goes on without waiting for the next tick. */
+    private static volatile long manualUntil;
+    /** During it, files queued up to this time may use mobile data (the user said so); 0 when not. */
+    private static volatile long mobileDataFor;
     /** Held strongly so the network callback stays registered. */
     private static ConnectivityManager.NetworkCallback networkCallback;
 
@@ -80,9 +84,28 @@ final class VaultWorker {
         pendingKick = VaultServices.WORKER.schedule(VaultWorker::tickSafely, delayMs, TimeUnit.MILLISECONDS);
     }
 
-    /** "Wi-Fi only" holds {@code item} back: no Wi-Fi, and not waiting for days. */
+    /**
+     * "Back up now": retries every waiting file at once. {@code mobileData} lets the files waiting now use mobile
+     * data although "Wi-Fi only" is on; files that arrive later, and later runs, do not.
+     */
+    static void runNow(boolean mobileData) {
+        VaultServices.WORKER.execute(() -> {
+            long now = System.currentTimeMillis();
+            // shortcut: an hour covers one sitting; what is left then waits for Wi-Fi again.
+            manualUntil = now + HOUR;
+            mobileDataFor = mobileData ? now : 0;
+            try {
+                VaultServices.store().retryAllNow();
+            } catch (RuntimeException failure) {
+                NezumiLog.swallowedOnce(Patch.CHAT_FILE_KEEPER, TAG, "manual retry failed", failure);
+            }
+            tickSafely();
+        });
+    }
+
+    /** "Wi-Fi only" holds {@code item} back: no Wi-Fi, not waiting for days, and not allowed by {@link #runNow}. */
     static boolean waitsForWifi(VaultStore.Item item, boolean wifi, boolean wifiOnly, long now) {
-        return wifiOnly && !wifi && !escalated(item, now);
+        return wifiOnly && !wifi && !escalated(item, now) && !(now < manualUntil && item.enqueued <= mobileDataFor);
     }
 
     private static void registerNetworkCallback() {
@@ -414,6 +437,8 @@ final class VaultWorker {
                 NezumiLog.e(Patch.CHAT_FILE_KEEPER, TAG, "upload crashed", failure);
             } finally {
                 IN_FLIGHT.remove(item.key());
+                // A tick takes 50 rows; "Back up now" goes straight on to the next ones.
+                if (IN_FLIGHT.isEmpty() && System.currentTimeMillis() < manualUntil) kick(1_000);
             }
         });
     }
