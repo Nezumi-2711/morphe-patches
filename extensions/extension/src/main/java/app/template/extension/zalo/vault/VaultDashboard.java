@@ -3,6 +3,7 @@ package app.template.extension.zalo.vault;
 import android.app.Dialog;
 import android.content.Context;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -42,6 +43,8 @@ final class VaultDashboard {
     private String shown;
     /** Files were waiting in the last round. */
     private boolean waiting;
+    /** A manual run was going on in the last round. */
+    private boolean backingUp;
     /** Counts refreshes; only the newest one is shown. */
     private int round;
     private int month = VaultTotals.MONTHS - 1;
@@ -97,12 +100,19 @@ final class VaultDashboard {
             VaultServices.MAIN.post(() -> {
                 // A tap started a newer round.
                 if (!page.isShowing() || current != round) return;
+                boolean running = VaultManualRun.running();
+                VaultManualRun.Outcome outcome = VaultManualRun.outcome();
+                if (backingUp && !running && outcome != null) {
+                    Toast.makeText(context, VaultManualRun.resultText(outcome, vi), Toast.LENGTH_LONG).show();
+                }
+                boolean ended = backingUp && !running;
+                backingUp = running;
                 render(loaded, listed);
                 VaultServices.MAIN.postDelayed(refresh, REFRESH_MS);
                 boolean wasWaiting = waiting;
                 waiting = loaded != null && loaded.pending > 0;
-                // The last one just went up: count it below too.
-                if (wasWaiting && loaded != null && !waiting) reload(false);
+                // A run ended or the last one just went up: count it below too.
+                if (ended || wasWaiting && loaded != null && !waiting) reload(false);
             });
         });
     }
@@ -117,7 +127,10 @@ final class VaultDashboard {
         long now = System.currentTimeMillis();
         VaultStatus.State state = status.state(now);
         String advice = status.advice(state, vi);
-        String content = state + advice + status.files + '/' + Arrays.toString(status.waiting) + status.lost + '/' + month
+        boolean running = VaultManualRun.running();
+        int left = VaultManualRun.left();
+        boolean textOn = TextBackup.enabled(context);
+        String content = state + advice + status.setUp + textOn + running + left + status.files + '/' + Arrays.toString(status.waiting) + status.lost + '/' + month
             + '/' + status.listedAt + '/' + objects.size() + status.listing + status.listError
             + status.online + status.wifi + status.wifiOnly + status.server + status.messagesOn + status.messages + '/'
             + status.backfillAdded + '/' + VaultLabels.ago(status.lastUpload) + VaultLabels.ago(status.messagesAt) + VaultLabels.ago(status.backfillAt);
@@ -125,7 +138,7 @@ final class VaultDashboard {
         if (content.equals(shown)) return;
         shown = content;
         list.removeAllViews();
-        list.addView(overview.card(status, state));
+        list.addView(overview.card(status, state, status.setUp ? backupButton(running, left, textOn) : null));
         VaultTotals totals = status.listedAt == 0 ? null : VaultTotals.of(objects, now);
         if (status.setUp || totals != null) storage(status, totals);
         if (status.pending > 0) waiting(status);
@@ -196,16 +209,31 @@ final class VaultDashboard {
         bar.bottomMargin = ZaloUi.px(context, 6);
         card.addView(VaultCharts.split(context, status.waiting, VaultCharts.waitingColors(dark), labels, null), bar);
         card.addView(VaultCharts.legend(context, dark, names, counts, VaultCharts.waitingColors(dark), null));
-        if (!status.setUp) return;
-        TextView now = ZaloUi.button(context, vi ? "Sao lưu ngay" : "Back up now", true, dark);
-        now.setGravity(Gravity.CENTER);
-        now.setOnClickListener(view -> backUpNow(status));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = ZaloUi.px(context, 10);
-        card.addView(now, params);
     }
 
-    private void backUpNow(VaultStatus status) {
+    /** "Back up now", with the progress of the run in its place while one goes on. */
+    private View backupButton(boolean running, int left, boolean textOn) {
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        TextView now = ZaloUi.button(context, !running ? (vi ? "Sao lưu ngay" : "Back up now")
+            : left == 0 ? (vi ? "Đang sao lưu…" : "Backing up…")
+            : vi ? "Đang sao lưu… còn " + VaultStatus.number(left, true) + " tệp"
+            : "Backing up… " + VaultStatus.number(left, false) + (left == 1 ? " file left" : " files left"), true, dark);
+        now.setGravity(Gravity.CENTER);
+        now.setEnabled(!running);
+        now.setAlpha(running ? 0.5f : 1);
+        now.setOnClickListener(view -> backUpNow());
+        box.addView(now, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (!textOn) {
+            TextView note = ZVaultSettings.small(context, dark, vi ? "Tin nhắn: đang tắt" : "Messages: off", 12);
+            note.setGravity(Gravity.CENTER);
+            note.setPadding(0, ZaloUi.px(context, 4), 0, 0);
+            box.addView(note);
+        }
+        return box;
+    }
+
+    private void backUpNow() {
         if (!VaultServices.online(context)) {
             Toast.makeText(context, vi ? "Không có mạng" : "No connection", Toast.LENGTH_SHORT).show();
             return;
@@ -214,17 +242,18 @@ final class VaultDashboard {
             runNow(false);
             return;
         }
+        boolean textOn = TextBackup.enabled(context);
         ZaloUi.confirm(context, dark, vi ? "Dùng dữ liệu di động?" : "Use mobile data?",
-            vi ? "Bạn đang bật “Chỉ sao lưu qua Wi‑Fi”. Cho phép tải lên " + VaultStatus.number(status.pending, true)
-                + " tệp đang chờ qua dữ liệu di động, chỉ lần này?"
-                : "“Wi‑Fi only” is on. Upload the " + VaultStatus.number(status.pending, false)
-                + " waiting files over mobile data, just this once?",
+            vi ? "Bạn đang bật “Chỉ sao lưu qua Wi‑Fi”. Cho phép tải lên " + (textOn ? "tin nhắn, " : "")
+                + "tệp đang chờ và tệp bị sót tìm được khi quét qua dữ liệu di động, chỉ lần này?"
+                : "“Wi‑Fi only” is on. Upload " + (textOn ? "messages, " : "")
+                + "waiting files and missed files found by the scan over mobile data, just this once?",
             vi ? "Chờ Wi‑Fi" : "Wait for Wi‑Fi", vi ? "Dùng lần này" : "Use it once", () -> { }, () -> runNow(true));
     }
 
     private void runNow(boolean mobileData) {
         VaultWorker.runNow(mobileData);
-        Toast.makeText(context, vi ? "Đang sao lưu…" : "Backing up…", Toast.LENGTH_SHORT).show();
+        backingUp = true;
         refreshNow();
     }
 

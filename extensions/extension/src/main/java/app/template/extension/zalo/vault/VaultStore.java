@@ -105,13 +105,7 @@ final class VaultStore extends SQLiteOpenHelper {
         return db.insertWithOnConflict("queue", null, values, SQLiteDatabase.CONFLICT_IGNORE) != -1;
     }
 
-    /** Pending, downloading and ready rows whose retry time has come, oldest message first. */
-    List<Item> due(long now, int limit) {
-        return items("state IN (0, 1, 2) AND next_try <= ?", new String[] { Long.toString(now) },
-            "msg_ts ASC", limit);
-    }
-
-    /** Every unfinished row, for deadline notifications. */
+    /** Every unfinished row, oldest message first. */
     List<Item> unfinished(int limit) {
         return items("state IN (0, 1, 2)", null, "msg_ts ASC", limit);
     }
@@ -198,11 +192,20 @@ final class VaultStore extends SQLiteOpenHelper {
         update(item, values);
     }
 
-    /** "Back up now": every unfinished row is due at once, whatever its backoff. */
+    /** "Back up now": every unfinished row is due at once, whatever its backoff, with all attempts left. */
     void retryAllNow() {
         ContentValues values = new ContentValues();
         values.put("next_try", 0);
+        values.put("attempts", 0);
         getWritableDatabase().update("queue", values, "state IN (0, 1, 2)", null);
+    }
+
+    /** Puts a download Zalo no longer runs back in the queue, so that it is asked for again. */
+    void requeue(Item item) {
+        ContentValues values = new ContentValues();
+        values.put("state", PENDING);
+        values.put("next_try", 0);
+        update(item, values);
     }
 
     /** Drops one queue row (its conversation is no longer backed up). */
@@ -278,6 +281,10 @@ final class VaultStore extends SQLiteOpenHelper {
 
     long lostCount() {
         return count("SELECT COUNT(*) FROM queue WHERE state = 5");
+    }
+
+    long skippedCount() {
+        return count("SELECT COUNT(*) FROM queue WHERE state = 4");
     }
 
     private long count(String sql) {

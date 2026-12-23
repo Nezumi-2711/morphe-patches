@@ -32,8 +32,8 @@ final class VaultOverview {
         this.onDevMode = onDevMode;
     }
 
-    /** The state, server and network, and a tile for each count with its last time. */
-    View card(VaultStatus status, VaultStatus.State state) {
+    /** The state, server and network, a tile for each count with its last time, and below them {@code action}. */
+    View card(VaultStatus status, VaultStatus.State state, View action) {
         LinearLayout card = VaultViews.card(context, dark);
         card.setOrientation(LinearLayout.VERTICAL);
         card.addView(stateRow(state, status.advice(state, vi)));
@@ -76,6 +76,7 @@ final class VaultOverview {
             if (index % 2 == 1) half.leftMargin = ZaloUi.px(context, 8);
             row.addView(tiles.get(index), half);
         }
+        if (action != null) card.addView(action, VaultViews.below(context, 12));
         return card;
     }
 

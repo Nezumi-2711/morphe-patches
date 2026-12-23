@@ -114,9 +114,26 @@ final class TextBackup {
     private static void runSafely() {
         Context context = VaultServices.context();
         if (context == null || !VaultServices.isMainProcess() || !enabled(context)) return;
+        attempt(context, false);
+    }
+
+    /**
+     * For "Back up now", on the backup thread: runs at once. Without Wi-Fi under "Wi-Fi only" it needs
+     * {@code mobileData}. False when messages are on and did not get through.
+     */
+    static boolean runManual(boolean mobileData) {
+        Context context = VaultServices.context();
+        if (context == null || !VaultServices.isMainProcess()) return false;
+        if (!enabled(context)) return true;
+        // Wi-Fi may have gone since the tap, which then asked nothing.
+        if (!mobileData && VaultConfig.wifiOnly(context) && !VaultServices.onWifi(context)) return false;
+        return attempt(context, true);
+    }
+
+    private static boolean attempt(Context context, boolean now) {
         running = true;
         try {
-            run(context, false);
+            return run(context, now) != null;
         } catch (Aborted aborted) {
             NezumiLog.i(Patch.CHAT_FILE_KEEPER, TAG, "message backup stopped: " + aborted.getMessage());
         } catch (IOException | GeneralSecurityException failure) {
@@ -127,6 +144,7 @@ final class TextBackup {
         } finally {
             running = false;
         }
+        return false;
     }
 
     // ==================== one run ====================

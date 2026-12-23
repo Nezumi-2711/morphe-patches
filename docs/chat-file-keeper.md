@@ -377,11 +377,14 @@ The **Backup vault** row shows in a few words whether the backup is healthy, and
 the dashboard, which never shows keys or passphrases:
 
 - **Overview**: whether something is wrong and what to do about it, server and bucket, network (red when it holds uploads back), files this phone uploaded and messages
-  backed up, each with its last time.
+  backed up, each with its last time. **Back up now** does a whole run at once: it backs up messages (when **Back up
+  messages** is on), looks for missed files since Chat File Keeper was turned on (30 days at most), retries every
+  waiting file and asks Zalo again for downloads that stopped. The button counts the files left, for up to an hour, and
+  a message says how it ended while the page is open. With "Wi-Fi only" on and no Wi-Fi it asks whether this run may
+  use mobile data; files that arrive later still wait for Wi-Fi.
 - **Storage on S3**: the real size of everything in the bucket, by type. Message backups have their own colour.
 - **Waiting for backup**: what the waiting files wait for (Zalo's download, Wi-Fi or a connection, the next try after
-  an error). **Back up now** retries all of them at once. With "Wi-Fi only" on and no Wi-Fi it asks whether the files
-  waiting now may use mobile data, for up to an hour.
+  an error).
 - **Uploaded per month**, **Largest conversations**, **Largest files**. Months go by upload date.
 
 The state updates while the page is open. The bucket is listed when you open it; **Refresh** lists it again and also
@@ -518,7 +521,7 @@ object whose name ends in `/salt`. Lifecycle rules should only match the hex-nam
 | "access denied (403)" right after setting up R2 | Region is not `auto`, the endpoint is an `r2.dev` / custom-domain URL, or the token is not scoped to this bucket | Use the `<ACCOUNT_ID>.r2.cloudflarestorage.com` endpoint and region `auto` (section 2.1). |
 | "server not found" / "cannot connect" / "TLS error" | Wrong endpoint, DNS, HTTPS certificate, or the server is down | Open the endpoint in the phone's browser; check the reverse proxy. |
 | "wrong passphrase" when setting the passphrase | The bucket already holds a vault with a different passphrase | Enter the old passphrase, or use another bucket for a new vault. |
-| "Pending" count does not go down | No Wi‑Fi (with Wi‑Fi only on), the app is blocked in the background, or it was force-stopped | Open **Backup vault** to see what the files wait for and tap **Back up now**; review section 5. |
+| "Pending" count does not go down | No Wi‑Fi (with Wi‑Fi only on), the app is blocked in the background, or it was force-stopped | Open **Backup vault**, tap **Back up now** at the top and see what the files still wait for; review section 5. |
 | Backup vault shows "Could not list the server: access denied (403)" | The key may not list the bucket | Give the key permission to list the bucket (R2: *Object Read & Write*; Garage: `bucket allow --read --write`). Backups work without it. |
 | Media older than the moment Chat File Keeper was turned on won't open | No backfill | Works as designed. |
 | Media in a large group is not backed up | Groups above "Group size limit" are skipped by default | Turn on **"Back up media with Chat File Keeper"** in that group's options, or raise "Group size limit". |

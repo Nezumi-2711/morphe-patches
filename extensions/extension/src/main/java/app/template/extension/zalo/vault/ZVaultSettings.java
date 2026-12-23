@@ -67,7 +67,9 @@ public final class ZVaultSettings {
         String enabledLabel = enabledEntry.title(vi);
         View enabled = SearchIndex.toggleRow(group, context, enabledEntry, "cloud_upload",
             prefs.getBoolean(VaultConfig.ENABLED, false), dark, (button, checked) -> {
-                prefs.edit().putBoolean(VaultConfig.ENABLED, checked).apply();
+                SharedPreferences.Editor editor = prefs.edit().putBoolean(VaultConfig.ENABLED, checked);
+                if (checked) editor.putLong(VaultConfig.ENABLED_AT, System.currentTimeMillis());
+                editor.apply();
                 VaultServices.invalidate();
                 for (View child : children) {
                     if (child != null) ZaloUi.setChildRowVisible(list, child, checked, true);

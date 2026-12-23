@@ -28,6 +28,8 @@ public final class VaultConfig {
     static final String FILE = "nezumi_zvault";
 
     static final String ENABLED = "enabled";
+    /** When the main switch was last turned on; the manual scan goes no further back. Absent on older installs. */
+    static final String ENABLED_AT = "enabled_at";
     /** Message backup (TextBackup), a separate switch under {@link #ENABLED}; and when it was last turned on. */
     static final String TEXT_ENABLED = "text_enabled";
     static final String TEXT_ENABLED_AT = "text_enabled_at";
