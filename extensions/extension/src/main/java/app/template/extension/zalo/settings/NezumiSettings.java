@@ -170,6 +170,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_AUTO_REPLIES);
     }
 
+    public static void attachHideUpdatePrompts(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_UPDATE_PROMPTS);
+    }
+
     public static void attachZVault(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ZVAULT);
     }
@@ -221,6 +225,7 @@ public final class NezumiSettings {
             case "attachBackupFrequency": return NezumiSettingsPage.FEATURE_BACKUP_FREQUENCY;
             case "attachCollapseChatHeaderButtons": return NezumiSettingsPage.FEATURE_COLLAPSE_CHAT_HEADER;
             case "attachLockedChats": return NezumiSettingsPage.FEATURE_LOCKED_CHATS;
+            case "attachHideUpdatePrompts": return NezumiSettingsPage.FEATURE_UPDATE_PROMPTS;
             case "attachZVault": return NezumiSettingsPage.FEATURE_ZVAULT;
             default: return 0;
         }

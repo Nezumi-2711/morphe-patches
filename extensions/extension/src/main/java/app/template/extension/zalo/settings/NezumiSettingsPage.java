@@ -135,6 +135,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_COLLAPSE_CHAT_HEADER = 1L << 37;
     static final long FEATURE_ME_TAB = 1L << 38;
     static final long FEATURE_AUTO_REPLIES = 1L << 39;
+    static final long FEATURE_UPDATE_PROMPTS = 1L << 40;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
@@ -542,7 +543,7 @@ public final class NezumiSettingsPage {
         if ((features & FEATURE_LOCKED_CHATS) != 0) LockedChatsSettings.addRows(list, context, darkMode, vietnamese);
         // Always present with the page, not gated by a feature bit.
         try {
-            addUpdateRows(list, context, darkMode, vietnamese);
+            addUpdateRows(list, context, darkMode, vietnamese, features);
         } catch (RuntimeException | LinkageError failure) {
             NezumiLog.e(Patch.CORE, "NezumiSettingsPage", "updates section failed", failure);
         }
@@ -1197,7 +1198,8 @@ public final class NezumiSettingsPage {
      * "Updates": the new-patch notification toggle with its two linked children, "Receive preview
      * versions" and "Check for updates now", hidden while notifications are off (the preview value is kept).
      */
-    private static void addUpdateRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {
+    private static void addUpdateRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese,
+            long features) {
         ZaloUi.addGroup(list, context, vietnamese ? "Cập nhật" : "Updates", darkMode);
         SharedPreferences prefs = NezumiPrefs.of(context);
         boolean notify = UpdateChecker.isNotifyEnabled(context);
@@ -1238,6 +1240,15 @@ public final class NezumiSettingsPage {
         group.addView(check);
         children[1] = check;
         for (View child : children) child.setVisibility(notify ? View.VISIBLE : View.GONE);
+        if ((features & FEATURE_UPDATE_PROMPTS) != 0) {
+            SearchIndex.Entry hideEntry = SearchIndex.of("hide_zalo_update_prompts");
+            View hideRow = SearchIndex.toggleRow(list, context, hideEntry, "notif_off",
+                prefs.getBoolean(NezumiPrefs.HIDE_ZALO_UPDATE_PROMPTS, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ZALO_UPDATE_PROMPTS, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(hideRow), hideEntry.title(vietnamese), vietnamese
+                ? "Ẩn thông báo và chấm đỏ báo có bản Zalo mới"
+                : "Hide the notification and red dots for new Zalo versions", darkMode);
+        }
     }
 
     /** "just now" within the hour, then whole hours ago; "never" without a check. */

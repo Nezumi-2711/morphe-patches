@@ -146,6 +146,10 @@ public final class Hits {
         NezumiLog.hit(Patch.GROUP_NOTIFICATIONS_BY_CONVERSATION);
     }
 
+    public static void hideUpdatePrompts() {
+        NezumiLog.hit(Patch.HIDE_UPDATE_PROMPTS);
+    }
+
     public static void muteAllNotifications() {
         NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }

@@ -28,6 +28,8 @@ public final class NezumiPrefs {
     public static final String CONFIRM_BEFORE_CALLING = "confirm_before_calling";
     /** Give every chat notification its own group instead of one shared "Zalo" bundle; default on. */
     public static final String GROUP_NOTIFICATIONS_BY_CONVERSATION = "group_notifications_by_conversation";
+    /** Hide Zalo's own prompts to update itself; default on. */
+    public static final String HIDE_ZALO_UPDATE_PROMPTS = "hide_zalo_update_prompts";
     public static final String HIDE_MEDIA_BOX = "hide_media_box";
     public static final String HIDE_BUSINESS_BOX = "hide_business_box";
     /** Me tab: hide the zBusiness rows, Business accounts included; default on. */
