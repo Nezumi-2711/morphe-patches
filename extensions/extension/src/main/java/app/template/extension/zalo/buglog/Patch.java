@@ -61,6 +61,7 @@ public enum Patch {
     RICH_TEXT_FORMATTING("rich-text-formatting", "chat.richtext.", "chat.ChatOptions#isRichTextEnabled"),
     SAVE_MEDIA("save-media", "media."),
     SEND_LONG_TEXT_AS_FILE("send-long-text-as-file", "chat.LongTextFile"),
+    REMOVE_PHOTO_METADATA("remove-photo-metadata", "photo."),
     SEND_PHOTOS_IN_ORIGINAL_QUALITY("send-photos-in-original-quality"),
     UNLIMITED_QUICK_MESSAGES("unlimited-quick-messages", "quickmessage."),
     VIEW_STORIES_ANONYMOUSLY("view-stories-anonymously", "story."),

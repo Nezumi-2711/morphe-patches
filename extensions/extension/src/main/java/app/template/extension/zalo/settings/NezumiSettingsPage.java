@@ -138,6 +138,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_UPDATE_PROMPTS = 1L << 40;
     static final long FEATURE_ANONYMOUS_STORIES = 1L << 41;
     static final long FEATURE_HIGH_QUALITY_VOICE = 1L << 42;
+    static final long FEATURE_PHOTO_METADATA = 1L << 43;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
@@ -202,7 +203,7 @@ public final class NezumiSettingsPage {
             FEATURE_TYPING | FEATURE_READ_RECEIPTS | FEATURE_DELIVERY_RECEIPTS |
             FEATURE_RECALLED_MESSAGES | FEATURE_CONVERSATION_PROTECTION | FEATURE_RICH_TEXT |
             FEATURE_MESSAGE_INPUT_LINES | FEATURE_SEND_LONG_TEXT_AS_FILE | FEATURE_COLLAPSE_CHAT_HEADER |
-            FEATURE_HIGH_QUALITY_VOICE)) != 0;
+            FEATURE_HIGH_QUALITY_VOICE | FEATURE_PHOTO_METADATA)) != 0;
         SharedPreferences prefs = NezumiPrefs.of(context);
         if ((features & FEATURE_CUSTOM_FONT) != 0) CustomFont.trackForRestart(context);
         if ((features & FEATURE_ACCENT_COLOR) != 0) AccentColor.trackForRestart(context);
@@ -323,6 +324,15 @@ public final class NezumiSettingsPage {
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.e(Patch.SEND_LONG_TEXT_AS_FILE, "NezumiSettingsPage", "send long text as file row failed", failure);
             }
+        }
+        if ((features & FEATURE_PHOTO_METADATA) != 0) {
+            SearchIndex.Entry photoEntry = SearchIndex.of("remove_photo_metadata");
+            View photoRow = SearchIndex.toggleRow(list, context, photoEntry, "shield",
+                prefs.getBoolean(NezumiPrefs.REMOVE_PHOTO_METADATA, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.REMOVE_PHOTO_METADATA, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(photoRow), photoEntry.title(vietnamese), vietnamese
+                ? "Xóa vị trí, thiết bị, thời gian chụp và video của ảnh động trước khi gửi. Không áp dụng cho ảnh gửi dạng tệp"
+                : "Removes location, device, capture time and motion photo video before sending. Photos sent as files are not changed", darkMode);
         }
         if ((features & FEATURE_HIGH_QUALITY_VOICE) != 0) {
             SearchIndex.Entry voiceEntry = SearchIndex.of("high_quality_voice");

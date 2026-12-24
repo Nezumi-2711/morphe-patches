@@ -150,6 +150,10 @@ public final class Hits {
         NezumiLog.hit(Patch.HIGH_QUALITY_VOICE_MESSAGES);
     }
 
+    public static void removePhotoMetadata() {
+        NezumiLog.hit(Patch.REMOVE_PHOTO_METADATA);
+    }
+
     public static void viewStoriesAnonymously() {
         NezumiLog.hit(Patch.VIEW_STORIES_ANONYMOUSLY);
     }

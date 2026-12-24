@@ -182,6 +182,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_HIGH_QUALITY_VOICE);
     }
 
+    public static void attachRemovePhotoMetadata(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_PHOTO_METADATA);
+    }
+
     public static void attachZVault(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ZVAULT);
     }
@@ -236,6 +240,7 @@ public final class NezumiSettings {
             case "attachHideUpdatePrompts": return NezumiSettingsPage.FEATURE_UPDATE_PROMPTS;
             case "attachViewStoriesAnonymously": return NezumiSettingsPage.FEATURE_ANONYMOUS_STORIES;
             case "attachHighQualityVoice": return NezumiSettingsPage.FEATURE_HIGH_QUALITY_VOICE;
+            case "attachRemovePhotoMetadata": return NezumiSettingsPage.FEATURE_PHOTO_METADATA;
             case "attachZVault": return NezumiSettingsPage.FEATURE_ZVAULT;
             default: return 0;
         }
