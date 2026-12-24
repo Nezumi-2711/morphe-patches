@@ -140,6 +140,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_HIGH_QUALITY_VOICE = 1L << 42;
     static final long FEATURE_PHOTO_METADATA = 1L << 43;
     static final long FEATURE_VIDEO_QUALITY = 1L << 44;
+    static final long FEATURE_TELEMETRY = 1L << 45;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
@@ -658,7 +659,7 @@ public final class NezumiSettingsPage {
     }
 
     /**
-     * "General": the "Rename settings entry" row. Its note shows the current name; saving a new one
+     * "General": the "Rename settings entry" and "Block telemetry" rows. The first one's note shows the current name; saving a new one
      * renames this page's title and the entry row in Zalo's settings screen at once, no restart.
      */
     private static void addGeneralRows(LinearLayout list, Dialog page, EntryState state, Context context,
@@ -680,6 +681,18 @@ public final class NezumiSettingsPage {
         update.run();
         row.setOnClickListener(view -> SettingsLabelDialog.show(context, darkMode, vietnamese, update));
         list.addView(row);
+        if ((state.features & FEATURE_TELEMETRY) != 0) {
+            SharedPreferences prefs = NezumiPrefs.of(context);
+            SearchIndex.Entry telemetryEntry = SearchIndex.of("block_telemetry");
+            View telemetryRow = SearchIndex.toggleRow(list, context, telemetryEntry, "shield",
+                prefs.getBoolean(NezumiPrefs.BLOCK_TELEMETRY, true), darkMode, (button, checked) -> {
+                prefs.edit().putBoolean(NezumiPrefs.BLOCK_TELEMETRY, checked).apply();
+                RestartPrompt.changed(NezumiPrefs.BLOCK_TELEMETRY, checked);
+            });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(telemetryRow), telemetryEntry.title(vietnamese), vietnamese
+                ? "Không gửi nhật ký sử dụng và báo cáo lỗi cho Zalo. Cần khởi động lại để áp dụng"
+                : "Don't send usage tracking and crash reports to Zalo. Restart required to apply", darkMode);
+        }
     }
 
     /** The info dialog: avatar, patch-bundle and Zalo versions, plus GitHub and bug-report links. */

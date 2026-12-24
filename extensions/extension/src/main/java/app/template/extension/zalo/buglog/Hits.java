@@ -26,6 +26,10 @@ public final class Hits {
         NezumiLog.hit(Patch.BUG_LOG);
     }
 
+    public static void blockTelemetry() {
+        NezumiLog.hit(Patch.BLOCK_TELEMETRY);
+    }
+
     public static void bypassConversationProtection() {
         NezumiLog.hit(Patch.BYPASS_CONVERSATION_PROTECTION);
     }

@@ -36,6 +36,7 @@ internal object PatchId {
     const val AUTO_SKIN_SMOOTHING_IN_VIDEO_CALLS = "auto-skin-smoothing-in-video-calls"
     const val AMOLED_DARK_THEME = "amoled-dark-theme"
     const val BACKUP_FREQUENCY = "backup-frequency"
+    const val BLOCK_TELEMETRY = "block-telemetry"
     const val BUG_LOG = "bug-log"
     const val BYPASS_CONVERSATION_PROTECTION = "bypass-conversation-protection"
     const val CALL_RECORDING = "call-recording"

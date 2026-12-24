@@ -20,6 +20,7 @@ public enum Patch {
     AUTO_SKIN_SMOOTHING_IN_VIDEO_CALLS("auto-skin-smoothing-in-video-calls", "call.AutoSkinFilter"),
     AMOLED_DARK_THEME("amoled-dark-theme", "appearance.AmoledTheme"),
     BACKUP_FREQUENCY("backup-frequency", "backup.BackupFrequency", "settings.BackupFrequencyDialog"),
+    BLOCK_TELEMETRY("block-telemetry", "privacy.Telemetry"),
     BUG_LOG("bug-log", "buglog."),
     BYPASS_CONVERSATION_PROTECTION("bypass-conversation-protection", "chat.ChatOptions#isConversationProtectionBypassed"),
     CALL_RECORDING("call-recording", "call."),
