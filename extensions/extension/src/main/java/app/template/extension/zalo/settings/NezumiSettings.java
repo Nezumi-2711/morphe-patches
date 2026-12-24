@@ -174,6 +174,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_UPDATE_PROMPTS);
     }
 
+    public static void attachViewStoriesAnonymously(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ANONYMOUS_STORIES);
+    }
+
     public static void attachZVault(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ZVAULT);
     }
@@ -226,6 +230,7 @@ public final class NezumiSettings {
             case "attachCollapseChatHeaderButtons": return NezumiSettingsPage.FEATURE_COLLAPSE_CHAT_HEADER;
             case "attachLockedChats": return NezumiSettingsPage.FEATURE_LOCKED_CHATS;
             case "attachHideUpdatePrompts": return NezumiSettingsPage.FEATURE_UPDATE_PROMPTS;
+            case "attachViewStoriesAnonymously": return NezumiSettingsPage.FEATURE_ANONYMOUS_STORIES;
             case "attachZVault": return NezumiSettingsPage.FEATURE_ZVAULT;
             default: return 0;
         }

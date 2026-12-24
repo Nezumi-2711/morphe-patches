@@ -146,6 +146,10 @@ public final class Hits {
         NezumiLog.hit(Patch.GROUP_NOTIFICATIONS_BY_CONVERSATION);
     }
 
+    public static void viewStoriesAnonymously() {
+        NezumiLog.hit(Patch.VIEW_STORIES_ANONYMOUSLY);
+    }
+
     public static void hideUpdatePrompts() {
         NezumiLog.hit(Patch.HIDE_UPDATE_PROMPTS);
     }

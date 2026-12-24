@@ -136,6 +136,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_ME_TAB = 1L << 38;
     static final long FEATURE_AUTO_REPLIES = 1L << 39;
     static final long FEATURE_UPDATE_PROMPTS = 1L << 40;
+    static final long FEATURE_ANONYMOUS_STORIES = 1L << 41;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
@@ -344,7 +345,7 @@ public final class NezumiSettingsPage {
             appearanceRow.setOnClickListener(view -> openAppearance[0].open(null));
             list.addView(appearanceRow);
         }
-        if ((features & (FEATURE_FEED_ADS | FEATURE_FEED_ZALO_VIDEO)) != 0) {
+        if ((features & (FEATURE_FEED_ADS | FEATURE_FEED_ZALO_VIDEO | FEATURE_ANONYMOUS_STORIES)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Bảng tin" : "Feed", darkMode);
         }
         if ((features & FEATURE_FEED_ADS) != 0) {
@@ -354,6 +355,15 @@ public final class NezumiSettingsPage {
         if ((features & FEATURE_FEED_ZALO_VIDEO) != 0) {
             SearchIndex.toggleRow(list, context, SearchIndex.of("feed_zalo_video"), "video_ads", prefs.getBoolean(NezumiPrefs.HIDE_ZALO_VIDEO_IN_FEED, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ZALO_VIDEO_IN_FEED, checked).apply());
+        }
+        if ((features & FEATURE_ANONYMOUS_STORIES) != 0) {
+            SearchIndex.Entry storiesEntry = SearchIndex.of("view_stories_anonymously");
+            View storiesRow = SearchIndex.toggleRow(list, context, storiesEntry, "hide",
+                prefs.getBoolean(NezumiPrefs.VIEW_STORIES_ANONYMOUSLY, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.VIEW_STORIES_ANONYMOUSLY, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(storiesRow), storiesEntry.title(vietnamese), vietnamese
+                ? "Người đăng không thấy bạn đã xem. Thả cảm xúc hoặc trả lời khoảnh khắc vẫn làm lộ bạn"
+                : "The poster does not see that you viewed. Reacting or replying to a Story still reveals you", darkMode);
         }
         if ((features & FEATURE_VIDEO_ADS) != 0) {
             ZaloUi.addGroup(list, context, "Zalo Video", darkMode);

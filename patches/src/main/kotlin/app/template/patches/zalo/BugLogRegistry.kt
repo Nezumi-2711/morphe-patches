@@ -77,6 +77,7 @@ internal object PatchId {
     const val SEND_LONG_TEXT_AS_FILE = "send-long-text-as-file"
     const val SEND_PHOTOS_IN_ORIGINAL_QUALITY = "send-photos-in-original-quality"
     const val UNLIMITED_QUICK_MESSAGES = "unlimited-quick-messages"
+    const val VIEW_STORIES_ANONYMOUSLY = "view-stories-anonymously"
     const val VIEW_ONLINE_STATUS_PRIVATELY = "view-online-status-privately"
     const val CHAT_FILE_KEEPER = "chat-file-keeper"
     const val SHARE_SHEET_PINNED_CHATS = "share-sheet-pinned-chats"
