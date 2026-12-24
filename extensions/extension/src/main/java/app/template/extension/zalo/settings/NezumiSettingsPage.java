@@ -137,6 +137,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_AUTO_REPLIES = 1L << 39;
     static final long FEATURE_UPDATE_PROMPTS = 1L << 40;
     static final long FEATURE_ANONYMOUS_STORIES = 1L << 41;
+    static final long FEATURE_HIGH_QUALITY_VOICE = 1L << 42;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
@@ -200,7 +201,8 @@ public final class NezumiSettingsPage {
         boolean hasChatFeatures = (features & (FEATURE_ONLINE_STATUS | FEATURE_REACTION |
             FEATURE_TYPING | FEATURE_READ_RECEIPTS | FEATURE_DELIVERY_RECEIPTS |
             FEATURE_RECALLED_MESSAGES | FEATURE_CONVERSATION_PROTECTION | FEATURE_RICH_TEXT |
-            FEATURE_MESSAGE_INPUT_LINES | FEATURE_SEND_LONG_TEXT_AS_FILE | FEATURE_COLLAPSE_CHAT_HEADER)) != 0;
+            FEATURE_MESSAGE_INPUT_LINES | FEATURE_SEND_LONG_TEXT_AS_FILE | FEATURE_COLLAPSE_CHAT_HEADER |
+            FEATURE_HIGH_QUALITY_VOICE)) != 0;
         SharedPreferences prefs = NezumiPrefs.of(context);
         if ((features & FEATURE_CUSTOM_FONT) != 0) CustomFont.trackForRestart(context);
         if ((features & FEATURE_ACCENT_COLOR) != 0) AccentColor.trackForRestart(context);
@@ -321,6 +323,15 @@ public final class NezumiSettingsPage {
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.e(Patch.SEND_LONG_TEXT_AS_FILE, "NezumiSettingsPage", "send long text as file row failed", failure);
             }
+        }
+        if ((features & FEATURE_HIGH_QUALITY_VOICE) != 0) {
+            SearchIndex.Entry voiceEntry = SearchIndex.of("high_quality_voice");
+            View voiceRow = SearchIndex.toggleRow(list, context, voiceEntry, "mic",
+                prefs.getBoolean(NezumiPrefs.HIGH_QUALITY_VOICE, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIGH_QUALITY_VOICE, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(voiceRow), voiceEntry.title(vietnamese), vietnamese
+                ? "Thu ở 44,1 kHz, 128 kbps. Tin nhắn thoại sẽ nặng hơn"
+                : "Records at 44.1 kHz, 128 kbps. Voice messages take more data", darkMode);
         }
         if ((features & FEATURE_MESSAGE_INPUT_LINES) != 0) {
             try {

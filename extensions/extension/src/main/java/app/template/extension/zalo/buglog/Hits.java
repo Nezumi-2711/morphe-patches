@@ -146,6 +146,10 @@ public final class Hits {
         NezumiLog.hit(Patch.GROUP_NOTIFICATIONS_BY_CONVERSATION);
     }
 
+    public static void highQualityVoiceMessages() {
+        NezumiLog.hit(Patch.HIGH_QUALITY_VOICE_MESSAGES);
+    }
+
     public static void viewStoriesAnonymously() {
         NezumiLog.hit(Patch.VIEW_STORIES_ANONYMOUSLY);
     }

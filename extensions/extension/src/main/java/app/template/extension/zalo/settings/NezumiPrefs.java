@@ -32,6 +32,8 @@ public final class NezumiPrefs {
     public static final String HIDE_ZALO_UPDATE_PROMPTS = "hide_zalo_update_prompts";
     /** Do not report seen Stories to Zalo; default on. */
     public static final String VIEW_STORIES_ANONYMOUSLY = "view_stories_anonymously";
+    /** Record voice messages at 44.1 kHz and 128 kbps; default off. */
+    public static final String HIGH_QUALITY_VOICE = "high_quality_voice";
     public static final String HIDE_MEDIA_BOX = "hide_media_box";
     public static final String HIDE_BUSINESS_BOX = "hide_business_box";
     /** Me tab: hide the zBusiness rows, Business accounts included; default on. */

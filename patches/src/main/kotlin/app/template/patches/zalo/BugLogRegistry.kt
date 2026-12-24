@@ -58,6 +58,7 @@ internal object PatchId {
     const val HIDE_FEED_ADS = "hide-feed-ads"
     const val HIDE_ZALO_VIDEO_IN_FEED = "hide-zalo-video-in-feed"
     const val HIDE_UPDATE_PROMPTS = "hide-update-prompts"
+    const val HIGH_QUALITY_VOICE_MESSAGES = "high-quality-voice-messages"
     const val HIDE_READ_RECEIPTS = "hide-read-receipts"
     const val HIDE_TEXT_TYPING = "hide-text-typing"
     const val HIDE_ZALO_VIDEO_ADS = "hide-zalo-video-ads"
