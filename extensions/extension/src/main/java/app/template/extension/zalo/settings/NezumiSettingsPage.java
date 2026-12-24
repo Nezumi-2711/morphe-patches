@@ -313,8 +313,8 @@ public final class NezumiSettingsPage {
                     prefs.getBoolean(NezumiPrefs.SEND_LONG_TEXT_AS_FILE, true), darkMode,
                     (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.SEND_LONG_TEXT_AS_FILE, checked).apply());
                 ZaloUi.setRowNote(ZaloUi.rowTitle(longText), longTextEntry.title(vietnamese), vietnamese
-                    ? "Tin nhắn 1-1 dài hơn giới hạn của Zalo được gửi dưới dạng tệp .txt thay vì bị tách thành nhiều tin. Nâng giới hạn ô nhập lên 100000 ký tự."
-                    : "A 1-1 message longer than Zalo's limit is sent as a .txt file instead of being split into many messages. Raises the input limit to 100000 characters.",
+                    ? "Tin nhắn 1-1 và nhóm dài hơn giới hạn của Zalo được gửi dưới dạng tệp .txt thay vì bị tách thành nhiều tin. Tin trả lời và tin có @nhắc tên vẫn gửi như thường. Nâng giới hạn ô nhập lên 100000 ký tự."
+                    : "A 1-1 or group message longer than Zalo's limit is sent as a .txt file instead of being split into many messages. Replies and messages with @mentions are sent as usual. Raises the input limit to 100000 characters.",
                     darkMode);
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.e(Patch.SEND_LONG_TEXT_AS_FILE, "NezumiSettingsPage", "send long text as file row failed", failure);
