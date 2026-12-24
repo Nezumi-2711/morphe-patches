@@ -36,6 +36,8 @@ public final class NezumiPrefs {
     public static final String HIGH_QUALITY_VOICE = "high_quality_voice";
     /** Remove location, device and time from photos before they are sent; default on. */
     public static final String REMOVE_PHOTO_METADATA = "remove_photo_metadata";
+    /** Compress chat videos at up to 1080p, 8 Mbps and 60 fps; default off. */
+    public static final String SEND_VIDEOS_IN_HIGH_QUALITY = "send_videos_in_high_quality";
     public static final String HIDE_MEDIA_BOX = "hide_media_box";
     public static final String HIDE_BUSINESS_BOX = "hide_business_box";
     /** Me tab: hide the zBusiness rows, Business accounts included; default on. */

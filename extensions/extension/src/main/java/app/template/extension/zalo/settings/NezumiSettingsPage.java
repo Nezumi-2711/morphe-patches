@@ -139,6 +139,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_ANONYMOUS_STORIES = 1L << 41;
     static final long FEATURE_HIGH_QUALITY_VOICE = 1L << 42;
     static final long FEATURE_PHOTO_METADATA = 1L << 43;
+    static final long FEATURE_VIDEO_QUALITY = 1L << 44;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the "Customize appearance" sub-page. */
@@ -203,7 +204,7 @@ public final class NezumiSettingsPage {
             FEATURE_TYPING | FEATURE_READ_RECEIPTS | FEATURE_DELIVERY_RECEIPTS |
             FEATURE_RECALLED_MESSAGES | FEATURE_CONVERSATION_PROTECTION | FEATURE_RICH_TEXT |
             FEATURE_MESSAGE_INPUT_LINES | FEATURE_SEND_LONG_TEXT_AS_FILE | FEATURE_COLLAPSE_CHAT_HEADER |
-            FEATURE_HIGH_QUALITY_VOICE | FEATURE_PHOTO_METADATA)) != 0;
+            FEATURE_HIGH_QUALITY_VOICE | FEATURE_PHOTO_METADATA | FEATURE_VIDEO_QUALITY)) != 0;
         SharedPreferences prefs = NezumiPrefs.of(context);
         if ((features & FEATURE_CUSTOM_FONT) != 0) CustomFont.trackForRestart(context);
         if ((features & FEATURE_ACCENT_COLOR) != 0) AccentColor.trackForRestart(context);
@@ -324,6 +325,15 @@ public final class NezumiSettingsPage {
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.e(Patch.SEND_LONG_TEXT_AS_FILE, "NezumiSettingsPage", "send long text as file row failed", failure);
             }
+        }
+        if ((features & FEATURE_VIDEO_QUALITY) != 0) {
+            SearchIndex.Entry videoEntry = SearchIndex.of("send_videos_in_high_quality");
+            View videoRow = SearchIndex.toggleRow(list, context, videoEntry, "video_ads",
+                prefs.getBoolean(NezumiPrefs.SEND_VIDEOS_IN_HIGH_QUALITY, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.SEND_VIDEOS_IN_HIGH_QUALITY, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(videoRow), videoEntry.title(vietnamese), vietnamese
+                ? "Tối đa 1080p, 8 Mbps, 60 fps. Video dài tự giảm bitrate để vừa giới hạn dung lượng của Zalo"
+                : "Up to 1080p, 8 Mbps, 60 fps. Long videos get a lower bitrate to fit Zalo's size limit", darkMode);
         }
         if ((features & FEATURE_PHOTO_METADATA) != 0) {
             SearchIndex.Entry photoEntry = SearchIndex.of("remove_photo_metadata");

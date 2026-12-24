@@ -154,6 +154,10 @@ public final class Hits {
         NezumiLog.hit(Patch.REMOVE_PHOTO_METADATA);
     }
 
+    public static void sendVideosInHighQuality() {
+        NezumiLog.hit(Patch.SEND_VIDEOS_IN_HIGH_QUALITY);
+    }
+
     public static void viewStoriesAnonymously() {
         NezumiLog.hit(Patch.VIEW_STORIES_ANONYMOUSLY);
     }
