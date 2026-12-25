@@ -22,6 +22,7 @@ import android.widget.Toast;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -54,6 +55,7 @@ import app.template.extension.zalo.navigation.LiquidGlassNav;
 import app.template.extension.zalo.shared.Browser;
 import app.template.extension.zalo.shared.ZaloEnv;
 import app.template.extension.zalo.sound.CustomSounds;
+import app.template.extension.zalo.translate.TranslateSettings;
 import app.template.extension.zalo.ui.ZaloForm;
 import app.template.extension.zalo.ui.ZaloUi;
 import app.template.extension.zalo.update.UpdateChecker;
@@ -141,6 +143,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_PHOTO_METADATA = 1L << 43;
     static final long FEATURE_VIDEO_QUALITY = 1L << 44;
     static final long FEATURE_TELEMETRY = 1L << 45;
+    static final long FEATURE_TRANSLATE = 1L << 46;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -402,6 +405,13 @@ public final class NezumiSettingsPage {
                     darkMode);
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.e(Patch.SEND_LONG_TEXT_AS_FILE, "NezumiSettingsPage", "send long text as file row failed", failure);
+            }
+        }
+        if ((features & FEATURE_TRANSLATE) != 0) {
+            try {
+                addTranslateRows(list, context, prefs, darkMode, vietnamese);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.TRANSLATE_MESSAGES_WITH_GOOGLE, "NezumiSettingsPage", "translate rows failed", failure);
             }
         }
         if ((features & FEATURE_VIDEO_QUALITY) != 0) {
@@ -1160,6 +1170,44 @@ public final class NezumiSettingsPage {
         item.setOnClickListener(view -> BackupFrequencyDialog.show(context, darkMode, vietnamese, updateNote));
         list.addView(item);
         updateNote.run();
+    }
+
+    /** "Translate messages with Google" and its linked language row, shown while the switch is on. */
+    private static void addTranslateRows(LinearLayout list, Context context, SharedPreferences prefs,
+            boolean darkMode, boolean vietnamese) {
+        SearchIndex.Entry switchEntry = SearchIndex.of("translate_with_google");
+        SearchIndex.Entry languageEntry = SearchIndex.of("translate_language");
+        String languageLabel = languageEntry.title(vietnamese);
+        LinearLayout group = ZaloUi.linkedRows(list, context, darkMode);
+        View[] languageItem = { null };
+        boolean on = prefs.getBoolean(NezumiPrefs.TRANSLATE_WITH_GOOGLE, false);
+        View switchRow = SearchIndex.toggleRow(group, context, switchEntry, on, darkMode, (button, checked) -> {
+            prefs.edit().putBoolean(NezumiPrefs.TRANSLATE_WITH_GOOGLE, checked).apply();
+            if (languageItem[0] != null) ZaloUi.setChildRowVisible(list, languageItem[0], checked, true);
+        });
+        ZaloUi.setRowNote(ZaloUi.rowTitle(switchRow), switchEntry.title(vietnamese), vietnamese
+            ? "Nút Dịch gửi tin nhắn tới Google thay vì Zalo. Bật tự động dịch cho từng cuộc trò chuyện trong Tùy chọn của cuộc trò chuyện đó"
+            : "The Translate button sends the message to Google instead of Zalo. Turn on auto-translation per chat in that chat's options",
+            darkMode);
+        View language = SearchIndex.row(context, languageEntry, true, darkMode);
+        TextView label = ZaloUi.rowTitle(language);
+        Runnable updateNote = () -> ZaloUi.setRowNote(label, languageLabel,
+            TranslateSettings.languageName(TranslateSettings.target(context), vietnamese), ZaloUi.secondaryText(darkMode));
+        language.setOnClickListener(view -> {
+            String[] names = new String[TranslateSettings.LANGUAGES.length];
+            for (int index = 0; index < names.length; index++) {
+                names[index] = TranslateSettings.languageName(TranslateSettings.LANGUAGES[index], vietnamese);
+            }
+            LockChoiceDialog.show(context, darkMode, languageLabel, null, names,
+                Arrays.asList(TranslateSettings.LANGUAGES).indexOf(TranslateSettings.target(context)), index -> {
+                    prefs.edit().putString(NezumiPrefs.TRANSLATE_LANGUAGE, TranslateSettings.LANGUAGES[index]).apply();
+                    updateNote.run();
+                });
+        });
+        updateNote.run();
+        group.addView(language);
+        languageItem[0] = language;
+        language.setVisibility(on ? View.VISIBLE : View.GONE);
     }
 
     /** The Appearance group: navigation, header and appearance rows in one place. */

@@ -38,6 +38,10 @@ public final class NezumiPrefs {
     public static final String REMOVE_PHOTO_METADATA = "remove_photo_metadata";
     /** Compress chat videos at up to 1080p, 8 Mbps and 60 fps; default off. */
     public static final String SEND_VIDEOS_IN_HIGH_QUALITY = "send_videos_in_high_quality";
+    /** Translate messages with Google instead of Zalo; default off. */
+    public static final String TRANSLATE_WITH_GOOGLE = "translate_with_google";
+    /** Language to translate into, as Zalo names it; unset = the app language. */
+    public static final String TRANSLATE_LANGUAGE = "translate_language";
     /** Stop Zalo's usage tracking and Crashlytics; default on, read once per process. */
     public static final String BLOCK_TELEMETRY = "block_telemetry";
     public static final String HIDE_MEDIA_BOX = "hide_media_box";

@@ -242,6 +242,12 @@ public final class UpdateChecker {
         }
     }
 
+    /** The activity in front, or null. */
+    public static Activity resumedActivity() {
+        Activity activity = resumed.get();
+        return activity == null || activity.isFinishing() ? null : activity;
+    }
+
     private static void onPaused(Activity activity) {
         if (resumed.get() == activity) resumed = new WeakReference<>(null);
         WhatsNewPrompt.onPaused(activity);
