@@ -38,18 +38,18 @@ final class SettingsBackupUi {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     static void addRows(LinearLayout list, Context context, boolean darkMode, boolean vi) {
-        addRow(list, context, SearchIndex.of("backup_export_file"), "download", darkMode,
+        addRow(list, context, SearchIndex.of("backup_export_file"), darkMode,
             () -> askExport(context, darkMode, vi, (sensitive, notes) -> exportToFile(context, darkMode, vi, sensitive, notes)));
-        addRow(list, context, SearchIndex.of("backup_import_file"), "folder_open", darkMode,
+        addRow(list, context, SearchIndex.of("backup_import_file"), darkMode,
             () -> importFromFile(context, darkMode, vi));
-        addRow(list, context, SearchIndex.of("backup_copy_clipboard"), "my_documents", darkMode,
+        addRow(list, context, SearchIndex.of("backup_copy_clipboard"), darkMode,
             () -> askExport(context, darkMode, vi, (sensitive, notes) -> copyToClipboard(context, vi, sensitive, notes)));
-        addRow(list, context, SearchIndex.of("backup_paste_clipboard"), "edit_text", darkMode,
+        addRow(list, context, SearchIndex.of("backup_paste_clipboard"), darkMode,
             () -> importFromClipboard(context, darkMode, vi));
     }
 
-    private static void addRow(LinearLayout list, Context context, SearchIndex.Entry entry, String icon, boolean darkMode, Runnable action) {
-        View row = SearchIndex.row(context, entry, ZaloUi.icon(context, icon, darkMode), false, darkMode, null);
+    private static void addRow(LinearLayout list, Context context, SearchIndex.Entry entry, boolean darkMode, Runnable action) {
+        View row = SearchIndex.row(context, entry, false, darkMode);
         row.setOnClickListener(view -> {
             try {
                 action.run();

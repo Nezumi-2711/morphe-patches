@@ -42,7 +42,7 @@ public final class LockedChatsSettings {
         // Grace period.
         SearchIndex.Entry graceEntry = SearchIndex.of("locked_grace");
         String graceTitle = graceEntry.title(vi);
-        View grace = SearchIndex.row(context, graceEntry, ZaloUi.icon(context, "clock", dark), true, dark, null);
+        View grace = SearchIndex.row(context, graceEntry, true, dark);
         TextView graceText = ZaloUi.rowTitle(grace);
         Runnable graceNote = () -> ZaloUi.setRowNote(graceText, graceTitle, graceLabel(ChatLock.graceMinutes(), vi),
             ZaloUi.secondaryText(dark));
