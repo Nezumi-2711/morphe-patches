@@ -81,9 +81,9 @@ public final class MapsMicroG {
     private static Context loadMicroG(Context context) {
         String unusable;
         try {
-            ApplicationInfo info = context.getPackageManager().getApplicationInfo(ZaloMicroGSupport.PACKAGE, 0);
+            ApplicationInfo info = context.getPackageManager().getApplicationInfo(MicroG.packageName(), 0);
             if (info.enabled) {
-                Context microG = context.createPackageContext(ZaloMicroGSupport.PACKAGE,
+                Context microG = context.createPackageContext(MicroG.packageName(),
                     Context.CONTEXT_INCLUDE_CODE | Context.CONTEXT_IGNORE_SECURITY);
                 try {
                     microG.getClassLoader().loadClass(CREATOR);
@@ -99,7 +99,7 @@ public final class MapsMicroG {
             unusable = "is not installed";
         }
         NezumiLog.w(Patch.REPLACE_GOOGLE_SERVICES_VIA_MICROG, TAG,
-            "microG (" + ZaloMicroGSupport.PACKAGE + ") " + unusable + ", maps use Google Play services");
+            "microG (" + MicroG.packageName() + ") " + unusable + ", maps use Google Play services");
         return null;
     }
 

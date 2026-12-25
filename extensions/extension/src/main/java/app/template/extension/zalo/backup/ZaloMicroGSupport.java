@@ -9,8 +9,6 @@ package app.template.extension.zalo.backup;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
 import java.lang.ref.WeakReference;
@@ -20,22 +18,14 @@ import app.template.extension.zalo.buglog.Patch;
 import app.template.extension.zalo.shared.Browser;
 
 public final class ZaloMicroGSupport {
-    static final String PACKAGE = "app.revanced.android.gms";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private ZaloMicroGSupport() {}
 
     public static boolean checkGmsCore(Activity activity) {
         if (activity == null) return true;
-        try {
-            PackageInfo info = activity.getPackageManager().getPackageInfo(PACKAGE, 0);
-            if (info.applicationInfo != null && info.applicationInfo.enabled) return true;
-        } catch (PackageManager.NameNotFoundException missing) {
-            NezumiLog.i(Patch.REPLACE_GOOGLE_SERVICES_VIA_MICROG, "ZaloMicroGSupport", "microG (" + PACKAGE + ") not installed");
-        } catch (RuntimeException failure) {
-            NezumiLog.w(Patch.REPLACE_GOOGLE_SERVICES_VIA_MICROG, "ZaloMicroGSupport", "microG lookup failed, assuming installed", failure);
-            return true;
-        }
+        if (MicroG.isUsable(activity, MicroG.packageName())) return true;
+        NezumiLog.i(Patch.REPLACE_GOOGLE_SERVICES_VIA_MICROG, "ZaloMicroGSupport", "microG (" + MicroG.packageName() + ") not installed");
         if (!activity.isFinishing() && !activity.isDestroyed()) {
             try {
                 new AlertDialog.Builder(activity)

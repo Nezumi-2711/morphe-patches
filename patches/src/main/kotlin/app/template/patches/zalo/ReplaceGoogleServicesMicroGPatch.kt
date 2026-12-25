@@ -160,12 +160,19 @@ private fun replaceBody(method: MutableMethod, minRegisters: Int, body: String) 
     method.addInstructionsWithLabels(0, body)
 }
 
+/** Replaces the const-string at [index] with the result of the extension's `MicroG.[getter]()`. */
+private fun replaceString(method: MutableMethod, index: Int, register: Int, getter: String) {
+    method.replaceInstruction(index, "invoke-static {}, $MICROG->$getter()Ljava/lang/String;")
+    method.addInstructions(index + 1, "move-result-object v$register")
+}
+
 private fun replaceAccountPicker(method: MutableMethod, contextOwner: String) = replaceBody(method, 10, """
     const/4 v0, 0x1
     new-array v3, v0, [Ljava/lang/String;
     const/4 v1, 0x0
     const/4 v2, 0x0
-    const-string v4, "app.revanced"
+    invoke-static {}, $MICROG->accountType()Ljava/lang/String;
+    move-result-object v4
     aput-object v4, v3, v1
     const/4 v4, 0x0
     const/4 v5, 0x0
@@ -189,17 +196,10 @@ private val driveMicroGManifest = patch{
     compatibleWith(driveCompatibility)
 
     execute {
+        addMicroGQueries()
         document("AndroidManifest.xml").use { document ->
             val application = document.getElementsByTagName("application").item(0) as Element
-            val queries = document.manifestQueries()
-            if ((0 until queries.childNodes.length).none {
-                    val node = queries.childNodes.item(it) as? Element
-                    node?.tagName == "package" && node.getAttribute("android:name") == "app.revanced.android.gms"
-                }) {
-                queries.appendChild(document.createElement("package").apply {
-                    setAttribute("android:name", "app.revanced.android.gms")
-                })
-            }
+            // microG 8 still reads the metadata names of microG 7.
             val metadata = mapOf(
                 "app.revanced.android.gms.SPOOFED_PACKAGE_NAME" to "com.zing.zalo",
                 "app.revanced.android.gms.SPOOFED_PACKAGE_SIGNATURE" to STOCK_ZALO_CERT,
@@ -260,7 +260,7 @@ private fun Method.invokes(predicate: (MethodReference) -> Boolean) =
 @Suppress("unused")
 val replaceGoogleServicesMicroGPatch = patch(
     name = "Replace Google services via microG",
-    description = "Uses microG for Google Drive photo backup and Google Maps. Requires microG (app.revanced.android.gms).",
+    description = "Uses microG for Google Drive photo backup and Google Maps. Requires microG 7 or newer.",
     default = true,
 ) {
     compatibleWith(driveCompatibility)
@@ -318,7 +318,8 @@ val replaceGoogleServicesMicroGPatch = patch(
                     modified += method
                     return@forEach
                 }
-                original.implementation!!.instructions.forEachIndexed { index, instruction ->
+                // Last to first: a replaced string becomes two instructions, which shifts the ones after it.
+                original.implementation!!.instructions.toList().withIndex().reversed().forEach { (index, instruction) ->
                     val reference = (instruction as? ReferenceInstruction)?.reference
                     val literal = (reference as? StringReference)?.string
                     val register = (instruction as? OneRegisterInstruction)?.registerA
@@ -327,11 +328,11 @@ val replaceGoogleServicesMicroGPatch = patch(
                         counts["result"] = counts.getValue("result") + 1
                         modified += method
                     } else if (literal == "com.google.android.gms" && classDef.type in authOwners) {
-                        method.replaceInstruction(index, "const-string v$register, \"app.revanced.android.gms\"")
+                        replaceString(method, index, register!!, "packageName")
                         counts["binding"] = counts.getValue("binding") + 1
                         modified += method
                     } else if (literal == "com.google" && classDef.type in scopedAccounts + authOwners) {
-                        method.replaceInstruction(index, "const-string v$register, \"app.revanced\"")
+                        replaceString(method, index, register!!, "accountType")
                         counts["type"] = counts.getValue("type") + 1
                         modified += method
                     }
