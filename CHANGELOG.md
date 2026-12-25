@@ -1,3 +1,21 @@
+## [2.1.0-dev.6](https://github.com/Nezumi-2711/morphe-patches/compare/v2.1.0-dev.5...v2.1.0-dev.6) (2026-12-25)
+
+### ✨ New Features
+
+* **Zalo:** group Nezumi's Settings into sub-pages ([c00ce15](https://github.com/Nezumi-2711/morphe-patches/commit/c00ce15f2261fd6b6f25a1a4454e1d0f12402ae0))
+* **Zalo:** label locked chats on the Chat settings page ([3245239](https://github.com/Nezumi-2711/morphe-patches/commit/3245239409adea6e83141d30c07282ea29b9cd14))
+* **Zalo:** show Google Maps through microG in every build ([84d7115](https://github.com/Nezumi-2711/morphe-patches/commit/84d7115eb6637554af3d2329216d566ed7f80221)), closes [#126](https://github.com/Nezumi-2711/morphe-patches/issues/126)
+* **Zalo:** simplify the microG dialogs ([005bd4d](https://github.com/Nezumi-2711/morphe-patches/commit/005bd4dabc57a32b701d23b2448f76f06acf0453)), closes [#126](https://github.com/Nezumi-2711/morphe-patches/issues/126)
+* **Zalo:** suggest installing or updating microG ([8c5cdca](https://github.com/Nezumi-2711/morphe-patches/commit/8c5cdcacb69faed9624e836f6f88ba652953e207)), closes [#126](https://github.com/Nezumi-2711/morphe-patches/issues/126)
+* **Zalo:** support microG 8 ([ecfa533](https://github.com/Nezumi-2711/morphe-patches/commit/ecfa533aa3fb1fbfa872c3548bec4b10cc066c0f)), closes [#126](https://github.com/Nezumi-2711/morphe-patches/issues/126)
+* **Zalo:** translate messages with Google ([53a4288](https://github.com/Nezumi-2711/morphe-patches/commit/53a4288f94d8afe36873f2d5b453b2be89a5739e))
+
+### 🐛 Bug Fixes
+
+* **Zalo:** mute zStyle and zBusiness on every notification path ([b12d851](https://github.com/Nezumi-2711/morphe-patches/commit/b12d851e3aad897fb1226ebe9739708c26725ca3)), closes [#38](https://github.com/Nezumi-2711/morphe-patches/issues/38)
+* **Zalo:** preselect the Google account Drive backup asks for ([e562bb1](https://github.com/Nezumi-2711/morphe-patches/commit/e562bb13d41f6d48e6315b887e0819ed16f463a8)), closes [#126](https://github.com/Nezumi-2711/morphe-patches/issues/126)
+* **Zalo:** show each option's own icon in Settings search ([611912b](https://github.com/Nezumi-2711/morphe-patches/commit/611912bdb7086003b4bedafed979039792e735b0))
+
 ## [2.1.0-dev.5](https://github.com/Nezumi-2711/morphe-patches/compare/v2.1.0-dev.4...v2.1.0-dev.5) (2026-12-24)
 
 ### ✨ New Features
