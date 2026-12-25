@@ -1,3 +1,9 @@
+## [2.1.0-dev.7](https://github.com/Nezumi-2711/morphe-patches/compare/v2.1.0-dev.6...v2.1.0-dev.7) (2026-12-25)
+
+### 🐛 Bug Fixes
+
+* **Zalo:** always show all four tiles in the backup vault ([afde5a0](https://github.com/Nezumi-2711/morphe-patches/commit/afde5a072dab7c3e45892fa5ab8fca0905e56909))
+
 ## [2.1.0-dev.6](https://github.com/Nezumi-2711/morphe-patches/compare/v2.1.0-dev.5...v2.1.0-dev.6) (2026-12-25)
 
 ### ✨ New Features
