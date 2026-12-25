@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,6 +15,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -98,7 +100,7 @@ public final class MicroGPrompt {
         boolean current = MicroG.isUsable(activity, MicroG.PACKAGE);
         boolean old = MicroG.isUsable(activity, MicroG.OLD_PACKAGE);
         String latest = UpdateChecker.isNotifyEnabled(activity) ? prefs.getString(NezumiPrefs.MICROG_LATEST, null) : null;
-        Kind kind = decide(current, old, current ? versionOf(activity) : null, latest,
+        Kind kind = decide(current, old, current ? versionOf(activity, MicroG.PACKAGE) : null, latest,
             prefs.getString(NezumiPrefs.MICROG_SKIPPED_VERSION, null));
         if (kind == Kind.NONE || kind == Kind.MISSING && prefs.getBoolean(NezumiPrefs.MICROG_INSTALL_DECLINED, false)) return;
         UpdateChecker.shownThisSession = true;
@@ -118,9 +120,9 @@ public final class MicroGPrompt {
         return Kind.OUTDATED;
     }
 
-    private static String versionOf(Context context) {
+    private static String versionOf(Context context, String packageName) {
         try {
-            return context.getPackageManager().getPackageInfo(MicroG.PACKAGE, 0).versionName;
+            return context.getPackageManager().getPackageInfo(packageName, 0).versionName;
         } catch (PackageManager.NameNotFoundException | RuntimeException failure) {
             return null;
         }
@@ -156,28 +158,24 @@ public final class MicroGPrompt {
 
     private static void show(Activity context, Kind kind, String latest, boolean automatic) {
         boolean vi = ZaloEnv.isVietnamese(Patch.CORE, context);
+        String installedPackage = kind == Kind.OLD ? MicroG.OLD_PACKAGE : MicroG.PACKAGE;
         String title;
-        String body;
+        String body = null;
         String optOut = null;
         if (kind == Kind.MISSING) {
             boolean drive = DriveTokenRecovery.isPatched();
-            title = vi ? "Nên cài MicroG" : "Install MicroG";
+            title = vi ? "Chưa có MicroG" : "MicroG is not installed";
             body = vi
-                ? "Bản Zalo này cần MicroG để " + (drive ? "hiển thị Google Maps và sao lưu ảnh lên Google Drive" : "hiển thị Google Maps")
-                    + ".\n\nCài xong, hãy buộc dừng rồi mở lại Zalo."
-                : "This Zalo needs MicroG to " + (drive ? "show Google Maps and back up photos to Google Drive" : "show Google Maps")
-                    + ".\n\nAfter installing it, force stop Zalo and open it again.";
-            if (automatic) optOut = vi ? "Không nhắc nữa" : "Don't remind me";
+                ? "Cần MicroG để xem bản đồ" + (drive ? " và sao lưu ảnh" : "") + ".\nCài xong, hãy khởi động lại Zalo."
+                : "You need MicroG to view maps" + (drive ? " and back up photos" : "") + ".\nAfter installing it, restart Zalo.";
+            if (automatic) optOut = vi ? "Không nhắc lại" : "Don't remind me";
         } else if (kind == Kind.OLD) {
-            title = vi ? "Đã có MicroG " + latest : "MicroG " + latest + " is available";
+            title = vi ? "Đã có MicroG mới" : "A new MicroG is here";
             body = vi
-                ? "Bạn đang dùng MicroG 7, sẽ ngừng được hỗ trợ trong bản sau.\n\nĐừng gỡ MicroG 7 trước: "
-                    + "MicroG mới được cài song song và tự chép tài khoản sang. Cài xong, hãy buộc dừng rồi mở lại Zalo."
-                : "You are using MicroG 7, which a later version will stop supporting.\n\nDo not uninstall MicroG 7 first: "
-                    + "the new MicroG installs next to it and copies your accounts. Then force stop Zalo and open it again.";
+                ? "MicroG 7 sắp ngừng được hỗ trợ.\nĐừng gỡ trước, để bản mới chép tài khoản sang."
+                : "MicroG 7 support is ending soon.\nKeep it for now so your accounts can be copied.";
         } else {
             title = vi ? "Có bản MicroG mới" : "New MicroG version";
-            body = (vi ? "Bạn đang dùng " : "You are on ") + versionOf(context) + " → " + latest;
             optOut = vi ? "Bỏ qua bản này" : "Skip this version";
         }
 
@@ -187,37 +185,54 @@ public final class MicroGPrompt {
         dialog.setCanceledOnTouchOutside(true);
         LinearLayout box = new LinearLayout(context);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(ZaloUi.px(context, 20), ZaloUi.px(context, 22), ZaloUi.px(context, 20), ZaloUi.px(context, 16));
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(ZaloUi.px(context, 20), ZaloUi.px(context, 24), ZaloUi.px(context, 20), ZaloUi.px(context, 12));
         GradientDrawable background = new GradientDrawable();
         background.setColor(ZaloUi.dialogColor(context, dark));
-        background.setCornerRadius(ZaloUi.px(context, 12));
+        background.setCornerRadius(ZaloUi.px(context, 20));
         box.setBackground(background);
 
+        Drawable icon = kind == Kind.MISSING ? null : iconOf(context, installedPackage);
+        if (icon == null) icon = ZaloUi.icon(context, "cloud_download", dark);
+        if (icon != null) {
+            ImageView iconView = new ImageView(context);
+            iconView.setImageDrawable(icon);
+            ZaloUi.clipRounded(iconView, ZaloUi.px(context, 16));
+            box.addView(iconView, new LinearLayout.LayoutParams(ZaloUi.px(context, 64), ZaloUi.px(context, 64)));
+        }
         TextView titleView = ZaloUi.text(context, title, dark);
-        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
         titleView.setTypeface(Typeface.create(titleView.getTypeface(), Typeface.BOLD));
-        box.addView(titleView, row(context, 0));
-        TextView bodyView = ZaloUi.text(context, body, dark);
-        bodyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        bodyView.setTextColor(ZaloUi.secondaryText(dark));
-        box.addView(bodyView, row(context, 8));
+        titleView.setGravity(Gravity.CENTER);
+        box.addView(titleView, row(context, 14));
+        if (kind != Kind.MISSING) {
+            TextView versions = UpdateDialog.chip(context, versionOf(context, installedPackage) + "  →  " + latest,
+                ZaloUi.brand(dark ? 0xFF12253F : 0xFFE8F1FF), ZaloUi.accentColor(dark), null, dark);
+            versions.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            LinearLayout.LayoutParams versionsParams = row(context, 10);
+            versionsParams.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+            box.addView(versions, versionsParams);
+        }
+        if (body != null) {
+            TextView bodyView = ZaloUi.text(context, body, dark);
+            bodyView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+            bodyView.setTextColor(ZaloUi.secondaryText(dark));
+            bodyView.setGravity(Gravity.CENTER);
+            bodyView.setLineSpacing(0f, 1.15f);
+            box.addView(bodyView, row(context, 12));
+        }
 
-        TextView primary = ZaloUi.button(context, kind == Kind.MISSING ? (vi ? "Cài đặt" : "Install")
+        TextView primary = ZaloUi.button(context, kind == Kind.MISSING ? (vi ? "Tải MicroG" : "Get MicroG")
             : (vi ? "Cập nhật" : "Update"), true, dark);
         primary.setOnClickListener(clicked -> {
             dialog.dismiss();
             Browser.open(context, DOWNLOAD_URL, Patch.CORE);
         });
-        box.addView(primary, row(context, 18));
+        box.addView(primary, row(context, 20));
 
         LinearLayout actions = new LinearLayout(context);
-        actions.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
         if (optOut != null) {
-            TextView never = ZaloUi.text(context, optOut, dark);
-            never.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-            never.setTextColor(ZaloUi.accentColor(dark));
-            never.setSingleLine(true);
-            never.setPadding(ZaloUi.px(context, 4), ZaloUi.px(context, 9), ZaloUi.px(context, 4), ZaloUi.px(context, 9));
+            TextView never = textButton(context, optOut, dark);
             never.setOnClickListener(clicked -> {
                 dialog.dismiss();
                 SharedPreferences.Editor edit = NezumiPrefs.of(context).edit();
@@ -226,13 +241,12 @@ public final class MicroGPrompt {
                 else edit.putString(NezumiPrefs.MICROG_SKIPPED_VERSION, latest).remove(NezumiPrefs.MICROG_NEXT_DUE);
                 edit.apply();
             });
-            actions.addView(never, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+            actions.addView(never, share());
         }
-        TextView later = ZaloUi.button(context, vi ? "Để sau" : "Later", false, dark);
+        TextView later = textButton(context, vi ? "Để sau" : "Later", dark);
         later.setOnClickListener(clicked -> dialog.dismiss());
-        actions.addView(later, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT));
-        box.addView(actions, row(context, 8));
+        actions.addView(later, share());
+        box.addView(actions, row(context, 4));
 
         dialog.setContentView(box);
         Window window = dialog.getWindow();
@@ -243,6 +257,30 @@ public final class MicroGPrompt {
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         dialog.show();
+    }
+
+    /** The installed microG's own launcher icon, so the user recognises which app this is about. */
+    private static Drawable iconOf(Context context, String packageName) {
+        try {
+            return context.getPackageManager().getApplicationIcon(packageName);
+        } catch (PackageManager.NameNotFoundException | RuntimeException failure) {
+            return null;
+        }
+    }
+
+    private static TextView textButton(Context context, String value, boolean dark) {
+        TextView button = ZaloUi.text(context, value, dark);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        button.setTextColor(ZaloUi.secondaryText(dark));
+        button.setGravity(Gravity.CENTER);
+        button.setSingleLine(true);
+        button.setMinHeight(ZaloUi.px(context, 48));
+        return button;
+    }
+
+    /** Equal width next to the other text button, full width when alone. */
+    private static LinearLayout.LayoutParams share() {
+        return new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
     }
 
     private static LinearLayout.LayoutParams row(Context context, int topMargin) {
