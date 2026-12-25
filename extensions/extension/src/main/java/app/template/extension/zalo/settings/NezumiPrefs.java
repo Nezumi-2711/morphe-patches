@@ -203,6 +203,15 @@ public final class NezumiPrefs {
     public static final String STAR_NEXT_DUE = "star_next_due";
     /** Set once the user starred or chose "Don't ask again"; the star prompt never shows again. */
     public static final String STAR_DONE = "star_done";
+    /** Wall-clock millis after which a microG dialog may show again. */
+    public static final String MICROG_NEXT_DUE = "microg_next_due";
+    /** Set once the user chose "Don't remind me" in the dialog that suggests installing microG. */
+    public static final String MICROG_INSTALL_DECLINED = "microg_install_declined";
+    /** Wall-clock millis of the last successful microG update check, and the stable version it found. */
+    public static final String MICROG_LAST_CHECK = "microg_last_check";
+    public static final String MICROG_LATEST = "microg_latest";
+    /** microG version the user chose to skip. */
+    public static final String MICROG_SKIPPED_VERSION = "microg_skipped_version";
     /** Ids (string set) of the What's new entries already shown or skipped; see {@code update.WhatsNew}. */
     public static final String WHATS_NEW_SEEN = "whats_new_seen";
     /** The patch-bundle version What's new last ran with; a different one shows its release notes. */

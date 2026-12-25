@@ -237,7 +237,7 @@ val replaceGoogleServicesMicroGPatch = patch(
             SYNC_VIEW, MANAGE_VIEW, "Lcom/zing/zalo/ui/backuprestore/drive/SyncGoogleAccountMediaRestoreView;",
             CHOOSE_ACCOUNT_SHEET, ZCLOUD_LOGIN_SHEET,
         )
-        val owners = scopedAccounts + authOwners + "Lcom/zing/zalo/ui/ZaloLauncherActivity;"
+        val owners = scopedAccounts + authOwners
         // Account picker methods, found by shape: the Sync view's (String)V that calls
         // AccountManager.addAccount, and the Manage view's try-free (String)V that looks up accounts and delegates to it.
         fun isStringConsumer(m: Method) = m.parameterTypes == listOf("Ljava/lang/String;") && m.returnType == "V"
@@ -248,7 +248,7 @@ val replaceGoogleServicesMicroGPatch = patch(
             isStringConsumer(m) && m.invokes { it.name == syncPicker && it.parameterTypes == listOf("Ljava/lang/String;") } &&
                 m.invokes { it.name == "getAccountsByType" } && m.implementation!!.tryBlocks.isEmpty()
         }.name
-        val counts = mutableMapOf("binding" to 0, "type" to 0, "picker" to 0, "refresh" to 0, "result" to 0, "launch" to 0)
+        val counts = mutableMapOf("binding" to 0, "type" to 0, "picker" to 0, "refresh" to 0, "result" to 0)
         val modified = LinkedHashSet<MutableMethod>()
         classDefForEach { classDef ->
             if (classDef.type !in owners) return@classDefForEach
@@ -293,16 +293,9 @@ val replaceGoogleServicesMicroGPatch = patch(
                         modified += method
                     }
                 }
-                if (classDef.type == "Lcom/zing/zalo/ui/ZaloLauncherActivity;" && original.name == "onCreate" &&
-                    original.parameterTypes == listOf("Landroid/os/Bundle;")) {
-                    check(method.implementation!!.registerCount > 2)
-                    method.addInstructions(0, "move-object/from16 v0, p0\ninvoke-static {v0}, $MICROG_SUPPORT->checkGmsCore(Landroid/app/Activity;)Z\nmove-result v0")
-                    counts["launch"] = counts.getValue("launch") + 1
-                    modified += method
-                }
             }
         }
-        check(counts == mapOf("binding" to 1, "type" to TYPES_LATEST, "picker" to 2, "refresh" to 1, "result" to 1, "launch" to 1)) {
+        check(counts == mapOf("binding" to 1, "type" to TYPES_LATEST, "picker" to 2, "refresh" to 1, "result" to 1)) {
             "Unexpected Zalo Drive microG targets: $counts"
         }
         wrapDriveTokenRefresh(DriveTokenGetter.also { check(it.matchAll(1..1).size == 1) }.method,

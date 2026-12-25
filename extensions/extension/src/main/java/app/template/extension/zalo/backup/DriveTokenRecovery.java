@@ -83,6 +83,11 @@ public final class DriveTokenRecovery {
         return null;
     }
 
+    /** Whether this build has the Drive patch, which bakes the name above. */
+    public static boolean isPatched() {
+        return googleAuthUtilClass() != null;
+    }
+
     /** Replaced by the Drive patch with the name of the GoogleAuthUtil getToken method the refresher calls. */
     static String googleAuthGetTokenMethod() {
         return null;
