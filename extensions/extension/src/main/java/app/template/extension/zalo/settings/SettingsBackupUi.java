@@ -29,7 +29,7 @@ import app.template.extension.zalo.buglog.Patch;
 import app.template.extension.zalo.ui.ZaloForm;
 import app.template.extension.zalo.ui.ZaloUi;
 
-/** The "Backup & restore" group of the Nezumi page: export or import {@link SettingsBackup} by file or clipboard. */
+/** The "Settings backup" page of Nezumi's Settings: export or import {@link SettingsBackup} by file or clipboard. */
 final class SettingsBackupUi {
     private SettingsBackupUi() { }
 
@@ -38,7 +38,6 @@ final class SettingsBackupUi {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     static void addRows(LinearLayout list, Context context, boolean darkMode, boolean vi) {
-        ZaloUi.addGroup(list, context, vi ? "Sao lưu & khôi phục" : "Backup & restore", darkMode);
         addRow(list, context, SearchIndex.of("backup_export_file"), "download", darkMode,
             () -> askExport(context, darkMode, vi, (sensitive, notes) -> exportToFile(context, darkMode, vi, sensitive, notes)));
         addRow(list, context, SearchIndex.of("backup_import_file"), "folder_open", darkMode,

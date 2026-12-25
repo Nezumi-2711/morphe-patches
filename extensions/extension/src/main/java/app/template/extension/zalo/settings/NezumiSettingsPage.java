@@ -143,7 +143,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_TELEMETRY = 1L << 45;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
-    /** Everything shown on the "Customize appearance" sub-page. */
+    /** Everything shown on the Appearance page. */
     static final long FEATURES_APPEARANCE = FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV
         | FEATURE_MODERN_UI | FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR;
 
@@ -189,8 +189,8 @@ public final class NezumiSettingsPage {
 
     /**
      * Opens Nezumi's Settings from a Settings-search result, without the entry row: the page of the
-     * features this APK was patched with, scrolled to the row of {@code key} (a sub-page row opens its
-     * sub-page on top of the main page), with the row flashed. Unknown keys just open the page.
+     * features this APK was patched with, then the group page of {@code key} on top of it, scrolled to
+     * the row with the row flashed. Unknown keys just open the page.
      */
     public static void open(Context context, String key) {
         boolean darkMode = ZaloUi.isDarkMode(context);
@@ -201,19 +201,12 @@ public final class NezumiSettingsPage {
     private static void show(Context context, boolean darkMode, EntryState state, SearchIndex.Entry focus) {
         boolean vietnamese = ZaloEnv.isVietnamese(Patch.CORE, context);
         long features = state.features;
-        boolean hasChatFeatures = (features & (FEATURE_ONLINE_STATUS | FEATURE_REACTION |
-            FEATURE_TYPING | FEATURE_READ_RECEIPTS | FEATURE_DELIVERY_RECEIPTS |
-            FEATURE_RECALLED_MESSAGES | FEATURE_CONVERSATION_PROTECTION | FEATURE_RICH_TEXT |
-            FEATURE_MESSAGE_INPUT_LINES | FEATURE_SEND_LONG_TEXT_AS_FILE | FEATURE_COLLAPSE_CHAT_HEADER |
-            FEATURE_HIGH_QUALITY_VOICE | FEATURE_PHOTO_METADATA | FEATURE_VIDEO_QUALITY)) != 0;
-        SharedPreferences prefs = NezumiPrefs.of(context);
         if ((features & FEATURE_CUSTOM_FONT) != 0) CustomFont.trackForRestart(context);
         if ((features & FEATURE_ACCENT_COLOR) != 0) AccentColor.trackForRestart(context);
         Map<String, Object> restartSnapshot = RestartPrompt.snapshot();
         Dialog page = ZaloUi.page(context, SettingsLabel.current(context), darkMode);
         boolean[] navigationTabsChanged = { false };
         boolean[] liquidGlassChanged = { false };
-        AppearanceOpener[] openAppearance = { null };
         page.setOnDismissListener(dialog -> {
             Runnable rebuildTabs = () -> {
                 // One rebuild covers both: the tabs path rebuilds the tab list and relaunches the screen.
@@ -230,13 +223,98 @@ public final class NezumiSettingsPage {
                 vietnamese ? "Khởi động lại" : "Restart", darkMode, () -> RestartPrompt.restart(context)));
         }
         addAboutRow(list, context, darkMode, vietnamese);
-        // Always present with the page, not gated by a feature bit.
-        try {
-            addGeneralRows(list, page, state, context, darkMode, vietnamese);
-        } catch (RuntimeException | LinkageError failure) {
-            NezumiLog.e(Patch.CORE, "NezumiSettingsPage", "general section failed", failure);
+        GroupOpener openGroup = (group, focusKey) -> showGroup(group, page, state, context, darkMode, vietnamese,
+            navigationTabsChanged, liquidGlassChanged, focusKey);
+        for (SearchIndex.Location[] cluster : CLUSTERS) {
+            boolean first = true;
+            for (SearchIndex.Location group : cluster) {
+                if (!SearchIndex.hasRows(group, features)) continue;
+                if (group == SearchIndex.Location.DEBUGGING && !NezumiLog.isAvailable()) continue;
+                if (first) addSpacer(list, context, darkMode);
+                first = false;
+                Drawable icon = ZaloUi.icon(context, group.icon, darkMode);
+                // The Appearance button is also a search result of its own.
+                View button = group == SearchIndex.Location.APPEARANCE
+                    ? SearchIndex.row(context, SearchIndex.of("appearance"), icon, true, darkMode, null)
+                    : ZaloUi.row(context, group.title(vietnamese), icon, true, darkMode, null);
+                button.setOnClickListener(view -> openGroup.open(group, null));
+                list.addView(button);
+            }
         }
-        if (hasChatFeatures) ZaloUi.addGroup(list, context, vietnamese ? "Trò chuyện" : "Chat", darkMode);
+        ZaloUi.trimGroupDividers(list);
+        page.show();
+        page.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        if (focus == null || focus.location() == SearchIndex.Location.PAGE) return;
+        if (focus.location() == SearchIndex.Location.MAIN) SearchReveal.reveal(page, focus.key());
+        else openGroup.open(focus.location(), focus.key());
+    }
+
+    /** The group buttons of the main page, in order; a gap separates the clusters. */
+    static final SearchIndex.Location[][] CLUSTERS = {
+        { SearchIndex.Location.GENERAL, SearchIndex.Location.APPEARANCE },
+        { SearchIndex.Location.CHAT, SearchIndex.Location.MESSAGES, SearchIndex.Location.CALLS,
+            SearchIndex.Location.SOUNDS, SearchIndex.Location.CAMERA },
+        { SearchIndex.Location.FEED, SearchIndex.Location.ME_TAB },
+        { SearchIndex.Location.CHAT_BACKUP, SearchIndex.Location.SETTINGS_BACKUP },
+        { SearchIndex.Location.UPDATES, SearchIndex.Location.DEBUGGING }
+    };
+
+    private static void addSpacer(LinearLayout list, Context context, boolean darkMode) {
+        View spacer = new View(context);
+        spacer.setBackgroundColor(ZaloUi.section(context, darkMode));
+        list.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ZaloUi.px(context, 8)));
+    }
+
+    /** Opens the sub-page of a group on top of the main page, optionally revealing a row. */
+    private interface GroupOpener {
+        void open(SearchIndex.Location group, String focusKey);
+    }
+
+    /**
+     * The sub-page of {@code group}, on top of {@code main}. Changes that need the main screen rebuilt are
+     * recorded in the caller's flags and applied when Nezumi's Settings closes.
+     */
+    private static void showGroup(SearchIndex.Location group, Dialog main, EntryState state, Context context,
+            boolean darkMode, boolean vietnamese, boolean[] navigationTabsChanged, boolean[] liquidGlassChanged,
+            String focusKey) {
+        long features = state.features;
+        SharedPreferences prefs = NezumiPrefs.of(context);
+        Dialog page = ZaloUi.page(context, group.title(vietnamese), darkMode);
+        LinearLayout list = page.findViewById(android.R.id.content).findViewWithTag("nezumi-list");
+        try {
+            switch (group) {
+                case GENERAL: addGeneralRows(list, main, state, context, darkMode, vietnamese); break;
+                case APPEARANCE: addAppearanceRows(list, context, darkMode, vietnamese, features, prefs,
+                    navigationTabsChanged, liquidGlassChanged); break;
+                case CHAT: addChatRows(list, context, darkMode, vietnamese, features, prefs); break;
+                case MESSAGES: addMessagesRows(list, context, darkMode, vietnamese, features, prefs, liquidGlassChanged); break;
+                case CALLS: addCallRows(list, context, darkMode, vietnamese, features, prefs); break;
+                case SOUNDS:
+                    addSoundRows(list, context, CustomSounds.NOTIFICATION, "notif",
+                        SearchIndex.of("sound_notification"), darkMode, vietnamese);
+                    addSoundRows(list, context, CustomSounds.RINGTONE, "ringtone",
+                        SearchIndex.of("sound_ringtone"), darkMode, vietnamese);
+                    break;
+                case CAMERA: addCameraRows(list, context, darkMode, vietnamese, prefs); break;
+                case FEED: addFeedRows(list, context, darkMode, vietnamese, features, prefs); break;
+                case ME_TAB: addMeTabRows(list, context, darkMode, prefs); break;
+                case CHAT_BACKUP: addChatBackupRows(list, context, darkMode, vietnamese, features); break;
+                case SETTINGS_BACKUP: SettingsBackupUi.addRows(list, context, darkMode, vietnamese); break;
+                case UPDATES: addUpdateRows(list, context, darkMode, vietnamese, features); break;
+                case DEBUGGING: addBugLogRows(list, context, darkMode, vietnamese); break;
+                default: break;
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            NezumiLog.e(Patch.CORE, "NezumiSettingsPage", group + " page failed", failure);
+        }
+        ZaloUi.trimGroupDividers(list);
+        page.show();
+        page.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        if (focusKey != null) SearchReveal.reveal(page, focusKey);
+    }
+
+    private static void addChatRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese,
+            long features, SharedPreferences prefs) {
         if ((features & FEATURE_ONLINE_STATUS) != 0) {
             View onlineItem = SearchIndex.toggleRow(list, context, SearchIndex.of("online_status"), "user_status",
                 prefs.getBoolean(NezumiPrefs.HIDE_ONLINE_STATUS, false), darkMode, (button, checked) -> {
@@ -368,18 +446,18 @@ public final class NezumiSettingsPage {
                 NezumiLog.e(Patch.COLLAPSE_CHAT_HEADER_BUTTONS, "NezumiSettingsPage", "header auto-collapse row failed", failure);
             }
         }
-        if ((features & FEATURES_APPEARANCE) != 0) {
-            ZaloUi.addGroup(list, context, vietnamese ? "Giao diện" : "Appearance", darkMode);
-            View appearanceRow = SearchIndex.row(context, SearchIndex.of("appearance"),
-                ZaloUi.icon(context, "magic_stick", darkMode), true, darkMode, null);
-            openAppearance[0] = focusKey -> showAppearance(context, darkMode, vietnamese, features, prefs,
-                navigationTabsChanged, liquidGlassChanged, focusKey);
-            appearanceRow.setOnClickListener(view -> openAppearance[0].open(null));
-            list.addView(appearanceRow);
+        if ((features & FEATURE_AUTO_REPLIES) != 0) {
+            try {
+                addAutoReplyIntervalRow(list, context, darkMode, vietnamese);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.CUSTOM_AUTO_REPLIES, "NezumiSettingsPage", "auto-reply row failed", failure);
+            }
         }
-        if ((features & (FEATURE_FEED_ADS | FEATURE_FEED_ZALO_VIDEO | FEATURE_ANONYMOUS_STORIES)) != 0) {
-            ZaloUi.addGroup(list, context, vietnamese ? "Bảng tin" : "Feed", darkMode);
-        }
+        if ((features & FEATURE_LOCKED_CHATS) != 0) LockedChatsSettings.addRows(list, context, darkMode, vietnamese);
+    }
+
+    private static void addFeedRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese,
+            long features, SharedPreferences prefs) {
         if ((features & FEATURE_FEED_ADS) != 0) {
             SearchIndex.toggleRow(list, context, SearchIndex.of("feed_ads"), "new_feed", prefs.getBoolean(NezumiPrefs.HIDE_FEED_ADS, false), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_FEED_ADS, checked).apply());
@@ -398,27 +476,26 @@ public final class NezumiSettingsPage {
                 : "The poster does not see that you viewed. Reacting or replying to a Story still reveals you", darkMode);
         }
         if ((features & FEATURE_VIDEO_ADS) != 0) {
-            ZaloUi.addGroup(list, context, "Zalo Video", darkMode);
             SearchIndex.toggleRow(list, context, SearchIndex.of("video_ads"), "video_ads", prefs.getBoolean(NezumiPrefs.HIDE_ZALO_VIDEO_ADS, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ZALO_VIDEO_ADS, checked).apply());
         }
-        if ((features & FEATURE_ME_TAB) != 0) {
-            ZaloUi.addGroup(list, context, vietnamese ? "Tab Cá nhân" : "Me tab", darkMode);
-            SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zbusiness"), "business_suite",
-                prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZBUSINESS, true), darkMode,
-                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZBUSINESS, checked).apply());
-            SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zcloud"), "cloud",
-                prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZCLOUD, false), darkMode,
-                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZCLOUD, checked).apply());
-            SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zstyle"), "paint_brush",
-                prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZSTYLE, false), darkMode,
-                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZSTYLE, checked).apply());
-        }
-        if ((features & (FEATURE_MEDIA_BOX | FEATURE_BUSINESS_BOX | FEATURE_OA_MESSAGES | FEATURE_MESSAGE_ADS
-                | FEATURE_MUTE_MENTION_ALL | FEATURE_NOTIFICATION_KEYWORD_FILTER | FEATURE_CONVERSATION_LABELS
-                | FEATURE_GROUP_NOTIFICATIONS | FEATURE_AUTO_REPLIES)) != 0) {
-            ZaloUi.addGroup(list, context, vietnamese ? "Hội thoại" : "Conversation", darkMode);
-        }
+    }
+
+    private static void addMeTabRows(LinearLayout list, Context context, boolean darkMode,
+            SharedPreferences prefs) {
+        SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zbusiness"), "business_suite",
+            prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZBUSINESS, true), darkMode,
+            (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZBUSINESS, checked).apply());
+        SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zcloud"), "cloud",
+            prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZCLOUD, false), darkMode,
+            (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZCLOUD, checked).apply());
+        SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zstyle"), "paint_brush",
+            prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZSTYLE, false), darkMode,
+            (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZSTYLE, checked).apply());
+    }
+
+    private static void addMessagesRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese,
+            long features, SharedPreferences prefs, boolean[] liquidGlassChanged) {
         if ((features & FEATURE_CONVERSATION_LABELS) != 0) {
             try {
                 SearchIndex.Entry labelsEntry = SearchIndex.of("labels_tab_bar");
@@ -489,13 +566,6 @@ public final class NezumiSettingsPage {
                 NezumiLog.e(Patch.GROUP_NOTIFICATIONS_BY_CONVERSATION, "NezumiSettingsPage", "group notifications row failed", failure);
             }
         }
-        if ((features & FEATURE_AUTO_REPLIES) != 0) {
-            try {
-                addAutoReplyIntervalRow(list, context, darkMode, vietnamese);
-            } catch (RuntimeException | LinkageError failure) {
-                NezumiLog.e(Patch.CUSTOM_AUTO_REPLIES, "NezumiSettingsPage", "auto-reply row failed", failure);
-            }
-        }
         if ((features & FEATURE_NOTIFICATION_KEYWORD_FILTER) != 0) {
             try {
                 addKeywordFilterRows(list, context, darkMode, vietnamese);
@@ -510,38 +580,32 @@ public final class NezumiSettingsPage {
                 MessagesTab.refreshList(Patch.HIDE_ADS_IN_MESSAGES);
             });
         }
-        if ((features & FEATURE_CUSTOM_SOUNDS) != 0) {
-            ZaloUi.addGroup(list, context, vietnamese ? "Âm thanh" : "Sounds", darkMode);
-            addSoundRows(list, context, CustomSounds.NOTIFICATION, "notif",
-                SearchIndex.of("sound_notification"), darkMode, vietnamese);
-            addSoundRows(list, context, CustomSounds.RINGTONE, "ringtone",
-                SearchIndex.of("sound_ringtone"), darkMode, vietnamese);
-        }
-        if ((features & FEATURE_CAMERA_CAPTURE) != 0) {
-            ZaloUi.addGroup(list, context, vietnamese ? "Máy ảnh" : "Camera", darkMode);
-            SearchIndex.Entry realPhotoEntry = SearchIndex.of("camera_real_photo");
-            String realPhotoLabel = realPhotoEntry.title(vietnamese);
-            String realPhotoNote = vietnamese
-                ? "Lấy ảnh thật từ camera thay vì chụp lại khung xem trước (ảnh nhỏ, mờ)"
-                : "Take the photo from the camera instead of grabbing the preview frame (small, blurry)";
-            View realPhoto = SearchIndex.toggleRow(list, context, realPhotoEntry, "photo",
-                prefs.getBoolean(NezumiPrefs.CAMERA_REAL_PHOTO, true), darkMode,
-                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CAMERA_REAL_PHOTO, checked).apply());
-            ZaloUi.setRowNote(ZaloUi.rowTitle(realPhoto), realPhotoLabel, realPhotoNote, darkMode);
-            SearchIndex.Entry maxQualityEntry = SearchIndex.of("camera_max_quality");
-            String maxQualityLabel = maxQualityEntry.title(vietnamese);
-            String maxQualityNote = vietnamese
-                ? "CameraX ưu tiên chất lượng hơn tốc độ chụp"
-                : "CameraX capture prioritises quality over shutter speed";
-            View maxQuality = SearchIndex.toggleRow(list, context, maxQualityEntry, "quality",
-                prefs.getBoolean(NezumiPrefs.CAMERA_MAX_QUALITY, true), darkMode,
-                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CAMERA_MAX_QUALITY, checked).apply());
-            ZaloUi.setRowNote(ZaloUi.rowTitle(maxQuality), maxQualityLabel, maxQualityNote, darkMode);
-        }
-        if ((features & (FEATURE_CALL_RECORDING | FEATURE_CALL_BACKGROUND | FEATURE_AUTO_SKIN_FILTER
-            | FEATURE_CONFIRM_BEFORE_CALLING)) != 0) {
-            ZaloUi.addGroup(list, context, vietnamese ? "Cuộc gọi" : "Calls", darkMode);
-        }
+    }
+
+    private static void addCameraRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese,
+            SharedPreferences prefs) {
+        SearchIndex.Entry realPhotoEntry = SearchIndex.of("camera_real_photo");
+        String realPhotoLabel = realPhotoEntry.title(vietnamese);
+        String realPhotoNote = vietnamese
+            ? "Lấy ảnh thật từ camera thay vì chụp lại khung xem trước (ảnh nhỏ, mờ)"
+            : "Take the photo from the camera instead of grabbing the preview frame (small, blurry)";
+        View realPhoto = SearchIndex.toggleRow(list, context, realPhotoEntry, "photo",
+            prefs.getBoolean(NezumiPrefs.CAMERA_REAL_PHOTO, true), darkMode,
+            (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CAMERA_REAL_PHOTO, checked).apply());
+        ZaloUi.setRowNote(ZaloUi.rowTitle(realPhoto), realPhotoLabel, realPhotoNote, darkMode);
+        SearchIndex.Entry maxQualityEntry = SearchIndex.of("camera_max_quality");
+        String maxQualityLabel = maxQualityEntry.title(vietnamese);
+        String maxQualityNote = vietnamese
+            ? "CameraX ưu tiên chất lượng hơn tốc độ chụp"
+            : "CameraX capture prioritises quality over shutter speed";
+        View maxQuality = SearchIndex.toggleRow(list, context, maxQualityEntry, "quality",
+            prefs.getBoolean(NezumiPrefs.CAMERA_MAX_QUALITY, true), darkMode,
+            (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CAMERA_MAX_QUALITY, checked).apply());
+        ZaloUi.setRowNote(ZaloUi.rowTitle(maxQuality), maxQualityLabel, maxQualityNote, darkMode);
+    }
+
+    private static void addCallRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese,
+            long features, SharedPreferences prefs) {
         if ((features & FEATURE_CONFIRM_BEFORE_CALLING) != 0) {
             try {
                 SearchIndex.Entry confirmEntry = SearchIndex.of("confirm_before_calling");
@@ -574,6 +638,10 @@ public final class NezumiSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(skinFilter), skinLabel, skinNote, darkMode);
         }
         if ((features & FEATURE_CALL_RECORDING) != 0) addCallRecordingRows(list, context, prefs, darkMode, vietnamese);
+    }
+
+    private static void addChatBackupRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese,
+            long features) {
         if ((features & FEATURE_BACKUP_FREQUENCY) != 0) {
             try {
                 addBackupFrequencyRow(list, context, darkMode, vietnamese);
@@ -582,35 +650,6 @@ public final class NezumiSettingsPage {
             }
         }
         if ((features & FEATURE_ZVAULT) != 0) ZVaultSettings.addRows(list, context, darkMode, vietnamese);
-        if ((features & FEATURE_LOCKED_CHATS) != 0) LockedChatsSettings.addRows(list, context, darkMode, vietnamese);
-        // Always present with the page, not gated by a feature bit.
-        try {
-            addUpdateRows(list, context, darkMode, vietnamese, features);
-        } catch (RuntimeException | LinkageError failure) {
-            NezumiLog.e(Patch.CORE, "NezumiSettingsPage", "updates section failed", failure);
-        }
-        // Always present with the page, not gated by a feature bit.
-        try {
-            SettingsBackupUi.addRows(list, context, darkMode, vietnamese);
-        } catch (RuntimeException | LinkageError failure) {
-            NezumiLog.e(Patch.CORE, "NezumiSettingsPage", "backup section failed", failure);
-        }
-        if ((features & FEATURE_BUG_LOG) != 0 && NezumiLog.isAvailable()) {
-            addBugLogRows(list, context, darkMode, vietnamese);
-        }
-        ZaloUi.trimGroupDividers(list);
-        page.show();
-        page.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        if (focus != null && focus.location() == SearchIndex.Location.MAIN) {
-            SearchReveal.reveal(page, focus.key());
-        } else if (focus != null && focus.location() == SearchIndex.Location.APPEARANCE && openAppearance[0] != null) {
-            openAppearance[0].open(focus.key());
-        }
-    }
-
-    /** Opens the "Customize appearance" sub-page of the page being built, optionally revealing a row. */
-    private interface AppearanceOpener {
-        void open(String focusKey);
     }
 
     /** "Customize liquid glass" child row: opens the dialog; the note shows the current style. */
@@ -620,9 +659,7 @@ public final class NezumiSettingsPage {
 
     /** The "Nezumi Patches" row at the top of the page: avatar, repository, bundle version; opens {@link #showInfo}. */
     private static void addAboutRow(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {
-        View spacer = new View(context);
-        spacer.setBackgroundColor(ZaloUi.section(context, darkMode));
-        list.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ZaloUi.px(context, 8)));
+        addSpacer(list, context, darkMode);
         View row = SearchIndex.row(context, SearchIndex.of("about"), NezumiAvatar.drawable(context, 32, darkMode), true,
             darkMode, null);
         TextView title = ZaloUi.rowTitle(row);
@@ -659,12 +696,11 @@ public final class NezumiSettingsPage {
     }
 
     /**
-     * "General": the "Rename settings entry" and "Block telemetry" rows. The first one's note shows the current name; saving a new one
-     * renames this page's title and the entry row in Zalo's settings screen at once, no restart.
+     * General page: the "Rename settings entry" and "Block telemetry" rows. The first one's note shows the current name; saving a new one
+     * renames the main page's title and the entry row in Zalo's settings screen at once, no restart.
      */
     private static void addGeneralRows(LinearLayout list, Dialog page, EntryState state, Context context,
             boolean darkMode, boolean vietnamese) {
-        ZaloUi.addGroup(list, context, vietnamese ? "Chung" : "General", darkMode);
         SearchIndex.Entry entry = SearchIndex.of("rename_entry");
         String title = entry.title(vietnamese);
         Drawable icon = ZaloUi.icon(context, "edit", darkMode);
@@ -1118,11 +1154,10 @@ public final class NezumiSettingsPage {
     }
 
     /**
-     * "Backup" group with "Auto-backup frequency": Zalo default or every 1/2/6/12 hours, applied as the
+     * "Auto-backup frequency": Zalo default or every 1/2/6/12 hours, applied as the
      * shorter of Zalo's interval and the choice. The note carries the data-use warning.
      */
     private static void addBackupFrequencyRow(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {
-        ZaloUi.addGroup(list, context, vietnamese ? "Sao lưu" : "Backup", darkMode);
         SearchIndex.Entry entry = SearchIndex.of("backup_frequency");
         String title = entry.title(vietnamese);
         View item = SearchIndex.row(context, entry, ZaloUi.icon(context, "backup", darkMode), true, darkMode, null);
@@ -1134,14 +1169,9 @@ public final class NezumiSettingsPage {
         updateNote.run();
     }
 
-    /**
-     * The "Customize appearance" sub-page: navigation, header and appearance rows in one place.
-     * Changes are recorded in the caller's flags and applied when Nezumi's Settings closes.
-     */
-    private static void showAppearance(Context context, boolean darkMode, boolean vietnamese, long features,
-            SharedPreferences prefs, boolean[] navigationTabsChanged, boolean[] liquidGlassChanged, String focusKey) {
-        Dialog page = ZaloUi.page(context, vietnamese ? "Giao diện" : "Appearance", darkMode);
-        LinearLayout list = page.findViewById(android.R.id.content).findViewWithTag("nezumi-list");
+    /** The Appearance group: navigation, header and appearance rows in one place. */
+    private static void addAppearanceRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese,
+            long features, SharedPreferences prefs, boolean[] navigationTabsChanged, boolean[] liquidGlassChanged) {
         if ((features & FEATURE_MODERN_UI) != 0) {
             SearchIndex.toggleRow(list, context, SearchIndex.of("modern_ui"), "grid_view",
                 NezumiPrefs.modernUi(context), darkMode, (button, checked) -> {
@@ -1222,10 +1252,6 @@ public final class NezumiSettingsPage {
             fontGroup.addView(resetFont);
             updateFontLabel.run();
         }
-        ZaloUi.trimGroupDividers(list);
-        page.show();
-        page.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        if (focusKey != null) SearchReveal.reveal(page, focusKey);
     }
 
     private static View addLiquidGlassCustomizeRow(LinearLayout group, Context context, boolean darkMode, boolean vietnamese) {
@@ -1254,7 +1280,6 @@ public final class NezumiSettingsPage {
      */
     private static void addUpdateRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese,
             long features) {
-        ZaloUi.addGroup(list, context, vietnamese ? "Cập nhật" : "Updates", darkMode);
         SharedPreferences prefs = NezumiPrefs.of(context);
         boolean notify = UpdateChecker.isNotifyEnabled(context);
         LinearLayout group = ZaloUi.linkedRows(list, context, darkMode);
@@ -1314,7 +1339,6 @@ public final class NezumiSettingsPage {
     }
 
     private static void addBugLogRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {
-        ZaloUi.addGroup(list, context, vietnamese ? "Gỡ lỗi" : "Debugging", darkMode);
         SearchIndex.Entry detailedEntry = SearchIndex.of("bug_detailed");
         String detailedLabel = detailedEntry.title(vietnamese);
         String detailedNote = vietnamese ? "Lỗi và sự cố luôn được ghi lại" : "Errors and crashes are always recorded";

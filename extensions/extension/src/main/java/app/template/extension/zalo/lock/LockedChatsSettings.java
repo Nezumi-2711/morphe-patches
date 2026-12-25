@@ -36,8 +36,6 @@ public final class LockedChatsSettings {
     }
 
     private static void build(LinearLayout list, Context context, boolean dark, boolean vi) {
-        ZaloUi.addGroup(list, context, vi ? "Khóa cuộc trò chuyện" : "Locked chats", dark);
-
         // Grace period.
         SearchIndex.Entry graceEntry = SearchIndex.of("locked_grace");
         String graceTitle = graceEntry.title(vi);
