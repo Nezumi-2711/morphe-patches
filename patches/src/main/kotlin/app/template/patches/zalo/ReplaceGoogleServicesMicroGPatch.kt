@@ -112,6 +112,7 @@ private fun replaceString(method: MutableMethod, index: Int, register: Int, gett
     method.addInstructions(index + 1, "move-result-object v$register")
 }
 
+// Both methods take the e-mail Zalo asks for (or null); the picker preselects it.
 private fun replaceAccountPicker(method: MutableMethod, contextOwner: String) = replaceBody(method, 10, """
     const/4 v0, 0x1
     new-array v3, v0, [Ljava/lang/String;
@@ -120,6 +121,8 @@ private fun replaceAccountPicker(method: MutableMethod, contextOwner: String) = 
     invoke-static {}, $MICROG->accountType()Ljava/lang/String;
     move-result-object v4
     aput-object v4, v3, v1
+    invoke-static {p1}, $MICROG_SUPPORT->requestedAccount(Ljava/lang/String;)Landroid/accounts/Account;
+    move-result-object v1
     const/4 v4, 0x0
     const/4 v5, 0x0
     const/4 v6, 0x0

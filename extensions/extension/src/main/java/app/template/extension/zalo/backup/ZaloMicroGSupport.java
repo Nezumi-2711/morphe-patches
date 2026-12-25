@@ -7,6 +7,7 @@
 
 package app.template.extension.zalo.backup;
 
+import android.accounts.Account;
 import android.app.Activity;
 import android.os.Handler;
 import android.os.Looper;
@@ -39,6 +40,11 @@ public final class ZaloMicroGSupport {
             NezumiLog.w(Patch.REPLACE_GOOGLE_SERVICES_VIA_MICROG, "ZaloMicroGSupport", "microG dialog failed", failure);
         }
         return false;
+    }
+
+    /** The account the picker preselects. Zalo rejects any other one when an existing backup is linked to {@code email}. */
+    public static Account requestedAccount(String email) {
+        return email == null || email.isEmpty() ? null : new Account(email, MicroG.accountType());
     }
 
     public static void scheduleAccountRefresh(Object view, String accountName) {
