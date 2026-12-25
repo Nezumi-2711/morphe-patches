@@ -26,6 +26,10 @@ public final class Hits {
         NezumiLog.hit(Patch.BUG_LOG);
     }
 
+    public static void blockTelemetry() {
+        NezumiLog.hit(Patch.BLOCK_TELEMETRY);
+    }
+
     public static void bypassConversationProtection() {
         NezumiLog.hit(Patch.BYPASS_CONVERSATION_PROTECTION);
     }
@@ -72,6 +76,10 @@ public final class Hits {
 
     public static void hideBusinessBoxInMessages() {
         NezumiLog.hit(Patch.HIDE_BUSINESS_BOX_IN_MESSAGES);
+    }
+
+    public static void hideMeTabPromotions() {
+        NezumiLog.hit(Patch.HIDE_ME_TAB_PROMOTIONS);
     }
 
     public static void hideMediaBoxInMessages() {
@@ -142,6 +150,26 @@ public final class Hits {
         NezumiLog.hit(Patch.GROUP_NOTIFICATIONS_BY_CONVERSATION);
     }
 
+    public static void highQualityVoiceMessages() {
+        NezumiLog.hit(Patch.HIGH_QUALITY_VOICE_MESSAGES);
+    }
+
+    public static void removePhotoMetadata() {
+        NezumiLog.hit(Patch.REMOVE_PHOTO_METADATA);
+    }
+
+    public static void sendVideosInHighQuality() {
+        NezumiLog.hit(Patch.SEND_VIDEOS_IN_HIGH_QUALITY);
+    }
+
+    public static void viewStoriesAnonymously() {
+        NezumiLog.hit(Patch.VIEW_STORIES_ANONYMOUSLY);
+    }
+
+    public static void hideUpdatePrompts() {
+        NezumiLog.hit(Patch.HIDE_UPDATE_PROMPTS);
+    }
+
     public static void muteAllNotifications() {
         NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }
@@ -180,6 +208,10 @@ public final class Hits {
 
     public static void improveCameraCaptureQuality() {
         NezumiLog.hit(Patch.IMPROVE_CAMERA_CAPTURE_QUALITY);
+    }
+
+    public static void customAutoReplies() {
+        NezumiLog.hit(Patch.CUSTOM_AUTO_REPLIES);
     }
 
     public static void unlimitedQuickMessages() {
@@ -222,7 +254,15 @@ public final class Hits {
         NezumiLog.hit(Patch.OPEN_DOCUMENTS_IN_APP);
     }
 
+    public static void collapseChatHeaderButtons() {
+        NezumiLog.hit(Patch.COLLAPSE_CHAT_HEADER_BUTTONS);
+    }
+
     public static void conversationNotes() {
         NezumiLog.hit(Patch.CONVERSATION_NOTES);
+    }
+
+    public static void translateMessagesWithGoogle() {
+        NezumiLog.hit(Patch.TRANSLATE_MESSAGES_WITH_GOOGLE);
     }
 }

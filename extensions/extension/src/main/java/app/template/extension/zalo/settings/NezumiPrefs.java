@@ -20,14 +20,38 @@ public final class NezumiPrefs {
     public static final String RICH_TEXT_TOOLBAR_OPEN = "rich_text_toolbar_open";
     /** Message input lines before scrolling: 1-25 (clamped), 0 = up to the header; default 4 (Zalo's own). */
     public static final String MESSAGE_INPUT_LINES = "message_input_lines";
+    /** Chat header "more" button: milliseconds after expanding before the buttons collapse again; 0 = never; default 5000. */
+    public static final String CHAT_HEADER_AUTO_COLLAPSE_MS = "chat_header_auto_collapse_ms";
     /** Send a text longer than Zalo's per-message limit as a .txt file in 1-1 chats, and raise the composer cap; default on. */
     public static final String SEND_LONG_TEXT_AS_FILE = "send_long_text_as_file";
     /** Ask before a voice, video or group call is placed; default on. */
     public static final String CONFIRM_BEFORE_CALLING = "confirm_before_calling";
     /** Give every chat notification its own group instead of one shared "Zalo" bundle; default on. */
     public static final String GROUP_NOTIFICATIONS_BY_CONVERSATION = "group_notifications_by_conversation";
+    /** Hide Zalo's own prompts to update itself; default on. */
+    public static final String HIDE_ZALO_UPDATE_PROMPTS = "hide_zalo_update_prompts";
+    /** Do not report seen Stories to Zalo; default on. */
+    public static final String VIEW_STORIES_ANONYMOUSLY = "view_stories_anonymously";
+    /** Record voice messages at 44.1 kHz and 128 kbps; default off. */
+    public static final String HIGH_QUALITY_VOICE = "high_quality_voice";
+    /** Remove location, device and time from photos before they are sent; default on. */
+    public static final String REMOVE_PHOTO_METADATA = "remove_photo_metadata";
+    /** Compress chat videos at up to 1080p, 8 Mbps and 60 fps; default off. */
+    public static final String SEND_VIDEOS_IN_HIGH_QUALITY = "send_videos_in_high_quality";
+    /** Translate messages with Google instead of Zalo; default off. */
+    public static final String TRANSLATE_WITH_GOOGLE = "translate_with_google";
+    /** Language to translate into, as Zalo names it; unset = the app language. */
+    public static final String TRANSLATE_LANGUAGE = "translate_language";
+    /** Stop Zalo's usage tracking and Crashlytics; default on, read once per process. */
+    public static final String BLOCK_TELEMETRY = "block_telemetry";
     public static final String HIDE_MEDIA_BOX = "hide_media_box";
     public static final String HIDE_BUSINESS_BOX = "hide_business_box";
+    /** Me tab: hide the zBusiness rows, Business accounts included; default on. */
+    public static final String HIDE_ME_TAB_ZBUSINESS = "hide_me_tab_zbusiness";
+    /** Me tab: hide the zCloud row while the account has no zCloud plan; default off. */
+    public static final String HIDE_ME_TAB_ZCLOUD = "hide_me_tab_zcloud";
+    /** Me tab: hide the zStyle row; default off. */
+    public static final String HIDE_ME_TAB_ZSTYLE = "hide_me_tab_zstyle";
     public static final String HIDE_OA_MESSAGES = "hide_oa_messages";
     public static final String MUTE_OA_MESSAGES = "mute_oa_messages";
     public static final String OA_MUTED_UIDS = "oa_muted_uids:";
@@ -40,6 +64,8 @@ public final class NezumiPrefs {
     public static final String NOTIFICATION_KEYWORD_FILTER = "notification_keyword_filter";
     /** Notification keyword filter keywords, one per line (trimmed, no empty or 1-character lines). */
     public static final String NOTIFICATION_KEYWORDS = "notification_keywords";
+    /** Custom auto replies: minutes before the same person is answered again. */
+    public static final String AUTO_REPLY_INTERVAL_MINUTES = "auto_reply_interval_minutes";
     public static final String HIDE_MESSAGE_ADS = "hide_message_ads";
     public static final String HIDE_FEED_ADS = "hide_feed_ads";
     /** Hide the Zalo Video tray in the Newsfeed; default on. */
@@ -181,6 +207,15 @@ public final class NezumiPrefs {
     public static final String STAR_NEXT_DUE = "star_next_due";
     /** Set once the user starred or chose "Don't ask again"; the star prompt never shows again. */
     public static final String STAR_DONE = "star_done";
+    /** Wall-clock millis after which a microG dialog may show again. */
+    public static final String MICROG_NEXT_DUE = "microg_next_due";
+    /** Set once the user chose "Don't remind me" in the dialog that suggests installing microG. */
+    public static final String MICROG_INSTALL_DECLINED = "microg_install_declined";
+    /** Wall-clock millis of the last successful microG update check, and the stable version it found. */
+    public static final String MICROG_LAST_CHECK = "microg_last_check";
+    public static final String MICROG_LATEST = "microg_latest";
+    /** microG version the user chose to skip. */
+    public static final String MICROG_SKIPPED_VERSION = "microg_skipped_version";
     /** Ids (string set) of the What's new entries already shown or skipped; see {@code update.WhatsNew}. */
     public static final String WHATS_NEW_SEEN = "whats_new_seen";
     /** The patch-bundle version What's new last ran with; a different one shows its release notes. */

@@ -12,19 +12,20 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import app.template.extension.zalo.ui.ZaloUi;
 
 /** A small single-choice dialog in Zalo's look: a heading, an optional note and one radio row per choice. Picking a row closes it. */
-final class LockChoiceDialog {
+public final class LockChoiceDialog {
     private LockChoiceDialog() { }
 
-    interface OnChoice {
+    public interface OnChoice {
         void chosen(int index);
     }
 
-    static void show(Context context, boolean dark, String title, String note, String[] labels, int selected,
+    public static void show(Context context, boolean dark, String title, String note, String[] labels, int selected,
             OnChoice onChoice) {
         Dialog dialog = new Dialog(context);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -51,6 +52,12 @@ final class LockChoiceDialog {
             box.addView(body, matchWrap());
         }
 
+        LinearLayout rows = new LinearLayout(context);
+        rows.setOrientation(LinearLayout.VERTICAL);
+        ScrollView scroll = new ScrollView(context);
+        scroll.addView(rows);
+        // The weight lets a long list shrink to the screen and scroll.
+        box.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         for (int index = 0; index < labels.length; index++) {
             final int choice = index;
             LinearLayout row = new LinearLayout(context);
@@ -83,7 +90,7 @@ final class LockChoiceDialog {
                 dialog.dismiss();
                 if (onChoice != null) onChoice.chosen(choice);
             });
-            box.addView(row, matchWrap());
+            rows.addView(row, matchWrap());
         }
 
         dialog.setContentView(box);

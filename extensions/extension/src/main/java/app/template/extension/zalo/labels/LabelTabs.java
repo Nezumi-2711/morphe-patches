@@ -31,9 +31,10 @@ import app.template.extension.zalo.shared.ZaloEnv;
  *
  * <p>Zalo 26.12.01 already splits the Messages list into "Ưu tiên" (label tab 0) and "Khác" (tab 1)
  * behind its Conversation label feature. While the tab bar is enabled the patch forces that feature on
- * and uses label index 2, for which Zalo's own split returns the whole list, for every tab but Other:
- * All, Unread, Personal, Groups and one tab per Zalo label. The filtering for those happens here, on the
- * list MessagesView.V6 hands to the adapter (after Zalo applied its own funnel filter, so both apply).
+ * and uses label index 2, for which Zalo's own split returns the whole list, for every tab but Focused
+ * and Other: All, Unread, Personal, Groups and one tab per Zalo label. That whole list is Focused followed by Other,
+ * so it is put back in one order first. The filtering for those tabs happens here, on the list
+ * MessagesView.V6 hands to the adapter (after Zalo applied its own funnel filter, so both apply).
  * The selected tab is kept in our preferences; Zalo keeps the label index (CURRENT_LABEL_INDEX) itself.
  * With the tab bar switched off none of this runs and Zalo's own bar shows.
  */
@@ -103,6 +104,7 @@ public final class LabelTabs {
     }
 
     public static int labelIndexOf(String tab) {
+        if (LabelTabStore.FOCUSED.equals(tab)) return 0;
         if (LabelTabStore.OTHER.equals(tab)) return 1;
         return EXTRA_INDEX;
     }
@@ -151,7 +153,23 @@ public final class LabelTabs {
         }
     }
 
-    /** End of MessagesView.X7 (updateTabUI): puts the glass bar in place of Zalo's label tabs. */
+    /**
+     * MainTabView.T6 (does Back go to the first label tab instead of leaving Zalo?): Zalo's first tab is
+     * index 0, ours is "All" on {@link #EXTRA_INDEX}, so report that one as 0 or Back would never leave Zalo.
+     */
+    public static int backIndex(int index) {
+        try {
+            Context context = ZaloEnv.appContext(PATCH);
+            if (index != EXTRA_INDEX || context == null || !isEnabled(context)) return index;
+            List<String> visible = load(context).visibleTabs(LabelTags.ids(LabelTags.all()));
+            return LabelTabStore.ALL.equals(selected(context, visible)) ? 0 : index;
+        } catch (RuntimeException | LinkageError failure) {
+            NezumiLog.swallowedOnce(PATCH, TAG, "backIndex failed", failure);
+            return 0;
+        }
+    }
+
+    /** MessagesView.X7 (updateTabUI), before it scrolls the list to the top: puts the glass bar in place of Zalo's label tabs. */
     public static void onTabUi(Object messagesView) {
         try {
             Context context = ZaloEnv.appContext(PATCH);
@@ -187,6 +205,7 @@ public final class LabelTabs {
             int index = labelIndex(messagesView);
             String tab = index == 1 ? LabelTabStore.OTHER : selected(context, visible);
             if (index >= EXTRA_INDEX && labelIndexOf(tab) != EXTRA_INDEX) tab = LabelTabStore.ALL;
+            if (index >= EXTRA_INDEX) items = inZaloOrder(items);
             List result = items;
             boolean degraded = false;
             if (index >= EXTRA_INDEX && !LabelTabStore.ALL.equals(tab)) {
@@ -194,6 +213,7 @@ public final class LabelTabs {
                 degraded = LabelTabStore.isTag(tab) && members == null;
                 if (!degraded) result = keep(context, tab, members, items);
             }
+            markLastRow(result);
             LabelGlassBar.onEmpty(messagesView, tab, result.isEmpty() && index >= EXTRA_INDEX && !LabelTabStore.ALL.equals(tab));
             scheduleCount(messagesView, tab, index >= EXTRA_INDEX && LabelTabStore.ALL.equals(tab) ? items : null);
             return result;
@@ -256,6 +276,27 @@ public final class LabelTabs {
 
     // ==================== filtering ====================
 
+    private static final ListOrder.Rows<Object> ROWS = new ListOrder.Rows<Object>() {
+        @Override public String uid(Object row) { return LabelTabs.uid(row); }
+        @Override public boolean isConversation(Object row) { return LabelTabs.isConversation(row); }
+        @Override public boolean isPinned(Object row) { return Boolean.TRUE.equals(rowValue(row, "r")); }
+        @Override public long time(Object row) {
+            Object time = rowValue(row, "f");
+            return time instanceof Long ? (Long) time : 0;
+        }
+    };
+
+    /** The list in the order Zalo had before it split off Other; unchanged when that is unavailable. */
+    @SuppressWarnings("unchecked")
+    private static List inZaloOrder(List items) {
+        try {
+            return ListOrder.restore((List<Object>) items, zaloPositions(), ROWS);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            NezumiLog.swallowedOnce(PATCH, TAG, "Zalo's order unavailable (gng.b0)", failure);
+            return items;
+        }
+    }
+
     private static List keep(Context context, String tab, Set<String> members, List items) {
         ArrayList result = new ArrayList(items.size());
         for (Object item : items) {
@@ -283,6 +324,7 @@ public final class LabelTabs {
     private static Map<String, Integer> counts(Context context, List<String> tabs, List all) {
         Map<String, Integer> counts = new HashMap<>();
         if (all == null) return counts;
+        Set<String> focused = tabs.contains(LabelTabStore.FOCUSED) ? labelUids(0) : null;
         Set<String> other = tabs.contains(LabelTabStore.OTHER) ? labelUids(1) : null;
         Map<String, Set<String>> tagMembers = new HashMap<>();
         for (String tab : tabs) {
@@ -299,7 +341,8 @@ public final class LabelTabs {
             for (String tab : tabs) {
                 boolean hit;
                 if (LabelTabStore.ALL.equals(tab) || LabelTabStore.UNREAD.equals(tab)) continue;
-                if (LabelTabStore.OTHER.equals(tab)) hit = other != null && other.contains(uid);
+                if (LabelTabStore.FOCUSED.equals(tab)) hit = focused != null && focused.contains(uid);
+                else if (LabelTabStore.OTHER.equals(tab)) hit = other != null && other.contains(uid);
                 else hit = matches(context, tab, tagMembers.get(tab), uid);
                 if (hit) counts.put(tab, counts.containsKey(tab) ? counts.get(tab) + 1 : 1);
             }
@@ -327,6 +370,58 @@ public final class LabelTabs {
         } catch (ReflectiveOperationException | LinkageError failure) {
             NezumiLog.swallowedOnce(PATCH, TAG, "conversation class unavailable (g74)", failure);
             return false;
+        }
+    }
+
+    private static volatile Field positionsField;
+
+    /** gng.b0: thread id (or box id) to its place in the list, saved on every rebuild before the split. */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Integer> zaloPositions() throws ReflectiveOperationException {
+        Field field = positionsField;
+        if (field == null) {
+            field = Class.forName("gng").getField("b0");
+            positionsField = field;
+        }
+        Map<String, Integer> positions = (Map<String, Integer>) field.get(null);
+        // A synchronizedMap the rebuild thread writes to: copy it under its own lock.
+        synchronized (positions) {
+            return new HashMap<>(positions);
+        }
+    }
+
+    private static volatile Field lastRowField;
+
+    /**
+     * xeq.d: the row is the last conversation and draws no divider. Zalo sets it per half, which leaves a gap
+     * in the middle of the joined list; the rows are shared between the tabs, so every tab sets its own.
+     */
+    private static void markLastRow(List items) {
+        try {
+            Field field = lastRowField;
+            if (field == null) {
+                field = Class.forName("xeq").getField("d");
+                lastRowField = field;
+            }
+            Object last = null;
+            for (Object item : items) {
+                if (!isConversation(item)) continue;
+                field.setBoolean(item, false);
+                last = item;
+            }
+            if (last != null) field.setBoolean(last, true);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            NezumiLog.swallowedOnce(PATCH, TAG, "row dividers unavailable (xeq.d)", failure);
+        }
+    }
+
+    /** A value of a Messages row, only asked for the few rows Zalo has no place for: xeq.r() pinned, xeq.f() time. */
+    private static Object rowValue(Object row, String method) {
+        try {
+            return Class.forName("xeq").getMethod(method).invoke(row);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            NezumiLog.swallowedOnce(PATCH, TAG, "row value unavailable (xeq." + method + ")", failure);
+            return null;
         }
     }
 

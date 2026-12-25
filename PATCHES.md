@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v2.0.0** (`main`) · **54 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v2.1.0-dev.7** (`dev`) · **64 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -13,6 +13,7 @@
 | **AMOLED dark theme** | Uses true-black backgrounds in Zalo's dark mode, with slightly lifted popups, sheets and chat bubbles. |
 | **Auto skin smoothing in video calls** | Turns on Zalo's skin smoothing automatically when a 1-1 video call starts. |
 | **Backup frequency** | Adds auto-backup intervals of 1, 2, 6 or 12 hours for chat and media backups. |
+| **Block telemetry** | Adds a setting to stop Zalo's usage tracking and Crashlytics crash reports. On by default. Always removes the two advertising ID permissions. |
 | **Bug log** | Adds a local log of errors, crashes and ANRs, named by patch, that can be exported and shared with the developer. |
 | **Bypass conversation protection** | Allows screenshots, screen recording, forwarding, copying and saving media in protected conversations. |
 | **Call recording** | Adds a record button to 1-1 and group calls, with optional auto-recording of voice and video calls and auto-sending of 1-1 recordings. |
@@ -20,11 +21,13 @@
 | **Chat heads instead of Android bubbles** | Uses Zalo's overlay chat heads instead of native Android bubbles on Android 11 and newer. |
 | **Chat reaction picker** | Enables the chat reaction picker without the matching subscription package. |
 | **Clone package** | Installs an ARM64 Zalo clone alongside the original with a custom package and app name. Separate accounts are required.<br><sub>Options: Clone package name, Clone app name</sub> |
+| **Collapse chat header buttons** | Hides chat toolbar buttons behind a ⋮ button to show more of the conversation name. |
 | **Confirm before calling** | Asks for confirmation before starting a voice, video or group call, so a mis-tap does not ring anyone. |
 | **Conversation labels** | Unlocks Zalo's conversation labels, synced with Zalo Web/PC, and adds a glass tab bar to filter Messages by label, unread, personal or groups. |
 | **Conversation notes** | Adds a private note to every chat, with formatting, from a Private note row in chat info or a header button that shows when the chat has a note. |
 | **Custom accent color** | Changes Zalo's accent color and light header gradient, with text contrast picked automatically. Android 11+, applied after restarting Zalo. |
 | **Custom app icon and name** | Adds switchable launcher icon presets, including your own icon, and an optional alternate app name. The splash screen and notifications follow it.<br><sub>Options: Custom icon: foreground, Custom icon: monochrome, Custom icon: notification, +3 more</sub> |
+| **Custom auto replies** | Experimental. Create, edit and switch on any number of auto replies on a personal account, each with its own text, receivers and hours. Replies are sent by this phone, only while it is online and Zalo is running in the background. Zalo may treat frequent automatic messages as spam. |
 | **Custom font** | Changes the font of Zalo's text, chat messages, info card, options and contacts. |
 | **Custom gallery picker** | Lets the chat picker's gallery button open any installed gallery or file app instead of Google Photos. Long-press the button to change the app.<br><sub>Options: Default gallery app</sub> |
 | **Custom sounds** | Sets custom notification and incoming-call sounds. |
@@ -34,6 +37,7 @@
 | **Fix video call volume** | Fixes very low incoming voice volume on speaker in video calls. Only enable it if your video calls are too quiet. |
 | **Group notifications by conversation** | Shows every chat as its own notification instead of one shared "Zalo" bundle. Can be switched off in Nezumi Settings. |
 | **Hide Business Box in Messages** | Hides the Business Box row in Messages. |
+| **Hide Me tab promotions** | Hides the zBusiness, zCloud and zStyle promotion rows of the Me tab, each with its own switch in Nezumi's Settings. |
 | **Hide Media Box in Messages** | Hides the Media Box row in Messages. |
 | **Hide OA accounts in Messages** | Hides OA accounts in Messages and/or mutes their notifications. |
 | **Hide Zalo Video ads** | Stops Zalo Video from loading sponsored videos and overlay, comment and outstream ads. |
@@ -43,8 +47,10 @@
 | **Hide feed ads** | Removes sponsored and advertising items from Zalo's user feed. |
 | **Hide read receipts** | Stops sending read receipts while keeping delivery receipts, and adds a Mark as read button to the chat toolbar to send one on demand. |
 | **Hide text typing** | Hides your typing indicator in direct and group chats. |
+| **Hide update prompts** | Hides Zalo's new version notification and red dots, and stops it from installing a Google Play update at startup. Updating from Zalo's About page still works. |
+| **High quality voice messages** | Adds a setting to record voice messages at 44.1 kHz and 128 kbps. Off by default. |
 | **Improve camera capture quality** | Fixes overexposed or blurry photos from Zalo's in-app camera by taking real full-resolution photos and prioritising quality over shutter speed. |
-| **Keep recalled messages** | Keeps received messages and locally available photos after the sender recalls them. |
+| **Keep recalled messages** | Keeps received messages and locally available photos after the sender recalls them, and shows them faded. |
 | **Liquid glass navigation bar** | Turns the main-screen tab bar into a floating glass pill that content scrolls behind. |
 | **Lock chats** | Locks individual chats behind your fingerprint or screen lock, with a Lock chat row in chat info. Locked chats stay open until you leave Zalo. |
 | **Mark as read from notifications** | Adds Mark as read to chat, reaction and missed call notifications, and Mark all as read when several conversations have notifications. |
@@ -56,13 +62,17 @@
 | **Open documents in app** | Opens PDF, text and HTML files from chats in a built-in viewer instead of another app. |
 | **Open links in external browser** | Applies Zalo's "Open in web browser" link setting to all links, including video cards, feed, My Cloud and QR links. That setting must be selected. |
 | **Passcode relock grace** | Adds 5, 10 and 30 minute passcode lock timeouts, plus an option to lock only when Zalo closes or the screen turns off. |
-| **Replace Google services via microG** | Uses microG for Google Drive photo backup and Google Maps. Requires microG (app.revanced.android.gms). |
+| **Remove photo metadata** | Removes location, device, time and motion photo video from photos before Zalo sends them. The image itself is not changed. Photos sent as files are left alone. |
+| **Replace Google services via microG** | Uses microG for Google Drive photo backup. Requires microG 7 or newer. |
 | **Rich text formatting** | Adds a formatting toolbar to the message composer for bold, italic, underline, size, color and lists, shown in the Zalo app and Zalo Web. |
 | **Save media** | Adds Save to Gallery for avatars, profile covers, Stories, Zalo Video, and feed and post photos and videos. |
-| **Send long text as file** | Sends a long text typed in a 1-1 chat as a .txt file instead of splitting it into many messages, and raises the input limit to 100000 characters. |
+| **Send long text as file** | Sends a long text typed in a 1-1 or group chat as a .txt file instead of splitting it into many messages, and raises the input limit to 100000 characters. |
 | **Send photos in original quality** | Unlocks Zalo's original-photo quality option and selects it by default, keeping the normal quality picker. |
+| **Send videos in high quality** | Adds a setting to send chat videos at up to 1080p, 8 Mbps and 60 fps. Longer videos get a lower bitrate to stay within Zalo's size limit. Off by default. |
 | **Share sheet pinned chats** | Adds your pinned chats to the top of the share and forward sheet, plus a Pin to share sheet switch in chat info. |
+| **Translate messages with Google** | Adds a setting to translate messages with Google's free service instead of Zalo's, into any of 22 languages, and a switch in each chat's options to translate its new messages automatically. Translated messages are sent to Google. The service is unofficial and may block frequent use for a while. Off by default. |
 | **Unlimited quick messages** | Removes the client-side limit on the number of quick messages. |
 | **View online status privately** | Hides your activity status and shows the other person's confirmed online status in the chat header when available. |
+| **View stories anonymously** | Stops telling Zalo which Stories you have seen, so you do not appear in the viewer list. They still show as seen on this phone. Reacting or replying to a Story still reveals you. |
 
 ---

@@ -33,19 +33,11 @@ public final class LabelsPage {
     public static View settingsRow(Context context, boolean darkMode, boolean vietnamese) {
         SearchIndex.Entry entry = SearchIndex.of("labels_arrange");
         String title = entry.title(vietnamese);
-        View row = SearchIndex.row(context, entry, ZaloUi.icon(context, "tag_horizontal", darkMode), true, darkMode, null);
+        View row = SearchIndex.row(context, entry, true, darkMode);
         TextView label = ZaloUi.rowTitle(row);
         Runnable update = () -> ZaloUi.setRowNote(label, title, summary(context, vietnamese), darkMode);
         update.run();
         row.setOnClickListener(view -> show(context, darkMode, vietnamese, update));
-        return row;
-    }
-
-    /** "Manage labels": Zalo's own screen. */
-    public static View manageRow(Context context, boolean darkMode, boolean vietnamese) {
-        View row = SearchIndex.row(context, SearchIndex.of("labels_manage"),
-            ZaloUi.icon(context, "tag_horizontal", darkMode), true, darkMode, null);
-        row.setOnClickListener(view -> LabelTags.openManage(view.getContext()));
         return row;
     }
 
