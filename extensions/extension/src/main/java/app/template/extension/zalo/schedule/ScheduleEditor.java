@@ -3,8 +3,11 @@ package app.template.extension.zalo.schedule;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -12,8 +15,9 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.File;
@@ -89,6 +93,7 @@ final class ScheduleEditor {
         }
         page = ZaloUi.page(activity, edited != null ? (vi ? "Sửa tin đã hẹn" : "Edit scheduled message")
             : vi ? "Hẹn giờ gửi" : "Schedule a message", dark);
+        ZaloUi.setPageSubtitle(page, ScheduleLabels.chat(uid, vi));
         View list = page.findViewById(android.R.id.content).findViewWithTag("nezumi-list");
         View scroll = (View) list.getParent();
         LinearLayout screen = (LinearLayout) scroll.getParent();
@@ -113,39 +118,44 @@ final class ScheduleEditor {
         edit.setSelection(edit.getText().length());
 
         files = new LinearLayout(activity);
-        files.setOrientation(LinearLayout.VERTICAL);
-        ScrollView filesScroll = new ScrollView(activity) {
-            @Override
-            protected void onMeasure(int widthSpec, int heightSpec) {
-                // About three files; more of them scroll and leave room for the text.
-                super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(ZaloUi.px(activity, 150), MeasureSpec.AT_MOST));
-            }
-        };
+        files.setPadding(pad, 0, pad, ZaloUi.px(activity, 10));
+        HorizontalScrollView filesScroll = new HorizontalScrollView(activity);
+        filesScroll.setHorizontalScrollBarEnabled(false);
         filesScroll.addView(files);
         body.addView(filesScroll, matchWrap());
 
         FrameLayout bar = new FrameLayout(activity);
         FrameLayout placeholder = new FrameLayout(activity);
         bar.addView(placeholder, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
-        body.addView(bar, matchWrap());
         RichTextEditor editor = RichTextToolbar.attach(bar, placeholder, edit);
         if (editor != null && draft.styles != null) editor.applyRuns(RichTextParser.parse(draft.styles, draft.text));
 
+        View line = new View(activity);
+        line.setBackgroundColor(ZaloUi.divider(activity, dark));
+        body.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        View ownLine = bar.findViewWithTag(RichTextToolbar.TOP_LINE_TAG);
+        if (ownLine != null) ownLine.setVisibility(View.GONE);
         LinearLayout actions = new LinearLayout(activity);
-        actions.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        actions.setPadding(pad, ZaloUi.px(activity, 8), pad, ZaloUi.px(activity, 8));
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        actions.setMinimumHeight(ZaloUi.px(activity, 56));
         if (edited == null) {
-            TextView attach = ZaloUi.button(activity, vi ? "Đính kèm tệp" : "Attach files", false, dark);
+            View attach = iconButton("attach", 48, 24, vi ? "Đính kèm tệp" : "Attach files");
             attach.setOnClickListener(view -> DocumentPicker.openMany(activity, "*/*", uri -> {
                 if (!draft.files.contains(uri)) draft.files.add(uri);
                 showFiles();
             }));
             actions.addView(attach);
+            View split = new View(activity);
+            split.setBackgroundColor(ZaloUi.divider(activity, dark));
+            actions.addView(split, new LinearLayout.LayoutParams(1, ZaloUi.px(activity, 28)));
         }
-        actions.addView(new View(activity), new LinearLayout.LayoutParams(0, 1, 1));
+        actions.addView(bar, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         TextView confirm = ZaloUi.button(activity, edited != null ? (vi ? "Lưu" : "Save") : vi ? "Chọn giờ" : "Choose time", true, dark);
         confirm.setOnClickListener(view -> confirm());
-        actions.addView(confirm);
+        LinearLayout.LayoutParams confirmParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT);
+        confirmParams.setMargins(ZaloUi.px(activity, 8), 0, ZaloUi.px(activity, 12), 0);
+        actions.addView(confirm, confirmParams);
         body.addView(actions, matchWrap());
         screen.addView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         // The keyboard and the navigation bar shrink the page from below.
@@ -170,22 +180,47 @@ final class ScheduleEditor {
 
     private void showFiles() {
         files.removeAllViews();
+        ((View) files.getParent()).setVisibility(draft.files.isEmpty() ? View.GONE : View.VISIBLE);
         for (Uri uri : draft.files) {
             String name = ScheduleFiles.name(activity, uri);
-            View row = ZaloUi.row(activity, name, ZaloUi.icon(activity, "file", dark), false, dark, null, 48);
-            ViewGroup content = (ViewGroup) ((ViewGroup) row).getChildAt(0);
-            View remove = new View(activity);
-            remove.setBackground(ZaloUi.icon(activity, "delete", dark));
-            remove.setContentDescription((vi ? "Bỏ " : "Remove ") + name);
-            FrameLayout target = new FrameLayout(activity);
-            target.addView(remove, new FrameLayout.LayoutParams(ZaloUi.px(activity, 20), ZaloUi.px(activity, 20), Gravity.CENTER));
-            target.setOnClickListener(view -> {
+            LinearLayout chip = new LinearLayout(activity);
+            chip.setGravity(Gravity.CENTER_VERTICAL);
+            GradientDrawable outline = new GradientDrawable();
+            outline.setCornerRadius(ZaloUi.px(activity, 10));
+            outline.setStroke(ZaloUi.px(activity, 1), ZaloUi.divider(activity, dark));
+            chip.setBackground(outline);
+            chip.addView(iconButton("file", 40, 20, null));
+            TextView label = ZaloUi.text(activity, name, dark);
+            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+            label.setSingleLine(true);
+            // The middle goes, so the file type stays readable.
+            label.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+            label.setMaxWidth(ZaloUi.px(activity, 170));
+            chip.addView(label);
+            View remove = iconButton("close", 40, 18, (vi ? "Bỏ " : "Remove ") + name);
+            remove.setOnClickListener(view -> {
                 draft.files.remove(uri);
                 showFiles();
             });
-            content.addView(target, new LinearLayout.LayoutParams(ZaloUi.px(activity, 48), ViewGroup.LayoutParams.MATCH_PARENT));
-            files.addView(row);
+            chip.addView(remove);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.rightMargin = ZaloUi.px(activity, 8);
+            files.addView(chip, params);
         }
+    }
+
+    /** A grey icon of {@code iconDp} in a square of {@code sizeDp}; no {@code description}: decoration. */
+    private View iconButton(String icon, int sizeDp, int iconDp, String description) {
+        ImageView button = new ImageView(activity);
+        button.setImageDrawable(ZaloUi.icon(activity, icon, dark));
+        button.setImageTintList(ColorStateList.valueOf(ZaloUi.secondaryText(dark)));
+        int pad = ZaloUi.px(activity, (sizeDp - iconDp) / 2f);
+        button.setPadding(pad, pad, pad, pad);
+        button.setContentDescription(description);
+        if (description == null) button.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        button.setLayoutParams(new LinearLayout.LayoutParams(ZaloUi.px(activity, sizeDp), ZaloUi.px(activity, sizeDp)));
+        return button;
     }
 
     private void readText() {

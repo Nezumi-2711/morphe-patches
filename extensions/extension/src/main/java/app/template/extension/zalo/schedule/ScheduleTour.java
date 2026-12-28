@@ -18,7 +18,7 @@ public final class ScheduleTour extends TourScreen {
     private LinearLayout list;
 
     public ScheduleTour(Context context, boolean dark, boolean vi) {
-        super(context, dark, vi, 440);
+        super(context, dark, vi, 540);
         build();
     }
 
@@ -34,10 +34,10 @@ public final class ScheduleTour extends TourScreen {
         tomorrow.set(Calendar.HOUR_OF_DAY, 8);
         tomorrow.set(Calendar.MINUTE, 0);
         dialog = new ScheduleTimeDialog(context, dark, vi, tomorrow.getTimeInMillis(), 0, () -> { }, this::scheduled);
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP);
-        params.setMargins(px(12), px(12), px(12), 0);
-        screen.addView(dialog.box, params);
+        // The picture is low: shorter wheels leave room for the weekdays.
+        dialog.wheels.getLayoutParams().height = px(100);
+        screen.addView(dialog.box, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
         addFinger();
     }
 
@@ -65,11 +65,8 @@ public final class ScheduleTour extends TourScreen {
     }
 
     private void scheduled(long at, int days) {
-        dialog.box.animate().alpha(0).setDuration(200).start();
-        String title = vi ? "Nhóm lớp" : "Class group";
-        View row = ZaloUi.row(context, title, ZaloUi.icon(context, "retry", dark), true, dark, null);
-        ZaloUi.setRowNote(ZaloUi.rowTitle(row), title, (vi ? "Nhớ mang sách nhé!" : "Remember your books!") + "\n"
-            + ScheduleLabels.time(context, at, vi) + " · " + ScheduleLabels.repeat(days, vi), dark);
-        list.addView(row);
+        dialog.box.animate().translationY(dialog.box.getHeight()).setDuration(250).start();
+        list.addView(SchedulePage.item(context, dark, ScheduleLabels.clock(context, at),
+            vi ? "Nhớ mang sách nhé!" : "Remember your books!", vi ? "Nhóm lớp" : "Class group", ScheduleLabels.repeat(days, vi), null));
     }
 }

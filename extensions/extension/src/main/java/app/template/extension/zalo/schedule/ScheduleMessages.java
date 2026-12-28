@@ -97,6 +97,20 @@ public final class ScheduleMessages {
         return count;
     }
 
+    /** "4 tin, gần nhất 20:00 hôm nay". */
+    public static String summary(Context context) {
+        boolean vi = vi(context);
+        int count = count(context, null);
+        String all = vi ? count + " tin" : count + (count == 1 ? " message" : " messages");
+        long now = System.currentTimeMillis();
+        for (ScheduledMessage message : ScheduleStore.of(context, ZaloEnv.currentAccount(Patch.SCHEDULE_MESSAGES))) {
+            if (message.at > now && (message.repeats() || !message.failed)) {
+                return all + (vi ? ", gần nhất " : ", next ") + ScheduleLabels.time(context, message.at, vi);
+            }
+        }
+        return all;
+    }
+
     static boolean vi(Context context) {
         return ZaloEnv.isVietnamese(Patch.SCHEDULE_MESSAGES, context);
     }

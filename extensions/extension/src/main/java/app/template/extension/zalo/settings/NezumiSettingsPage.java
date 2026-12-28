@@ -1230,17 +1230,13 @@ public final class NezumiSettingsPage {
             prefs.getBoolean(NezumiPrefs.SCHEDULE_MESSAGES, true), darkMode,
             (button, checked) -> ScheduleMessages.setEnabled(context, checked));
         ZaloUi.setRowNote(ZaloUi.rowTitle(switchRow), switchEntry.title(vietnamese), vietnamese
-            ? "Tin nhắn và tệp: bấm ⋯ trong ô chat. Ảnh và video: giữ nút Gửi sau khi chọn. Máy cần bật và có mạng lúc gửi. Khi tắt, tin đã hẹn được giữ lại"
-            : "Text and files: tap ⋯ in the message bar. Photos and videos: choose them, then hold Send. The phone must be on and online at that time. Turning this off keeps what is scheduled",
+            ? "Bấm ⋯ để hẹn tin và tệp, giữ nút Gửi để hẹn ảnh và video"
+            : "Tap ⋯ to schedule text and files, hold Send for photos and videos",
             darkMode);
         SearchIndex.Entry listEntry = SearchIndex.of("scheduled_list");
         View listRow = SearchIndex.row(context, listEntry, true, darkMode);
         TextView label = ZaloUi.rowTitle(listRow);
-        Runnable updateNote = () -> {
-            int count = ScheduleMessages.count(context, null);
-            ZaloUi.setRowNote(label, listEntry.title(vietnamese), vietnamese ? count + " tin" : count + (count == 1 ? " message" : " messages"),
-                darkMode);
-        };
+        Runnable updateNote = () -> ZaloUi.setRowNote(label, listEntry.title(vietnamese), ScheduleMessages.summary(context), darkMode);
         updateNote.run();
         listRow.setOnClickListener(view -> {
             Activity activity = ZaloEnv.activityOf(context);

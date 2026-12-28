@@ -1,15 +1,17 @@
 package app.template.extension.zalo.schedule;
 
-import android.app.DatePickerDialog;
 import android.app.Dialog;
-import android.app.TimePickerDialog;
 import android.content.Context;
-import android.text.format.DateFormat;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.NumberPicker;
 import android.widget.TextView;
 
 import java.util.Calendar;
@@ -18,7 +20,7 @@ import java.util.TimeZone;
 import app.template.extension.zalo.ui.ZaloForm;
 import app.template.extension.zalo.ui.ZaloUi;
 
-/** Asks when to send: a date, a time, and once, every day or on chosen weekdays. */
+/** Asks when to send: once on a date, every day or on chosen weekdays, at a time. The button says the answer. */
 final class ScheduleTimeDialog {
     interface OnChosen {
         void chosen(long at, int days);
@@ -26,14 +28,20 @@ final class ScheduleTimeDialog {
 
     private enum Repeat { ONCE, DAILY, WEEKLY }
 
+    private static final int DAYS_AHEAD = 366;
+
     private final Context context;
     private final boolean dark;
     private final boolean vi;
-    private final Runnable close;
-    private final OnChosen onChosen;
-    /** The dialog's content. */
+    /** The sheet's content. */
     final LinearLayout box;
-    private final Calendar time = Calendar.getInstance();
+    final FrameLayout wheels;
+    private final Calendar today = Calendar.getInstance();
+    private final NumberPicker day;
+    private final NumberPicker hour;
+    private final NumberPicker minute;
+    private final LinearLayout week;
+    private final TextView ok;
     private Repeat repeat;
     private int weekdays;
 
@@ -41,7 +49,7 @@ final class ScheduleTimeDialog {
     static void show(Context context, long at, int days, OnChosen onChosen) {
         Dialog dialog = new Dialog(context);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        ZaloForm.showDialog(dialog, new ScheduleTimeDialog(context, ZaloUi.isDarkMode(context), ScheduleMessages.vi(context),
+        ZaloForm.showSheet(dialog, new ScheduleTimeDialog(context, ZaloUi.isDarkMode(context), ScheduleMessages.vi(context),
             at, days, dialog::dismiss, onChosen).box, context);
     }
 
@@ -50,158 +58,193 @@ final class ScheduleTimeDialog {
         this.context = context;
         this.dark = dark;
         this.vi = vi;
-        this.close = close;
-        this.onChosen = onChosen;
+        Calendar time = (Calendar) today.clone();
         if (at != 0) time.setTimeInMillis(at);
         else time.add(Calendar.HOUR_OF_DAY, 1);
-        time.set(Calendar.SECOND, 0);
-        time.set(Calendar.MILLISECOND, 0);
         repeat = days == 0 ? Repeat.ONCE : days == ScheduleRules.EVERY_DAY ? Repeat.DAILY : Repeat.WEEKLY;
         weekdays = repeat == Repeat.WEEKLY ? days : 0;
-        box = ZaloForm.box(context, dark);
-        render();
+
+        box = ZaloForm.sheet(context, dark);
+        box.addView(ZaloForm.heading(context, dark, vi ? "Gửi lúc nào?" : "Send when?"));
+
+        int ahead = Math.max(0, ScheduleLabels.dayNumber(time) - ScheduleLabels.dayNumber(today));
+        String[] dates = new String[Math.max(DAYS_AHEAD, ahead + 1)];
+        for (int index = 0; index < dates.length; index++) dates[index] = ScheduleLabels.date(date(index).getTimeInMillis(), vi);
+        day = ZaloForm.wheel(context, dark, vi ? "Ngày" : "Date", dates);
+        hour = ZaloForm.wheel(context, dark, vi ? "Giờ" : "Hour", 24);
+        minute = ZaloForm.wheel(context, dark, vi ? "Phút" : "Minute", 60);
+        day.setValue(ahead);
+        hour.setValue(time.get(Calendar.HOUR_OF_DAY));
+        minute.setValue(time.get(Calendar.MINUTE));
+        wheels = new FrameLayout(context);
+        View band = new View(context);
+        band.setBackground(rounded(dark ? 0xFF34363A : 0xFFEAEDF0, 0));
+        wheels.addView(band, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(44), Gravity.CENTER));
+        LinearLayout columns = new LinearLayout(context);
+        columns.addView(day, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 2));
+        columns.addView(hour, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        columns.addView(minute, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        wheels.addView(columns);
+        for (NumberPicker wheel : new NumberPicker[] { day, hour, minute }) {
+            wheel.setOnValueChangedListener((picker, before, now) -> update());
+        }
+        add(wheels, 170, 8);
+
+        TextView label = ZaloUi.text(context, vi ? "Lặp lại" : "Repeat", dark);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        add(label, ViewGroup.LayoutParams.WRAP_CONTENT, 12);
+
+        LinearLayout repeats = new LinearLayout(context);
+        String[] names = vi ? new String[] { "Không", "Hằng ngày", "Hằng tuần" } : new String[] { "Never", "Daily", "Weekly" };
+        for (Repeat option : Repeat.values()) {
+            if (option != Repeat.ONCE) {
+                View line = new View(context);
+                line.setBackgroundColor(outline());
+                repeats.addView(line, new LinearLayout.LayoutParams(px(1), ViewGroup.LayoutParams.MATCH_PARENT));
+            }
+            TextView button = choice(names[option.ordinal()], option.name());
+            button.setOnClickListener(view -> {
+                repeat = option;
+                if (weekdays == 0) weekdays = ScheduleRules.dayBit(date(day.getValue()).get(Calendar.DAY_OF_WEEK));
+                update();
+            });
+            repeats.addView(button, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        }
+        ZaloUi.clipRounded(repeats, px(12));
+        repeats.setForeground(rounded(0, px(1)));
+        add(repeats, 44, 8);
+
+        week = new LinearLayout(context);
+        for (int weekday : ScheduleLabels.WEEK) {
+            if (week.getChildCount() > 0) week.addView(new View(context), new LinearLayout.LayoutParams(0, 1, 1));
+            TextView button = choice(ScheduleLabels.day(weekday, vi), weekday);
+            button.setOnClickListener(view -> {
+                weekdays ^= ScheduleRules.dayBit(weekday);
+                update();
+            });
+            week.addView(button, new LinearLayout.LayoutParams(px(40), ViewGroup.LayoutParams.MATCH_PARENT));
+        }
+        add(week, 40, 12);
+
+        ok = ZaloUi.button(context, "", true, dark);
+        ok.setPadding(px(12), 0, px(12), 0);
+        // Six weekdays are a long answer: smaller rather than cut off.
+        ok.setAutoSizeTextTypeUniformWithConfiguration(11, 16, 1, TypedValue.COMPLEX_UNIT_SP);
+        ok.setTag("ok");
+        ok.setOnClickListener(view -> {
+            // Checked again: the sheet may have been open past the chosen time.
+            long first = first();
+            if (first == 0) {
+                update();
+                return;
+            }
+            close.run();
+            onChosen.chosen(first, days());
+        });
+        add(ok, 48, 16);
+        update();
     }
 
     private int days() {
         return repeat == Repeat.ONCE ? 0 : repeat == Repeat.DAILY ? ScheduleRules.EVERY_DAY : weekdays;
     }
 
-    /** The first send, or 0 when the choice is not valid. */
+    private Calendar date(int ahead) {
+        Calendar date = (Calendar) today.clone();
+        date.add(Calendar.DATE, ahead);
+        return date;
+    }
+
+    /** The chosen date, or today for a repeat, at the chosen time. */
+    private long chosen() {
+        Calendar time = date(repeat == Repeat.ONCE ? day.getValue() : 0);
+        time.set(Calendar.HOUR_OF_DAY, hour.getValue());
+        time.set(Calendar.MINUTE, minute.getValue());
+        time.set(Calendar.SECOND, 0);
+        time.set(Calendar.MILLISECOND, 0);
+        return time.getTimeInMillis();
+    }
+
+    /** The first send, or 0 when the choice is not valid. A repeat starts at the next matching time. */
     private long first() {
-        long chosen = time.getTimeInMillis();
         long now = System.currentTimeMillis();
-        if (repeat == Repeat.ONCE) return chosen > now ? chosen : 0;
+        if (repeat == Repeat.ONCE) return chosen() > now ? chosen() : 0;
         if (days() == 0) return 0;
-        return ScheduleRules.next(Math.max(chosen - 1, now), time.get(Calendar.HOUR_OF_DAY), time.get(Calendar.MINUTE), days(),
-            TimeZone.getDefault());
+        return ScheduleRules.next(now, hour.getValue(), minute.getValue(), days(), TimeZone.getDefault());
     }
 
-    private void render() {
-        box.removeAllViews();
-        box.addView(ZaloForm.heading(context, dark, vi ? "Hẹn giờ gửi" : "Schedule"));
-
-        LinearLayout when = line(12);
-        TextView date = choice(ScheduleLabels.date(time.getTimeInMillis(), vi), false);
-        date.setContentDescription((vi ? "Ngày: " : "Date: ") + date.getText());
-        date.setOnClickListener(view -> pickDate());
-        TextView clock = choice(ScheduleLabels.clock(context, time.getTimeInMillis()), false);
-        clock.setContentDescription((vi ? "Giờ: " : "Time: ") + clock.getText());
-        clock.setOnClickListener(view -> pickTime());
-        addShared(when, date);
-        addShared(when, clock);
-
-        LinearLayout repeats = line(8);
-        String[] names = vi ? new String[] { "Một lần", "Hằng ngày", "Hằng tuần" } : new String[] { "Once", "Daily", "Weekly" };
-        for (Repeat option : Repeat.values()) {
-            TextView button = choice(names[option.ordinal()], repeat == option);
-            button.setSelected(repeat == option);
-            button.setTag(option.name());
-            button.setOnClickListener(view -> {
-                repeat = option;
-                if (weekdays == 0) weekdays = ScheduleRules.dayBit(time.get(Calendar.DAY_OF_WEEK));
-                render();
-            });
-            addShared(repeats, button);
+    private void update() {
+        day.setVisibility(repeat == Repeat.ONCE ? View.VISIBLE : View.GONE);
+        week.setVisibility(repeat == Repeat.WEEKLY ? View.VISIBLE : View.GONE);
+        for (Repeat option : Repeat.values()) paint(box.findViewWithTag(option.name()), repeat == option, false);
+        for (int weekday : ScheduleLabels.WEEK) {
+            paint(week.findViewWithTag(weekday), (weekdays & ScheduleRules.dayBit(weekday)) != 0, true);
         }
-
-        if (repeat == Repeat.WEEKLY) {
-            LinearLayout week = line(8);
-            for (int day : ScheduleLabels.WEEK) {
-                int bit = ScheduleRules.dayBit(day);
-                TextView button = choice(ScheduleLabels.day(day, vi), (weekdays & bit) != 0);
-                button.setPadding(0, button.getPaddingTop(), 0, button.getPaddingBottom());
-                button.setSelected((weekdays & bit) != 0);
-                button.setTag(day);
-                button.setOnClickListener(view -> {
-                    weekdays ^= bit;
-                    render();
-                });
-                addShared(week, button);
-            }
-        }
-
-        long first = first();
-        TextView summary = ZaloUi.text(context, summary(first), dark);
-        summary.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        summary.setTextColor(first == 0 ? 0xFFDB342E : ZaloUi.secondaryText(dark));
-        LinearLayout.LayoutParams summaryParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT);
-        summaryParams.topMargin = ZaloUi.px(context, 14);
-        box.addView(summary, summaryParams);
-
-        LinearLayout actions = line(16);
-        actions.setGravity(Gravity.END);
-        TextView cancel = ZaloUi.button(context, vi ? "Hủy" : "Cancel", false, dark);
-        cancel.setOnClickListener(view -> close.run());
-        actions.addView(cancel);
-        TextView ok = ZaloUi.button(context, vi ? "Hẹn giờ" : "Schedule", true, dark);
-        ok.setTag("ok");
-        ok.setOnClickListener(view -> {
-            // Checked again: the dialog may have been open past the chosen time.
-            long at = first();
-            if (at == 0) {
-                render();
-                return;
-            }
-            close.run();
-            onChosen.chosen(at, days());
-        });
-        LinearLayout.LayoutParams okParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT);
-        okParams.leftMargin = ZaloUi.px(context, 8);
-        actions.addView(ok, okParams);
+        boolean valid = first() != 0;
+        ok.setEnabled(valid);
+        ok.setText(answer(valid));
+        ok.setTextColor(valid ? ZaloUi.onAccentColor(dark) : ZaloUi.secondaryText(dark));
+        GradientDrawable fill = new GradientDrawable();
+        fill.setColor(valid ? ZaloUi.accentColor(dark) : dark ? 0xFF34363A : 0xFFEAEDF0);
+        fill.setCornerRadius(px(24));
+        ok.setBackground(fill);
     }
 
-    private String summary(long first) {
-        if (first == 0) {
-            return repeat == Repeat.ONCE ? (vi ? "Thời gian này đã qua" : "This time has passed")
+    private String answer(boolean valid) {
+        if (!valid) {
+            return repeat == Repeat.ONCE ? (vi ? "Giờ này đã qua" : "This time has passed")
                 : vi ? "Chọn ít nhất một ngày" : "Choose at least one day";
         }
-        String time = ScheduleLabels.time(context, first, vi);
-        String repeated = ScheduleLabels.repeat(days(), vi);
-        return repeated == null ? (vi ? "Gửi lúc " : "Sent at ") + time
-            : repeated + (vi ? ", lần đầu lúc " : ", first at ") + time;
+        String clock = (vi ? "Hẹn gửi " : "Schedule for ") + ScheduleLabels.clock(context, chosen());
+        if (repeat == Repeat.ONCE) return clock + ", " + ScheduleLabels.dateInText(chosen(), vi);
+        if (days() == ScheduleRules.EVERY_DAY) return clock + (vi ? " hằng ngày" : " every day");
+        return clock + ", " + ScheduleLabels.weekdays(days(), vi);
     }
 
-    private void pickDate() {
-        DatePickerDialog picker = new DatePickerDialog(context, theme(), (view, year, month, day) -> {
-            time.set(year, month, day);
-            render();
-        }, time.get(Calendar.YEAR), time.get(Calendar.MONTH), time.get(Calendar.DAY_OF_MONTH));
-        picker.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
-        picker.show();
-    }
-
-    private void pickTime() {
-        new TimePickerDialog(context, theme(), (view, hour, minute) -> {
-            time.set(Calendar.HOUR_OF_DAY, hour);
-            time.set(Calendar.MINUTE, minute);
-            render();
-        }, time.get(Calendar.HOUR_OF_DAY), time.get(Calendar.MINUTE), DateFormat.is24HourFormat(context)).show();
-    }
-
-    private int theme() {
-        return dark ? android.R.style.Theme_DeviceDefault_Dialog_Alert : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert;
-    }
-
-    private LinearLayout line(int topDp) {
-        LinearLayout line = new LinearLayout(context);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = ZaloUi.px(context, topDp);
-        box.addView(line, params);
-        return line;
-    }
-
-    private TextView choice(String label, boolean selected) {
-        TextView button = ZaloUi.button(context, label, selected, dark);
-        button.setPadding(ZaloUi.px(context, 4), ZaloUi.px(context, 11), ZaloUi.px(context, 4), ZaloUi.px(context, 11));
+    private TextView choice(String label, Object tag) {
+        TextView button = ZaloUi.text(context, label, dark);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        button.setGravity(Gravity.CENTER);
+        button.setSingleLine(true);
+        button.setTag(tag);
         return button;
     }
 
-    private void addShared(LinearLayout line, TextView button) {
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
-        if (line.getChildCount() > 0) params.leftMargin = ZaloUi.px(context, 6);
-        line.addView(button, params);
+    private void paint(TextView button, boolean on, boolean circle) {
+        int accent = ZaloUi.accentColor(dark);
+        int tint = accent & 0x00FFFFFF | 0x1F000000;
+        button.setSelected(on);
+        button.setTextColor(on ? accent : circle ? ZaloUi.secondaryText(dark) : ZaloUi.primaryText(context, dark));
+        button.setTypeface(Typeface.create(button.getTypeface(), on ? Typeface.BOLD : Typeface.NORMAL));
+        GradientDrawable fill = new GradientDrawable();
+        fill.setColor(on ? tint : 0);
+        if (circle) {
+            fill.setShape(GradientDrawable.OVAL);
+            if (on) fill.setStroke(px(1.5f), accent);
+        }
+        button.setBackground(fill);
+    }
+
+    private GradientDrawable rounded(int color, int stroke) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(px(12));
+        if (stroke > 0) shape.setStroke(stroke, outline());
+        return shape;
+    }
+
+    private int outline() {
+        return dark ? 0xFF3A3D42 : 0xFFD6DAE0;
+    }
+
+    private void add(View view, int heightDp, int topDp) {
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+            heightDp < 0 ? heightDp : px(heightDp));
+        params.topMargin = px(topDp);
+        box.addView(view, params);
+    }
+
+    private int px(float dp) {
+        return ZaloUi.px(context, dp);
     }
 }

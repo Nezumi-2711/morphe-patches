@@ -719,6 +719,18 @@ public final class ZaloUi {
         return page;
     }
 
+    /** A smaller second line under the title of a {@link #page}. */
+    public static void setPageSubtitle(Dialog page, String subtitle) {
+        TextView title = page.findViewById(android.R.id.content).findViewWithTag(PAGE_TITLE_TAG);
+        int start = title.length() + 1;
+        SpannableString text = new SpannableString(title.getText() + "\n" + subtitle);
+        text.setSpan(new RelativeSizeSpan(0.8f), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        title.setSingleLine(false);
+        title.setMaxLines(2);
+        title.setText(text);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+    }
+
     /**
      * Zalo-styled two-button confirmation. Back, a tap outside and the negative button all run
      * {@code onNegative}; exactly one of the two callbacks runs.

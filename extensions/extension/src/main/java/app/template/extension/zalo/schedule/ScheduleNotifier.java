@@ -75,7 +75,7 @@ public final class ScheduleNotifier {
         NotificationManager manager = manager(context);
         manager.createNotificationChannel(new NotificationChannel(CHANNEL_PROBLEM,
             vi ? "Tin hẹn giờ" : "Scheduled messages", NotificationManager.IMPORTANCE_DEFAULT));
-        String body = ScheduleLabels.chat(message, vi) + ": " + text;
+        String body = ScheduleLabels.chat(message.uid, vi) + ": " + text;
         Notification.Builder builder = new Notification.Builder(context, CHANNEL_PROBLEM)
             .setSmallIcon(context.getApplicationInfo().icon).setContentTitle(title).setContentText(body)
             .setStyle(new Notification.BigTextStyle().bigText(body)).setAutoCancel(true);
