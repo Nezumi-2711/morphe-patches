@@ -1,5 +1,6 @@
 package app.template.extension.zalo.settings;
 
+import android.app.Activity;
 import android.app.Dialog;
 import android.app.Notification;
 import android.content.Context;
@@ -52,6 +53,8 @@ import app.template.extension.zalo.labels.LabelTabs;
 import app.template.extension.zalo.labels.LabelsPage;
 import app.template.extension.zalo.labels.LegacyFolders;
 import app.template.extension.zalo.navigation.LiquidGlassNav;
+import app.template.extension.zalo.schedule.ScheduleMessages;
+import app.template.extension.zalo.schedule.SchedulePage;
 import app.template.extension.zalo.shared.Browser;
 import app.template.extension.zalo.shared.ZaloEnv;
 import app.template.extension.zalo.sound.CustomSounds;
@@ -144,6 +147,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_VIDEO_QUALITY = 1L << 44;
     static final long FEATURE_TELEMETRY = 1L << 45;
     static final long FEATURE_TRANSLATE = 1L << 46;
+    static final long FEATURE_SCHEDULE = 1L << 47;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -412,6 +416,13 @@ public final class NezumiSettingsPage {
                 addTranslateRows(list, context, prefs, darkMode, vietnamese);
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.e(Patch.TRANSLATE_MESSAGES_WITH_GOOGLE, "NezumiSettingsPage", "translate rows failed", failure);
+            }
+        }
+        if ((features & FEATURE_SCHEDULE) != 0) {
+            try {
+                addScheduleRows(list, context, prefs, darkMode, vietnamese);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.SCHEDULE_MESSAGES, "NezumiSettingsPage", "schedule rows failed", failure);
             }
         }
         if ((features & FEATURE_VIDEO_QUALITY) != 0) {
@@ -1208,6 +1219,34 @@ public final class NezumiSettingsPage {
         group.addView(language);
         languageItem[0] = language;
         language.setVisibility(on ? View.VISIBLE : View.GONE);
+    }
+
+    /** "Schedule messages" and the list of what is scheduled, reachable while the switch is off too. */
+    private static void addScheduleRows(LinearLayout list, Context context, SharedPreferences prefs,
+            boolean darkMode, boolean vietnamese) {
+        SearchIndex.Entry switchEntry = SearchIndex.of("schedule_messages");
+        LinearLayout group = ZaloUi.linkedRows(list, context, darkMode);
+        View switchRow = SearchIndex.toggleRow(group, context, switchEntry,
+            prefs.getBoolean(NezumiPrefs.SCHEDULE_MESSAGES, true), darkMode,
+            (button, checked) -> ScheduleMessages.setEnabled(context, checked));
+        ZaloUi.setRowNote(ZaloUi.rowTitle(switchRow), switchEntry.title(vietnamese), vietnamese
+            ? "Tin nhắn và tệp: bấm ⋯ trong ô chat. Ảnh và video: giữ nút Gửi sau khi chọn. Máy cần bật và có mạng lúc gửi. Khi tắt, tin đã hẹn được giữ lại"
+            : "Text and files: tap ⋯ in the message bar. Photos and videos: choose them, then hold Send. The phone must be on and online at that time. Turning this off keeps what is scheduled",
+            darkMode);
+        SearchIndex.Entry listEntry = SearchIndex.of("scheduled_list");
+        View listRow = SearchIndex.row(context, listEntry, true, darkMode);
+        TextView label = ZaloUi.rowTitle(listRow);
+        Runnable updateNote = () -> {
+            int count = ScheduleMessages.count(context, null);
+            ZaloUi.setRowNote(label, listEntry.title(vietnamese), vietnamese ? count + " tin" : count + (count == 1 ? " message" : " messages"),
+                darkMode);
+        };
+        updateNote.run();
+        listRow.setOnClickListener(view -> {
+            Activity activity = ZaloEnv.activityOf(context);
+            if (activity != null) SchedulePage.show(activity, null, updateNote);
+        });
+        group.addView(listRow);
     }
 
     /** The Appearance group: navigation, header and appearance rows in one place. */

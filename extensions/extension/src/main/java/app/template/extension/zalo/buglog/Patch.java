@@ -82,7 +82,8 @@ public enum Patch {
     COLLAPSE_CHAT_HEADER_BUTTONS("collapse-chat-header-buttons", "chat.ChatHeaderCollapse"),
     CONVERSATION_NOTES("conversation-notes", "notes."),
     CUSTOM_AUTO_REPLIES("custom-auto-replies", "autoreply."),
-    TRANSLATE_MESSAGES_WITH_GOOGLE("translate-messages-with-google", "translate.");
+    TRANSLATE_MESSAGES_WITH_GOOGLE("translate-messages-with-google", "translate."),
+    SCHEDULE_MESSAGES("schedule-messages", "schedule.");
 
     static final String EXTENSION_PACKAGE = "app.template.extension.zalo.";
 

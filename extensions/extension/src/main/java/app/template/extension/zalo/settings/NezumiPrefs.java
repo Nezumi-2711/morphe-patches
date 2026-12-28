@@ -42,6 +42,10 @@ public final class NezumiPrefs {
     public static final String TRANSLATE_WITH_GOOGLE = "translate_with_google";
     /** Language to translate into, as Zalo names it; unset = the app language. */
     public static final String TRANSLATE_LANGUAGE = "translate_language";
+    /** Offer scheduled sends, and send them when due; default on. */
+    public static final String SCHEDULE_MESSAGES = "schedule_messages";
+    /** The user was asked once to let Zalo run without battery limits. */
+    public static final String SCHEDULE_ASKED = "schedule_asked";
     /** Stop Zalo's usage tracking and Crashlytics; default on, read once per process. */
     public static final String BLOCK_TELEMETRY = "block_telemetry";
     public static final String HIDE_MEDIA_BOX = "hide_media_box";
