@@ -454,9 +454,8 @@ public final class ModernFooter {
 
     /**
      * {@code ChatRow.l1} stores the reaction control's left edge ({@code ff4.a}) as the bubble's right edge less
-     * its width, so on a short received bubble it overflows left over the avatar. For a received row it is
-     * anchored to the bubble's left edge instead ({@code Q}), so it overflows right; a sent row keeps
-     * {@code stock}. Zalo's touch handling reads the same {@code ff4.a}, so it follows.
+     * its width, so on a short received bubble it overflows left over the avatar. A received row stops it at
+     * the bubble's left edge ({@code Q}), so it overflows right there; a sent row keeps {@code stock}. Zalo's touch handling reads the same {@code ff4.a}, so it follows.
      */
     public static int chipLeft(View row, int stock) {
         try {
@@ -464,7 +463,7 @@ public final class ModernFooter {
             if (footerLook(row, r) == null) return stock;
             Object message = r.getMessage.invoke(row);
             if (message == null || flag(r.sent, message)) return stock;
-            return r.left.getInt(row);
+            return Math.max(stock, r.left.getInt(row));
         } catch (Throwable failure) {
             NezumiLog.swallowedOnce(Patch.MODERN_UI, TAG, "chip position failed", failure);
             return stock;
