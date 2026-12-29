@@ -288,6 +288,8 @@ public final class SearchIndex {
         add(97, "translate_language", "translate", "Dịch sang", "Translate into", NezumiSettingsPage.FEATURE_TRANSLATE, Location.CHAT);
         add(98, "schedule_messages", "calendar", "Hẹn giờ gửi tin nhắn", "Schedule messages", NezumiSettingsPage.FEATURE_SCHEDULE, Location.CHAT);
         add(99, "scheduled_list", "clock", "Tin đã hẹn", "Scheduled messages", NezumiSettingsPage.FEATURE_SCHEDULE, Location.CHAT);
+        add(100, "default_reaction", "face_smile", "Biểu tượng cảm xúc mặc định", "Default reaction", NezumiSettingsPage.FEATURE_REACTION, Location.CHAT);
+        add(101, "double_tap_react", "face_smile", "Nhấn đúp để thả cảm xúc", "Double-tap to react", NezumiSettingsPage.FEATURE_MODERN_UI, Location.APPEARANCE);
         add(79, "feed_zalo_video", "video_ads", "Ẩn Zalo Video trong Nhật ký", "Hide Zalo Video in feed", NezumiSettingsPage.FEATURE_FEED_ZALO_VIDEO, Location.FEED);
     }
 

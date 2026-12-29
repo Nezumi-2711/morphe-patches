@@ -9,6 +9,10 @@ public final class NezumiPrefs {
 
     private static final String NAME = "nezumi_settings";
     public static final String REACTION = "unlock_icon_react";
+    /** Emoji code the react button and a double tap send, e.g. {@code /-strong}; empty = Zalo's own default. */
+    public static final String DEFAULT_REACTION = "default_reaction";
+    /** Modern UI: a double tap on a text message sends the default reaction; default on. */
+    public static final String DOUBLE_TAP_REACT = "double_tap_react";
     public static final String HIDE_TYPING = "hide_text_typing";
     public static final String HIDE_READ_RECEIPTS = "hide_read_receipts";
     /** Child of {@link #HIDE_READ_RECEIPTS}: whether the chat toolbar shows the Mark as read button. */

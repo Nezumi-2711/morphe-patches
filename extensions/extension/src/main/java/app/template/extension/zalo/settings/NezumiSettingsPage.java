@@ -12,6 +12,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -39,6 +40,8 @@ import app.template.extension.zalo.buglog.Patch;
 import app.template.extension.zalo.call.CallRecorder;
 import app.template.extension.zalo.call.RecordingFolder;
 import app.template.extension.zalo.chat.ChatOptions;
+import app.template.extension.zalo.chat.DefaultReaction;
+import app.template.extension.zalo.chat.ReactionGridDialog;
 import app.template.extension.zalo.chat.MessageInputLines;
 import app.template.extension.zalo.chat.MuteMentionAll;
 import app.template.extension.zalo.chat.NotificationKeywordFilter;
@@ -354,6 +357,7 @@ public final class NezumiSettingsPage {
         if ((features & FEATURE_REACTION) != 0) {
             SearchIndex.toggleRow(list, context, SearchIndex.of("reaction"), prefs.getBoolean(NezumiPrefs.REACTION, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.REACTION, checked).apply());
+            addDefaultReactionRow(list, context, darkMode, vietnamese);
         }
         if ((features & FEATURE_TYPING) != 0) {
             SearchIndex.toggleRow(list, context, SearchIndex.of("typing"), prefs.getBoolean(NezumiPrefs.HIDE_TYPING, false), darkMode,
@@ -1151,6 +1155,26 @@ public final class NezumiSettingsPage {
         updateNote.run();
     }
 
+    /** The emoji sent by the react button, or by a double tap under Modern UI, which hides the button. */
+    private static void addDefaultReactionRow(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {
+        SearchIndex.Entry entry = SearchIndex.of("default_reaction");
+        String title = entry.title(vietnamese);
+        View item = SearchIndex.row(context, entry, true, darkMode);
+        TextView label = ZaloUi.rowTitle(item);
+        Runnable updateNote = () -> {
+            boolean modern = SearchIndex.isApplied("modern_ui") && NezumiPrefs.modernUi(context);
+            String chosen = DefaultReaction.chosen(context);
+            ZaloUi.setRowNote(label, title, TextUtils.concat(
+                DefaultReaction.picture(chosen.isEmpty() ? DefaultReaction.HEART : chosen, label.getTextSize()),
+                modern ? (vietnamese ? " · Gửi khi nhấn đúp vào tin nhắn" : " · Sent by a double tap on a message")
+                    : (vietnamese ? " · Gửi khi bấm nút dưới tin nhắn" : " · Sent by the button under a message")),
+                ZaloUi.secondaryText(darkMode));
+        };
+        item.setOnClickListener(view -> ReactionGridDialog.show(context, darkMode, vietnamese, title, updateNote));
+        list.addView(item);
+        updateNote.run();
+    }
+
     /** How long Custom auto replies leaves a person alone after this account last wrote to them. */
     private static void addAutoReplyIntervalRow(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {
         SearchIndex.Entry entry = SearchIndex.of("auto_reply_interval");
@@ -1249,13 +1273,20 @@ public final class NezumiSettingsPage {
     private static void addAppearanceRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese,
             long features, SharedPreferences prefs, boolean[] navigationTabsChanged, boolean[] liquidGlassChanged) {
         if ((features & FEATURE_MODERN_UI) != 0) {
-            SearchIndex.toggleRow(list, context, SearchIndex.of("modern_ui"),
+            LinearLayout modernGroup = ZaloUi.linkedRows(list, context, darkMode);
+            View[] doubleTapItem = { null };
+            SearchIndex.toggleRow(modernGroup, context, SearchIndex.of("modern_ui"),
                 NezumiPrefs.modernUi(context), darkMode, (button, checked) -> {
+                if (doubleTapItem[0] != null) ZaloUi.setChildRowVisible(list, doubleTapItem[0], checked, true);
                 // The main screen is recreated when Settings closes; chats pick it up when reopened.
                 if (NezumiPrefs.modernUi(context) == checked) return;
                 prefs.edit().putBoolean(NezumiPrefs.MODERN_UI, checked).apply();
                 liquidGlassChanged[0] = true;
             });
+            doubleTapItem[0] = SearchIndex.toggleRow(modernGroup, context, SearchIndex.of("double_tap_react"),
+                prefs.getBoolean(NezumiPrefs.DOUBLE_TAP_REACT, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.DOUBLE_TAP_REACT, checked).apply());
+            doubleTapItem[0].setVisibility(NezumiPrefs.modernUi(context) ? View.VISIBLE : View.GONE);
         }
         if ((features & (FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Điều hướng" : "Navigation", darkMode);

@@ -17,6 +17,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.util.TypedValue;
@@ -571,9 +572,9 @@ public final class ZaloUi {
      * wraps onto as many lines as it needs: the row keeps its own height as a minimum and grows to fit the
      * text (long notes, large system font sizes), with 10dp above and below so the text never touches its edges.
      */
-    public static void setRowNote(TextView title, String label, String note, int noteColor) {
+    public static void setRowNote(TextView title, String label, CharSequence note, int noteColor) {
         if (title == null) return;
-        SpannableString text = new SpannableString(label + "\n" + note);
+        SpannableString text = new SpannableString(TextUtils.concat(label, "\n", note));
         int start = label.length() + 1;
         text.setSpan(new RelativeSizeSpan(0.8f), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.setSpan(new ForegroundColorSpan(noteColor), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
