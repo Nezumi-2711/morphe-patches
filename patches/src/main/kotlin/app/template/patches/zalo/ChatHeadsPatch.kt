@@ -306,6 +306,8 @@ val chatHeadsPatch = patch(
     description = "Uses Zalo's overlay chat heads instead of native Android bubbles on Android 11 and newer.",
     default = true,
 ) {
+    category("Notifications")
+
     compatibleWith(Compatibility(
         name = "Zalo",
         packageName = "com.zing.zalo",

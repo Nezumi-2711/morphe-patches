@@ -415,6 +415,8 @@ val mediaVaultPatch = patch(
     description = "Experimental. Backs up chat media and files, encrypted, to your own S3 server and shows them again after Zalo deletes them. Requires S3 setup.",
     default = false,
 ) {
+    category("Backup & export")
+
     compatibleWith(Compatibility(
         name = "Zalo",
         packageName = "com.zing.zalo",

@@ -16,6 +16,8 @@ import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.InstallerType
+import app.morphe.patcher.patch.PatchAvailability
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -211,6 +213,16 @@ val replaceGoogleServicesMicroGPatch = patch(
     description = "Uses microG for Google Drive photo backup. Requires microG 7 or newer.",
     default = true,
 ) {
+    category("Backup & export")
+
+    // A root mount keeps Zalo's own signature, so Google's services work there without microG.
+    availability { installer, _ ->
+        when (installer) {
+            InstallerType.MOUNT -> PatchAvailability.UNAVAILABLE
+            InstallerType.STANDARD, InstallerType.SHIZUKU -> PatchAvailability.REQUIRED
+        }
+    }
+
     compatibleWith(driveCompatibility)
     dependsOn(nativeSignaturePatch)
     dependsOn(driveMicroGManifest, browserQueriesPatch)

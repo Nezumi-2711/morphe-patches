@@ -56,6 +56,8 @@ val modernUiPatch = patch(
     // Off by default until it has had more testing on devices.
     default = false,
 ) {
+    category("Appearance")
+
     compatibleWith(Compatibility(
         name = "Zalo",
         packageName = "com.zing.zalo",

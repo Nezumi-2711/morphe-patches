@@ -68,6 +68,8 @@ val hideMeTabPromotionsPatch = patch(
         "switch in Nezumi's Settings.",
     default = true,
 ) {
+    category("Ads & clutter")
+
     compatibleWith(Compatibility(
         name = "Zalo",
         packageName = "com.zing.zalo",

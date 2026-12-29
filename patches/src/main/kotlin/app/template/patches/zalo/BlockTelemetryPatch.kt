@@ -65,6 +65,8 @@ val blockTelemetryPatch = patch(
         "Always removes the two advertising ID permissions.",
     default = true,
 ) {
+    category("Privacy & security")
+
     compatibleWith(Compatibility(
         name = "Zalo",
         packageName = "com.zing.zalo",

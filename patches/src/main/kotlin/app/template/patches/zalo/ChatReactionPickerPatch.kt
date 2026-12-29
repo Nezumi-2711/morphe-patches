@@ -79,6 +79,8 @@ val chatReactionPickerPatch = patch(
     description = "Enables the chat reaction picker without the matching subscription package, and lets you choose the default reaction.",
     default = true,
 ) {
+    category("Chat")
+
     compatibleWith(Compatibility(
         name = "Zalo",
         packageName = "com.zing.zalo",
