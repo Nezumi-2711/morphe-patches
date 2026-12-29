@@ -35,7 +35,6 @@ final class ScheduleTimeDialog {
     private final boolean vi;
     /** The sheet's content. */
     final LinearLayout box;
-    final FrameLayout wheels;
     private final Calendar today = Calendar.getInstance();
     private final NumberPicker day;
     private final NumberPicker hour;
@@ -76,7 +75,7 @@ final class ScheduleTimeDialog {
         day.setValue(ahead);
         hour.setValue(time.get(Calendar.HOUR_OF_DAY));
         minute.setValue(time.get(Calendar.MINUTE));
-        wheels = new FrameLayout(context);
+        FrameLayout wheels = new FrameLayout(context);
         View band = new View(context);
         band.setBackground(rounded(dark ? 0xFF34363A : 0xFFEAEDF0, 0));
         wheels.addView(band, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(44), Gravity.CENTER));

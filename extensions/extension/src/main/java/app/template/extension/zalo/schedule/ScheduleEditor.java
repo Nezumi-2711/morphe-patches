@@ -92,7 +92,7 @@ final class ScheduleEditor {
             draft.styles = edited.text().styles;
         }
         page = ZaloUi.page(activity, edited != null ? (vi ? "Sửa tin đã hẹn" : "Edit scheduled message")
-            : vi ? "Hẹn giờ gửi" : "Schedule a message", dark);
+            : title(vi), dark);
         ZaloUi.setPageSubtitle(page, ScheduleLabels.chat(uid, vi));
         View list = page.findViewById(android.R.id.content).findViewWithTag("nezumi-list");
         View scroll = (View) list.getParent();
@@ -102,16 +102,8 @@ final class ScheduleEditor {
         LinearLayout body = new LinearLayout(activity);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setBackgroundColor(ZaloUi.surface(activity, dark));
-        edit = new EditText(activity);
-        edit.setBackground(null);
-        edit.setTextColor(ZaloUi.primaryText(activity, dark));
-        edit.setHintTextColor(ZaloUi.secondaryText(dark));
-        edit.setHint(vi ? "Nhập tin nhắn" : "Write a message");
-        edit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        edit.setGravity(Gravity.TOP | Gravity.START);
-        edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        edit = field(activity, dark, vi);
         int pad = ZaloUi.px(activity, 16);
-        edit.setPadding(pad, pad, pad, pad);
         body.addView(edit, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         // Text first, then the editor, then its styles, as in the note editor.
         edit.setText(draft.text);
@@ -125,38 +117,20 @@ final class ScheduleEditor {
         body.addView(filesScroll, matchWrap());
 
         FrameLayout bar = new FrameLayout(activity);
-        FrameLayout placeholder = new FrameLayout(activity);
-        bar.addView(placeholder, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
-        RichTextEditor editor = RichTextToolbar.attach(bar, placeholder, edit);
+        RichTextEditor editor = attachTools(bar, edit);
         if (editor != null && draft.styles != null) editor.applyRuns(RichTextParser.parse(draft.styles, draft.text));
 
-        View line = new View(activity);
-        line.setBackgroundColor(ZaloUi.divider(activity, dark));
-        body.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
-        View ownLine = bar.findViewWithTag(RichTextToolbar.TOP_LINE_TAG);
-        if (ownLine != null) ownLine.setVisibility(View.GONE);
-        LinearLayout actions = new LinearLayout(activity);
-        actions.setGravity(Gravity.CENTER_VERTICAL);
-        actions.setMinimumHeight(ZaloUi.px(activity, 56));
+        View attach = null;
         if (edited == null) {
-            View attach = iconButton("attach", 48, 24, vi ? "Đính kèm tệp" : "Attach files");
+            attach = iconButton(activity, dark, "attach", 48, 24, vi ? "Đính kèm tệp" : "Attach files");
             attach.setOnClickListener(view -> DocumentPicker.openMany(activity, "*/*", uri -> {
                 if (!draft.files.contains(uri)) draft.files.add(uri);
                 showFiles();
             }));
-            actions.addView(attach);
-            View split = new View(activity);
-            split.setBackgroundColor(ZaloUi.divider(activity, dark));
-            actions.addView(split, new LinearLayout.LayoutParams(1, ZaloUi.px(activity, 28)));
         }
-        actions.addView(bar, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView confirm = ZaloUi.button(activity, edited != null ? (vi ? "Lưu" : "Save") : vi ? "Chọn giờ" : "Choose time", true, dark);
+        TextView confirm = ZaloUi.button(activity, edited != null ? (vi ? "Lưu" : "Save") : chooseTime(vi), true, dark);
         confirm.setOnClickListener(view -> confirm());
-        LinearLayout.LayoutParams confirmParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT);
-        confirmParams.setMargins(ZaloUi.px(activity, 8), 0, ZaloUi.px(activity, 12), 0);
-        actions.addView(confirm, confirmParams);
-        body.addView(actions, matchWrap());
+        addBar(body, dark, attach, bar, confirm);
         screen.addView(body, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
         // The keyboard and the navigation bar shrink the page from below.
         screen.setOnApplyWindowInsetsListener((view, insets) -> {
@@ -189,7 +163,7 @@ final class ScheduleEditor {
             outline.setCornerRadius(ZaloUi.px(activity, 10));
             outline.setStroke(ZaloUi.px(activity, 1), ZaloUi.divider(activity, dark));
             chip.setBackground(outline);
-            chip.addView(iconButton("file", 40, 20, null));
+            chip.addView(iconButton(activity, dark, "file", 40, 20, null));
             TextView label = ZaloUi.text(activity, name, dark);
             label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             label.setSingleLine(true);
@@ -197,7 +171,7 @@ final class ScheduleEditor {
             label.setEllipsize(TextUtils.TruncateAt.MIDDLE);
             label.setMaxWidth(ZaloUi.px(activity, 170));
             chip.addView(label);
-            View remove = iconButton("close", 40, 18, (vi ? "Bỏ " : "Remove ") + name);
+            View remove = iconButton(activity, dark, "close", 40, 18, (vi ? "Bỏ " : "Remove ") + name);
             remove.setOnClickListener(view -> {
                 draft.files.remove(uri);
                 showFiles();
@@ -208,19 +182,6 @@ final class ScheduleEditor {
             params.rightMargin = ZaloUi.px(activity, 8);
             files.addView(chip, params);
         }
-    }
-
-    /** A grey icon of {@code iconDp} in a square of {@code sizeDp}; no {@code description}: decoration. */
-    private View iconButton(String icon, int sizeDp, int iconDp, String description) {
-        ImageView button = new ImageView(activity);
-        button.setImageDrawable(ZaloUi.icon(activity, icon, dark));
-        button.setImageTintList(ColorStateList.valueOf(ZaloUi.secondaryText(dark)));
-        int pad = ZaloUi.px(activity, (sizeDp - iconDp) / 2f);
-        button.setPadding(pad, pad, pad, pad);
-        button.setContentDescription(description);
-        if (description == null) button.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        button.setLayoutParams(new LinearLayout.LayoutParams(ZaloUi.px(activity, sizeDp), ZaloUi.px(activity, sizeDp)));
-        return button;
     }
 
     private void readText() {
@@ -303,8 +264,7 @@ final class ScheduleEditor {
             try {
                 copies.run();
                 ScheduleMessages.commit(context, message);
-                ScheduleMessages.toast(context, (vi ? "Đã hẹn gửi lúc " : "Scheduled for ")
-                    + ScheduleLabels.time(context, message.at, vi));
+                ScheduleMessages.toast(context, scheduledFor(context, message.at, vi));
                 activity.runOnUiThread(() -> {
                     if (!activity.isFinishing()) SchedulePermissions.askOnce(activity);
                 });
@@ -316,6 +276,80 @@ final class ScheduleEditor {
                 ScheduleMessages.toast(context, (vi ? "Chưa hẹn giờ và chưa gửi: " : "Not scheduled and not sent: ") + why);
             }
         }, "nezumi-schedule-copy").start();
+    }
+
+    // ---- shared with What's new ----
+
+    static String title(boolean vi) {
+        return vi ? "Hẹn giờ gửi" : "Schedule a message";
+    }
+
+    static String chooseTime(boolean vi) {
+        return vi ? "Chọn giờ" : "Choose time";
+    }
+
+    static String scheduledFor(Context context, long at, boolean vi) {
+        return (vi ? "Đã hẹn gửi lúc " : "Scheduled for ") + ScheduleLabels.time(context, at, vi);
+    }
+
+    static EditText field(Context context, boolean dark, boolean vi) {
+        EditText edit = new EditText(context);
+        edit.setBackground(null);
+        edit.setTextColor(ZaloUi.primaryText(context, dark));
+        edit.setHintTextColor(ZaloUi.secondaryText(dark));
+        edit.setHint(vi ? "Nhập tin nhắn" : "Write a message");
+        edit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        edit.setGravity(Gravity.TOP | Gravity.START);
+        edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        int pad = ZaloUi.px(context, 16);
+        edit.setPadding(pad, pad, pad, pad);
+        return edit;
+    }
+
+    /** Fills {@code bar} with the formatting buttons for {@code edit}. Null when they could not be set up. */
+    static RichTextEditor attachTools(FrameLayout bar, EditText edit) {
+        FrameLayout placeholder = new FrameLayout(bar.getContext());
+        bar.addView(placeholder, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
+        RichTextEditor editor = RichTextToolbar.attach(bar, placeholder, edit);
+        View ownLine = bar.findViewWithTag(RichTextToolbar.TOP_LINE_TAG);
+        if (ownLine != null) ownLine.setVisibility(View.GONE);
+        return editor;
+    }
+
+    /** Ends {@code body} with the one bar of the page; {@code attach} may be null. */
+    static void addBar(LinearLayout body, boolean dark, View attach, View tools, View confirm) {
+        Context context = body.getContext();
+        View line = new View(context);
+        line.setBackgroundColor(ZaloUi.divider(context, dark));
+        body.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        LinearLayout actions = new LinearLayout(context);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        actions.setMinimumHeight(ZaloUi.px(context, 56));
+        if (attach != null) {
+            actions.addView(attach);
+            View split = new View(context);
+            split.setBackgroundColor(ZaloUi.divider(context, dark));
+            actions.addView(split, new LinearLayout.LayoutParams(1, ZaloUi.px(context, 28)));
+        }
+        actions.addView(tools, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        LinearLayout.LayoutParams confirmParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT);
+        confirmParams.setMargins(ZaloUi.px(context, 8), 0, ZaloUi.px(context, 12), 0);
+        actions.addView(confirm, confirmParams);
+        body.addView(actions, matchWrap());
+    }
+
+    /** A grey icon of {@code iconDp} in a square of {@code sizeDp}; no {@code description}: decoration. */
+    static View iconButton(Context context, boolean dark, String icon, int sizeDp, int iconDp, String description) {
+        ImageView button = new ImageView(context);
+        button.setImageDrawable(ZaloUi.icon(context, icon, dark));
+        button.setImageTintList(ColorStateList.valueOf(ZaloUi.secondaryText(dark)));
+        int pad = ZaloUi.px(context, (sizeDp - iconDp) / 2f);
+        button.setPadding(pad, pad, pad, pad);
+        button.setContentDescription(description);
+        if (description == null) button.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        button.setLayoutParams(new LinearLayout.LayoutParams(ZaloUi.px(context, sizeDp), ZaloUi.px(context, sizeDp)));
+        return button;
     }
 
     private static LinearLayout.LayoutParams matchWrap() {

@@ -39,6 +39,10 @@ public final class ScheduleHooks {
 
     // ---- more menu ----
 
+    static String itemName(boolean vi) {
+        return vi ? "Hẹn giờ gửi" : "Schedule message";
+    }
+
     /** End of {@code m64.e(kind, ...)}, the items of the composer's more menu. Not for official accounts. */
     public static void addItem(ArrayList<Object> items, Object kind) {
         try {
@@ -46,7 +50,7 @@ public final class ScheduleHooks {
             if (context == null || items == null || items.isEmpty() || "OA".equals(String.valueOf(kind))) return;
             int icon = context.getResources().getIdentifier("nezumi_ic_menu_schedule", "drawable", context.getPackageName());
             items.add(0, Class.forName("n34").getConstructor(int.class, int.class, String.class, String.class)
-                .newInstance(ITEM_ID, icon, ScheduleMessages.vi(context) ? "Hẹn giờ gửi" : "Schedule message", ""));
+                .newInstance(ITEM_ID, icon, itemName(ScheduleMessages.vi(context)), ""));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(Patch.SCHEDULE_MESSAGES, TAG, "more menu item not added", failure);
         }
