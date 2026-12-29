@@ -269,4 +269,8 @@ public final class Hits {
     public static void scheduleMessages() {
         NezumiLog.hit(Patch.SCHEDULE_MESSAGES);
     }
+
+    public static void installApkFilesFromChats() {
+        NezumiLog.hit(Patch.INSTALL_APK_FILES_FROM_CHATS);
+    }
 }
