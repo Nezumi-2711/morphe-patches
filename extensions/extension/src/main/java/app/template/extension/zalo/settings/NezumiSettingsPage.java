@@ -1275,14 +1275,20 @@ public final class NezumiSettingsPage {
         if ((features & FEATURE_MODERN_UI) != 0) {
             LinearLayout modernGroup = ZaloUi.linkedRows(list, context, darkMode);
             View[] doubleTapItem = { null };
+            View[] headerAvatarItem = { null };
             SearchIndex.toggleRow(modernGroup, context, SearchIndex.of("modern_ui"),
                 NezumiPrefs.modernUi(context), darkMode, (button, checked) -> {
+                if (headerAvatarItem[0] != null) ZaloUi.setChildRowVisible(list, headerAvatarItem[0], checked, true);
                 if (doubleTapItem[0] != null) ZaloUi.setChildRowVisible(list, doubleTapItem[0], checked, true);
                 // The main screen is recreated when Settings closes; chats pick it up when reopened.
                 if (NezumiPrefs.modernUi(context) == checked) return;
                 prefs.edit().putBoolean(NezumiPrefs.MODERN_UI, checked).apply();
                 liquidGlassChanged[0] = true;
             });
+            headerAvatarItem[0] = SearchIndex.toggleRow(modernGroup, context, SearchIndex.of("show_header_avatar"),
+                prefs.getBoolean(NezumiPrefs.SHOW_HEADER_AVATAR, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.SHOW_HEADER_AVATAR, checked).apply());
+            headerAvatarItem[0].setVisibility(NezumiPrefs.modernUi(context) ? View.VISIBLE : View.GONE);
             doubleTapItem[0] = SearchIndex.toggleRow(modernGroup, context, SearchIndex.of("double_tap_react"),
                 prefs.getBoolean(NezumiPrefs.DOUBLE_TAP_REACT, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.DOUBLE_TAP_REACT, checked).apply());

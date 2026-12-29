@@ -98,6 +98,8 @@ public final class NezumiPrefs {
      * and the chat header, bubbles, footer and composer. Read through {@link #modernUi}.
      */
     public static final String MODERN_UI = "modern_ui";
+    /** Child of {@link #MODERN_UI}: whether the chat header shows the avatar of the contact or group; default on. */
+    public static final String SHOW_HEADER_AVATAR = "show_header_avatar";
     private static final String LEGACY_MODERN_UI_HEADER = "modern_ui_header";
     private static final String LEGACY_MODERN_UI_CHAT = "modern_ui_chat";
     /*
