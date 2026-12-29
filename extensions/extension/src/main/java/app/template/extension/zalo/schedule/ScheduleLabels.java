@@ -8,8 +8,8 @@ import java.util.Date;
 
 import app.template.extension.zalo.lock.ChatLock;
 
-/** Words for scheduled messages. */
-final class ScheduleLabels {
+/** Words for scheduled messages, and dates for other lists. */
+public final class ScheduleLabels {
     private ScheduleLabels() { }
 
     /** Monday first; the values are {@code Calendar.DAY_OF_WEEK}. */
@@ -23,7 +23,7 @@ final class ScheduleLabels {
     }
 
     /** "Hôm nay", "T4, 30/12". */
-    static String date(long at, boolean vi) {
+    public static String date(long at, boolean vi) {
         String date = dateInText(at, vi);
         return Character.toUpperCase(date.charAt(0)) + date.substring(1);
     }
@@ -47,12 +47,12 @@ final class ScheduleLabels {
             24L * 60 * 60 * 1000);
     }
 
-    static String clock(Context context, long at) {
+    public static String clock(Context context, long at) {
         return DateFormat.getTimeFormat(context).format(new Date(at));
     }
 
     /** "18:30 hôm nay". */
-    static String time(Context context, long at, boolean vi) {
+    public static String time(Context context, long at, boolean vi) {
         return clock(context, at) + " " + dateInText(at, vi);
     }
 
