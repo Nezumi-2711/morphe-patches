@@ -83,3 +83,5 @@ nezumi_ic_wifi_off.xml
 nezumi_ic_translate.xml
 nezumi_ic_attach.xml
 nezumi_ic_close.xml
+nezumi_ic_menu_schedule.xml
+nezumi_ic_menu_schedule_fill.xml

@@ -44,9 +44,9 @@ public final class ScheduleHooks {
         try {
             Context context = enabledContext();
             if (context == null || items == null || items.isEmpty() || "OA".equals(String.valueOf(kind))) return;
-            int icon = context.getResources().getIdentifier("icn_toolbar_more_reminder", "drawable", context.getPackageName());
+            int icon = context.getResources().getIdentifier("nezumi_ic_menu_schedule", "drawable", context.getPackageName());
             items.add(0, Class.forName("n34").getConstructor(int.class, int.class, String.class, String.class)
-                .newInstance(ITEM_ID, icon, ScheduleMessages.vi(context) ? "Hẹn giờ gửi" : "Schedule", ""));
+                .newInstance(ITEM_ID, icon, ScheduleMessages.vi(context) ? "Hẹn giờ gửi" : "Schedule message", ""));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             NezumiLog.swallowedOnce(Patch.SCHEDULE_MESSAGES, TAG, "more menu item not added", failure);
         }

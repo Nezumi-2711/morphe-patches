@@ -93,8 +93,8 @@ final class WhatsNew {
             "Hẹn giờ gửi", "Scheduled messages",
             "Hẹn gửi tin nhắn, tệp, ảnh và video, một lần hoặc lặp lại, kể cả khi đã đóng Zalo.",
             "Send messages, files, photos and videos at a time you choose, once or repeating, even with Zalo closed.",
-            "Bấm ⋯ trong ô chat để hẹn tin nhắn và tệp. Với ảnh và video, giữ nút Gửi.",
-            "Tap ⋯ in the message bar for messages and files. For photos and videos, hold Send."));
+            "Tin nhắn và tệp: bấm ⋯ rồi chọn Hẹn giờ gửi. Ảnh và video: giữ nút Gửi.",
+            "Text and files: tap ⋯, then Schedule message. Photos and videos: hold Send."));
         add(new Entry("translate_with_google", "translate", "translate_with_google", TranslateTour::new,
             "Dịch tin nhắn", "Message translation",
             "Dịch tin nhắn ngay trong chat bằng Google, sang 22 ngôn ngữ. Tin được dịch sẽ gửi tới Google.",
