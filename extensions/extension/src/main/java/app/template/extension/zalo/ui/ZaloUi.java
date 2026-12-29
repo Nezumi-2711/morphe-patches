@@ -767,7 +767,7 @@ public final class ZaloUi {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(context, 20), dp(context, 22), dp(context, 20), dp(context, 16));
         GradientDrawable background = new GradientDrawable();
-        background.setColor(darkMode ? sectionColor(context, true) : 0xFFFFFFFF);
+        background.setColor(dialogColor(context, darkMode));
         background.setCornerRadius(dp(context, 12));
         box.setBackground(background);
         TextView heading = label(context, title, darkMode);
@@ -859,9 +859,9 @@ public final class ZaloUi {
             : pill(context, value, darkMode ? 0xFF34363A : 0xFFEAEDF0, textColor(context, darkMode), darkMode);
     }
 
-    /** Background of {@link #confirm}'s box. */
+    /** Background of dialogs and sheets. Lighter than the page in dark mode, where that can be black. */
     public static int dialogColor(Context context, boolean darkMode) {
-        return darkMode ? sectionColor(context, true) : 0xFFFFFFFF;
+        return darkMode ? 0xFF222427 : 0xFFFFFFFF;
     }
 
     public static int surface(Context context, boolean darkMode) {

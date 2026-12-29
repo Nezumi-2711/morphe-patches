@@ -324,9 +324,8 @@ public final class ZaloForm {
         return sheet;
     }
 
-    /** Lighter than the page in dark mode, where that can be black. */
     public static int sheetColor(Context context, boolean dark) {
-        return dark ? 0xFF222427 : ZaloUi.dialogColor(context, false);
+        return ZaloUi.dialogColor(context, dark);
     }
 
     /** Shows a {@link #sheet} at the bottom of the screen, scrolling when it is higher than that. */
