@@ -122,12 +122,13 @@ final class FloatingHeader {
 
     // ==================== on and off ====================
 
-    void show(ModernChat.Look newLook) {
+    /** {@code themed}: the chat has a background of its own. The fade over it is dark, for white status bar icons. */
+    void show(ModernChat.Look newLook, boolean themed) {
         look = newLook;
-        String wanted = look.dark + "/" + look.headerSurface + "/" + look.headerTitle;
+        String wanted = themed + "/" + look.dark + "/" + look.headerSurface + "/" + look.headerTitle;
         if (!wanted.equals(madeFor)) {
             removeBlocks();
-            addBlocks();
+            addBlocks(themed);
             madeFor = wanted;
         }
         // Above the blocks, which are raised for their shadow; the bar itself casts none.
@@ -175,12 +176,13 @@ final class FloatingHeader {
         if (menu != null) menu.dismiss();
     }
 
-    private void addBlocks() {
+    private void addBlocks(boolean themed) {
         Context context = bar.getContext();
         scrim = new View(context);
         int surface = look.headerSurface & 0x00FFFFFF;
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[] { 0xFF000000 | surface, 0xBC000000 | surface, surface }));
+            themed ? new int[] { 0x99000000, 0x4D000000, 0 }
+                : new int[] { 0xFF000000 | surface, 0xBC000000 | surface, surface }));
         // Sized by sync(): a plain View that matches a wrapping parent would stretch it over the whole screen.
         holder.addView(scrim, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, bar.getHeight()));
         back = block(1, BLOCK_DP, Gravity.BOTTOM | Gravity.LEFT, EDGE_DP, 0);

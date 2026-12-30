@@ -35,12 +35,12 @@ import app.template.extension.zalo.ui.ZaloUi;
  * View online status privately and Custom accent color address) are only recoloured, and the avatar is one
  * more child of the bar placed in front of Zalo's middle container. Nothing is detached or replaced.
  *
- * <p>{@link #apply} is called at the end of {@code ChatView.Ub()} on its normal path, after Zalo and Custom
- * accent color have styled the bar, and again whenever Ub runs. A conversation with a Zalo chat theme (gradient
- * header, white title) is left to Zalo: the header is released instead. Zalo writes the title white and the
- * subtitle white at moments of its own (the subtitle colour setter, typing chips ending), so while the header is
- * active a pre-draw check puts the colours back; buttons are tinted on each layout pass. The header lets go by
- * itself when something else replaces its background (Ub's post-feed or grey paths).
+ * <p>{@link #apply} is called at the end of {@code ChatView.Ub()} on its normal path, after Zalo and Custom accent
+ * color have styled the bar, and again whenever Ub runs. A conversation with a Zalo chat theme (its own background,
+ * gradient header, white title) gets the same header. Zalo writes the title and subtitle white at moments of its
+ * own (the subtitle colour setter, typing chips ending), so while the header is active a pre-draw check puts the
+ * colours back; buttons are tinted on each layout pass. The header lets go by itself when something else replaces
+ * its background (Ub's post-feed or grey paths).
  *
  * <p>With "Floating chat header" on, the bar has no background of its own and {@link FloatingHeader} puts three
  * blocks behind its parts; colours and avatar work the same.
@@ -70,7 +70,8 @@ public final class ModernChatHeader {
      * End of {@code ChatView.Ub()} (its normal path). {@code bar} is the ZdsActionBar, {@code themed} is
      * {@code ChatView.z3} and {@code theme} {@code ChatView.A3} (the conversation's Zalo chat theme, or null).
      * {@code chatView} is the screen itself.
-     * Returns true when a Light-theme modern header is shown: the patch then asks for dark status bar icons.
+     * Returns true when a Light-theme modern header is shown: the patch then asks for dark status bar icons. Over a
+     * chat theme's background (floating header) they stay white, as Zalo has them.
      */
     public static boolean apply(View bar, boolean themed, Object theme, String conversationId,
             Object chatView) {
@@ -81,7 +82,7 @@ public final class ModernChatHeader {
             synchronized (HEADERS) {
                 header = HEADERS.get(bar);
             }
-            if (!look.enabled || ChatStyle.headerYieldsToTheme(themed, theme != null)) {
+            if (!look.enabled) {
                 if (header != null) header.release();
                 return false;
             }
@@ -91,8 +92,9 @@ public final class ModernChatHeader {
                     HEADERS.put(bar, header);
                 }
             }
-            header.activate(look, conversationId, chatView);
-            return !look.dark;
+            boolean ownBackground = themed && theme != null;
+            header.activate(look, conversationId, chatView, ownBackground);
+            return !look.dark && !(ownBackground && header.floating != null);
         } catch (Throwable failure) {
             NezumiLog.swallowedOnce(Patch.MODERN_UI, TAG, "chat header failed, keeping Zalo's header", failure);
             return false;
@@ -181,7 +183,7 @@ public final class ModernChatHeader {
             previewId = id("landing_page_black_background");
         }
 
-        void activate(ModernChat.Look look, String conversationId, Object chatView) {
+        void activate(ModernChat.Look look, String conversationId, Object chatView, boolean themed) {
             this.look = look;
             this.conversation = conversationId;
             showAvatar = NezumiPrefs.bool(bar.getContext(), NezumiPrefs.SHOW_HEADER_AVATAR, true);
@@ -190,7 +192,7 @@ public final class ModernChatHeader {
                 active = true;
             }
             // A fresh drawable each time: Ub has just replaced the background with Zalo's own.
-            showFloating(chatView);
+            showFloating(chatView, themed);
             background = floating != null ? new ColorDrawable(0) : flatBackground(look);
             bar.setBackground(background);
             bar.setElevation(0f);
@@ -207,7 +209,7 @@ public final class ModernChatHeader {
             if (floating != null) floating.sync();
         }
 
-        private void showFloating(Object chatView) {
+        private void showFloating(Object chatView, boolean themed) {
             FloatingHeader wanted = null;
             if (NezumiPrefs.bool(bar.getContext(), NezumiPrefs.FLOATING_CHAT_HEADER, true)) {
                 wanted = floating != null ? floating : FloatingHeader.of(bar, chatView);
@@ -219,7 +221,7 @@ public final class ModernChatHeader {
             lowerHolder();
             floating = wanted;
             try {
-                floating.show(look);
+                floating.show(look, themed);
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.e(Patch.MODERN_UI, TAG, "floating header failed, keeping the flat one", failure);
                 hideFloating();
@@ -235,7 +237,7 @@ public final class ModernChatHeader {
             if (avatar != null) bar.removeView(avatar);
         }
 
-        /** Zalo (a chat theme, or Ub's other paths) owns the header again. */
+        /** Zalo (Modern UI off, or Ub's other paths) owns the header again. */
         void release() {
             if (!active) return;
             active = false;
