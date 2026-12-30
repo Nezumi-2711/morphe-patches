@@ -158,6 +158,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_CHAT_TIPS = 1L << 53;
     static final long FEATURE_KEYBOARD_ON_SCROLL = 1L << 54;
     static final long FEATURE_BACKGROUND_TRACKERS = 1L << 55;
+    static final long FEATURE_COMPACT_MINI_CHAT = 1L << 56;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -424,6 +425,15 @@ public final class NezumiSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(keyboardRow), keyboardEntry.title(vietnamese), vietnamese
                 ? "Khi kéo về tin nhắn cũ hơn. Nội dung đang soạn được giữ nguyên"
                 : "When you drag towards older messages. Your unsent text stays", darkMode);
+        }
+        if ((features & FEATURE_COMPACT_MINI_CHAT) != 0) {
+            SearchIndex.Entry miniChatEntry = SearchIndex.of("compact_mini_chat");
+            View miniChatRow = SearchIndex.toggleRow(list, context, miniChatEntry,
+                prefs.getBoolean(NezumiPrefs.COMPACT_MINI_CHAT, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.COMPACT_MINI_CHAT, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(miniChatRow), miniChatEntry.title(vietnamese), vietnamese
+                ? "Khung chat bong bóng nhỏ hơn, bo tròn bốn góc. Chỉ khi màn hình dọc"
+                : "A smaller chat heads window with rounded corners. Portrait only", darkMode);
         }
         if ((features & FEATURE_RICH_TEXT) != 0) {
             SearchIndex.Entry richTextEntry = SearchIndex.of("rich_text");

@@ -234,6 +234,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_KEYBOARD_ON_SCROLL);
     }
 
+    public static void attachCompactMiniChat(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_COMPACT_MINI_CHAT);
+    }
+
     public static void attachZVault(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ZVAULT);
     }
@@ -301,6 +305,7 @@ public final class NezumiSettings {
             case "attachHideFriendSuggestions": return NezumiSettingsPage.FEATURE_FRIEND_SUGGESTIONS;
             case "attachHideChatTips": return NezumiSettingsPage.FEATURE_CHAT_TIPS;
             case "attachHideKeyboardOnScroll": return NezumiSettingsPage.FEATURE_KEYBOARD_ON_SCROLL;
+            case "attachCompactMiniChat": return NezumiSettingsPage.FEATURE_COMPACT_MINI_CHAT;
             case "attachZVault": return NezumiSettingsPage.FEATURE_ZVAULT;
             default: return 0;
         }

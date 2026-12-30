@@ -25,7 +25,7 @@ public enum Patch {
     BUG_LOG("bug-log", "buglog."),
     BYPASS_CONVERSATION_PROTECTION("bypass-conversation-protection", "chat.ChatOptions#isConversationProtectionBypassed"),
     CALL_RECORDING("call-recording", "call."),
-    CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES("chat-heads-instead-of-android-bubbles", "chat.ChatHeadAction", "chat.MiniChatTheme", "chat.MiniChatKeyboard"),
+    CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES("chat-heads-instead-of-android-bubbles", "chat.ChatHeadAction", "chat.MiniChatTheme", "chat.MiniChatKeyboard", "chat.CompactMiniChat"),
     CHAT_REACTION_PICKER("chat-reaction-picker", "chat.ChatOptions#isReactionEnabled", "chat.DefaultReaction", "chat.ReactionChatRow",
         "chat.ReactionGridDialog"),
     CLONE_PACKAGE("clone-package"),
