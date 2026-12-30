@@ -191,9 +191,7 @@ final class FloatingHeader {
         moreIcon.setScaleType(ImageView.ScaleType.CENTER);
         more.addView(moreIcon, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         moreDot = HeaderMenu.redDot(context);
-        FrameLayout.LayoutParams dot = new FrameLayout.LayoutParams(dp(RED_DOT_DP), dp(RED_DOT_DP), Gravity.TOP | Gravity.RIGHT);
-        dot.topMargin = dot.rightMargin = dp(RED_DOT_DP + 1);
-        more.addView(moreDot, dot);
+        more.addView(moreDot, redDotParams(context));
         more.setOnClickListener(view -> onMore());
         more.setOnTouchListener((view, event) -> press(event, view, null));
         moreShows = null;
@@ -206,6 +204,13 @@ final class FloatingHeader {
         params.setMargins(dp(leftDp), 0, dp(rightDp), dp(BLOCK_BOTTOM_DP));
         holder.addView(block, index, params);
         return block;
+    }
+
+    static FrameLayout.LayoutParams redDotParams(Context context) {
+        int size = ZaloUi.px(context, RED_DOT_DP);
+        FrameLayout.LayoutParams dot = new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.RIGHT);
+        dot.topMargin = dot.rightMargin = ZaloUi.px(context, RED_DOT_DP + 1);
+        return dot;
     }
 
     private void removeBlocks() {
@@ -362,7 +367,8 @@ final class FloatingHeader {
         more.setScaleY(1f);
         more.getLocationInWindow(location);
         Rect origin = new Rect(location[0], location[1], location[0] + more.getWidth(), location[1] + more.getHeight());
-        menu = new HeaderMenu((ViewGroup) window, HeaderSurface.create(bar.getContext(), look, frame, list, true),
+        menu = new HeaderMenu((ViewGroup) window, HeaderSurface.create(bar.getContext(), look, frame, list, false),
+            HeaderSurface.create(bar.getContext(), look, frame, list, true),
             look, items, dotsIcon(), origin, () -> {
                 menu = null;
                 if (more != null) more.setVisibility(View.VISIBLE);

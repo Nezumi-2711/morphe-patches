@@ -32,6 +32,9 @@ import app.template.extension.zalo.ui.ZaloUi;
  * The menu of the floating chat header. It covers the window while open and holds one panel, which grows out of
  * the "more" button like a drop of water: width and height follow two springs that are slightly out of step, and
  * the rows drop in one after the other. Closing runs the same springs back to the button.
+ *
+ * <p>The panel is made of the button's glass, and the menu's own glass fades in over it as it grows: the panel
+ * starts and ends looking exactly like the button it replaces.
  */
 final class HeaderMenu extends FrameLayout {
     /** One entry: a header button of Zalo or of another patch, clicked on the user's behalf. */
@@ -56,6 +59,8 @@ final class HeaderMenu extends FrameLayout {
     private static final float ROW_DELAY_S = 0.035f;
     /** The part of an overshoot that is shown, so the panel's edge does not swing far past the last row. */
     private static final float OVERSHOOT = 0.6f;
+    /** The part of the growth over which the menu's glass takes over from the button's. */
+    private static final float GLASS_FADE = 0.4f;
     private static final int ROW_DP = 48;
     private static final int PADDING_DP = 6;
     private static final int RADIUS_DP = 22;
@@ -64,8 +69,10 @@ final class HeaderMenu extends FrameLayout {
     private static final int MIN_SIZE_DP = 34;
 
     private final LiquidGlassView panel;
+    private final LiquidGlassView glass;
     private final LinearLayout rows;
     private final ImageView dots;
+    private final View dot;
     private final Rect origin;
     private final Runnable onClosed;
     private final int panelWidth;
@@ -79,11 +86,12 @@ final class HeaderMenu extends FrameLayout {
     private long last;
     private Object backCallback;
 
-    /** {@code origin} is the "more" button's place in {@code root}. */
-    HeaderMenu(ViewGroup root, LiquidGlassView panel, ModernChat.Look look, List<Item> items, Drawable dotsIcon,
+    /** {@code panel} has the button's glass, {@code glass} the menu's; {@code origin} is the button's place in {@code root}. */
+    HeaderMenu(ViewGroup root, LiquidGlassView panel, LiquidGlassView glass, ModernChat.Look look, List<Item> items, Drawable dotsIcon,
             Rect origin, Runnable onClosed) {
         super(root.getContext());
         this.panel = panel;
+        this.glass = glass;
         this.origin = origin;
         this.onClosed = onClosed;
         Context context = panel.getContext();
@@ -104,8 +112,17 @@ final class HeaderMenu extends FrameLayout {
         dots.setImageDrawable(dotsIcon);
         dots.setScaleType(ImageView.ScaleType.CENTER);
         dots.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        // The panel has the shadow and the edge.
+        glass.setElevation(0f);
+        glass.setLensHairline(false);
+        panel.addView(glass, new LayoutParams(panelWidth, panelHeight));
         panel.addView(rows, new LayoutParams(panelWidth, panelHeight, Gravity.TOP | Gravity.RIGHT));
         panel.addView(dots, new LayoutParams(origin.width(), origin.height(), Gravity.TOP | Gravity.RIGHT));
+        dot = redDot(context);
+        boolean anyDot = false;
+        for (Item item : items) anyDot |= item.redDot;
+        dot.setVisibility(anyDot ? VISIBLE : GONE);
+        panel.addView(dot, FloatingHeader.redDotParams(context));
         addView(panel, new LayoutParams(panelWidth, panelHeight));
         setFocusableInTouchMode(true);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) setAccessibilityPaneTitle(ModernChatHeader.moreLabel(context));
@@ -245,14 +262,21 @@ final class HeaderMenu extends FrameLayout {
         // Smaller than the button: shrink around the button's centre.
         int insetX = Math.max(0, (origin.width() - w) / 2);
         int insetY = Math.max(0, (origin.height() - h) / 2);
-        panel.setCornerRadius(Math.min(dp(RADIUS_DP), Math.min(w, h) / 2f));
+        float radius = Math.min(dp(RADIUS_DP), Math.min(w, h) / 2f);
+        panel.setCornerRadius(radius);
         panel.layout(origin.right - insetX - w, origin.top + insetY, origin.right - insetX, origin.top + insetY + h);
 
         float progress = Math.max(0f, Math.min(1f, height.value));
-        dots.setAlpha(Math.max(0f, 1f - progress * 4f));
+        glass.setCornerRadius(radius);
+        glass.layout(0, 0, w, h);
+        glass.setAlpha(Math.min(1f, progress / GLASS_FADE));
+        panel.setDynamicBackground(progress < GLASS_FADE);
         dots.setRotation(progress * 90f);
-        dots.setTranslationX(insetX);
-        dots.setTranslationY(-insetY);
+        for (View view : new View[] { dots, dot }) {
+            view.setAlpha(Math.max(0f, 1f - progress * 4f));
+            view.setTranslationX(insetX);
+            view.setTranslationY(-insetY);
+        }
         for (int index = 0; index < rowSprings.length; index++) {
             float shown = rowSprings[index].value;
             View row = rows.getChildAt(index);
