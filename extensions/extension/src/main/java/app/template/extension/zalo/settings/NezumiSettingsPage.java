@@ -48,6 +48,7 @@ import app.template.extension.zalo.messages.MessagesTab;
 import app.template.extension.zalo.messages.OfficialAccounts;
 import app.template.extension.zalo.navigation.NavigationTabs;
 import app.template.extension.zalo.navigation.NavigationTabsPage;
+import app.template.extension.zalo.navigation.TabDots;
 import app.template.extension.zalo.navigation.LiquidGlassDialog;
 import app.template.extension.zalo.labels.LabelTabs;
 import app.template.extension.zalo.labels.LabelsPage;
@@ -149,11 +150,12 @@ public final class NezumiSettingsPage {
     static final long FEATURE_TRANSLATE = 1L << 46;
     static final long FEATURE_SCHEDULE = 1L << 47;
     static final long FEATURE_RETRY_EXPIRED_MEDIA = 1L << 48;
+    static final long FEATURE_TAB_DOTS = 1L << 49;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
     static final long FEATURES_APPEARANCE = FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV
-        | FEATURE_MODERN_UI | FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR;
+        | FEATURE_MODERN_UI | FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR | FEATURE_TAB_DOTS;
 
     static void attach(View root, View anchor, long feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
@@ -1274,7 +1276,7 @@ public final class NezumiSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.SHOW_HEADER_AVATAR, checked).apply());
             headerAvatarItem[0].setVisibility(NezumiPrefs.modernUi(context) ? View.VISIBLE : View.GONE);
         }
-        if ((features & (FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV)) != 0) {
+        if ((features & (FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV | FEATURE_TAB_DOTS)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Điều hướng" : "Navigation", darkMode);
         }
         if ((features & FEATURE_NAVIGATION_TABS) != 0) {
@@ -1297,6 +1299,17 @@ public final class NezumiSettingsPage {
             });
             customizeItem[0] = addLiquidGlassCustomizeRow(glassGroup, context, darkMode, vietnamese);
             customizeItem[0].setVisibility(prefs.getBoolean(NezumiPrefs.LIQUID_GLASS_NAV, true) ? View.VISIBLE : View.GONE);
+        }
+        if ((features & FEATURE_TAB_DOTS) != 0) {
+            SearchIndex.Entry hideTabRedDotsEntry = SearchIndex.of("hide_tab_red_dots");
+            View hideTabRedDots = SearchIndex.toggleRow(list, context, hideTabRedDotsEntry,
+                prefs.getBoolean(NezumiPrefs.HIDE_TAB_RED_DOTS, false), darkMode, (button, checked) -> {
+                prefs.edit().putBoolean(NezumiPrefs.HIDE_TAB_RED_DOTS, checked).apply();
+                TabDots.refresh();
+            });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(hideTabRedDots), hideTabRedDotsEntry.title(vietnamese), vietnamese
+                ? "Ẩn chữ \"N\" ở mọi tab và chấm đỏ của tab Khám phá. Số tin chưa đọc và chấm của các tab khác vẫn hiện"
+                : "Hides the \"N\" of every tab and the red dot of Discovery. Unread counts and the dots of other tabs stay", darkMode);
         }
         if ((features & (FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Màu sắc & phông chữ" : "Colors & font", darkMode);

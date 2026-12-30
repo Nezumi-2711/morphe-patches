@@ -174,6 +174,10 @@ public final class Hits {
         NezumiLog.hit(Patch.RETRY_EXPIRED_MEDIA);
     }
 
+    public static void hideTabRedDots() {
+        NezumiLog.hit(Patch.HIDE_TAB_RED_DOTS);
+    }
+
     public static void muteAllNotifications() {
         NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }

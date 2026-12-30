@@ -206,6 +206,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_RETRY_EXPIRED_MEDIA);
     }
 
+    public static void attachHideTabRedDots(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_TAB_DOTS);
+    }
+
     public static void attachZVault(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ZVAULT);
     }
@@ -266,6 +270,7 @@ public final class NezumiSettings {
             case "attachScheduleMessages": return NezumiSettingsPage.FEATURE_SCHEDULE;
             case "attachBlockTelemetry": return NezumiSettingsPage.FEATURE_TELEMETRY;
             case "attachRetryExpiredMedia": return NezumiSettingsPage.FEATURE_RETRY_EXPIRED_MEDIA;
+            case "attachHideTabRedDots": return NezumiSettingsPage.FEATURE_TAB_DOTS;
             case "attachZVault": return NezumiSettingsPage.FEATURE_ZVAULT;
             default: return 0;
         }
