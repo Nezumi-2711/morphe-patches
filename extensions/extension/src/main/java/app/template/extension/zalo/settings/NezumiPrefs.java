@@ -36,6 +36,8 @@ public final class NezumiPrefs {
     public static final String HIDE_TAB_RED_DOTS = "hide_tab_red_dots";
     /** Hide the app review popup and the call rating screen; default off. */
     public static final String HIDE_RATING_PROMPTS = "hide_rating_prompts";
+    /** Hide auto-added shortcuts, Official Account ads and trends in search; default off. */
+    public static final String HIDE_SEARCH_PROMOTIONS = "hide_search_promotions";
     /** Try Zalo's server for media that Zalo hides by age; default off. */
     public static final String RETRY_EXPIRED_MEDIA = "retry_expired_media";
     /** Do not report seen Stories to Zalo; default on. */

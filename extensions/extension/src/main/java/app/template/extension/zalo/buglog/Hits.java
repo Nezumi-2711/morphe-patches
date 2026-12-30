@@ -182,6 +182,10 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_RATING_PROMPTS);
     }
 
+    public static void hideSearchPromotions() {
+        NezumiLog.hit(Patch.HIDE_SEARCH_PROMOTIONS);
+    }
+
     public static void muteAllNotifications() {
         NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }

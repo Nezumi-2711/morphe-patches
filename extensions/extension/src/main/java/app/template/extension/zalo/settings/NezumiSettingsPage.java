@@ -152,6 +152,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_RETRY_EXPIRED_MEDIA = 1L << 48;
     static final long FEATURE_TAB_DOTS = 1L << 49;
     static final long FEATURE_RATING_PROMPTS = 1L << 50;
+    static final long FEATURE_SEARCH_PROMOTIONS = 1L << 51;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -769,6 +770,16 @@ public final class NezumiSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(hideRatingPrompts), hideRatingPromptsEntry.title(vietnamese), vietnamese
                 ? "Ẩn popup đánh giá ứng dụng và màn đánh giá sau cuộc gọi"
                 : "Hides the app review popup and the rating screen after a call", darkMode);
+        }
+        if ((state.features & FEATURE_SEARCH_PROMOTIONS) != 0) {
+            SharedPreferences prefs = NezumiPrefs.of(context);
+            SearchIndex.Entry hideSearchPromotionsEntry = SearchIndex.of("hide_search_promotions");
+            View hideSearchPromotions = SearchIndex.toggleRow(list, context, hideSearchPromotionsEntry,
+                prefs.getBoolean(NezumiPrefs.HIDE_SEARCH_PROMOTIONS, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_SEARCH_PROMOTIONS, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(hideSearchPromotions), hideSearchPromotionsEntry.title(vietnamese), vietnamese
+                ? "Ẩn quảng cáo OA, xu hướng và không tự thêm lối tắt Game Center, Zalo Video. Lối tắt đã có vẫn giữ nguyên"
+                : "Hides Official Account ads and trends, and stops Game Center and Zalo Video shortcuts from being added. Existing shortcuts stay", darkMode);
         }
     }
 
