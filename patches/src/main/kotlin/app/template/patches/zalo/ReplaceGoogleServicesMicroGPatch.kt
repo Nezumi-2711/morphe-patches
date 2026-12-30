@@ -20,6 +20,7 @@ import app.morphe.patcher.patch.InstallerType
 import app.morphe.patcher.patch.PatchAvailability
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.document
@@ -316,6 +317,8 @@ val replaceGoogleServicesMicroGPatch = patch(
         wrapDriveTokenRefresh(DriveTokenGetter.also { check(it.matchAll(1..1).size == 1) }.method,
             DriveTokenRefresher.classDef.type, DriveTokenRefresher.method.name)
         wrapDriveGetToken(DriveTokenRefresher.method, GoogleAuthTokenService.originalClassDef)
+        wrapDriveClearToken(DriveTokenRefresher.method, GoogleAccountIdProvider.classDef.type)
+        bakeTokenRepository(DriveTokenGetter.originalClassDef, DriveTokenGetter.method.name)
         registerHooks(PatchId.REPLACE_GOOGLE_SERVICES_VIA_MICROG, BackupConfiguration.method, eligibility, *modified.toTypedArray(),
             DriveTokenGetter.method, DriveTokenRefresher.method)
     }
@@ -384,13 +387,44 @@ private fun wrapDriveGetToken(refresher: MutableMethod, authUtil: ClassDef) {
                 (it as? WideLiteralInstruction)?.wideLiteral == GMS_TOKEN_API_MIN_VERSION
             } == true
     }
-    val recovery = mutableClassDefBy(DRIVE_TOKEN_RECOVERY)
-    fun bakeString(stub: String, value: String) {
-        val method = recovery.methods.single { it.name == stub && it.parameterTypes.isEmpty() }
-        repeat(method.implementation!!.instructions.size) { method.implementation!!.removeInstruction(0) }
-        method.addInstructions(0, "const-string v0, \"$value\"\nreturn-object v0")
-    }
-    bakeString("googleAuthUtilClass", authUtil.type.removePrefix("L").removeSuffix(";").replace('/', '.'))
+    bakeString("googleAuthUtilClass", authUtil.type.toJavaName())
     bakeString("googleAuthGetTokenMethod", getTokenName)
     if (pathCheck.size == 1) bakeString("googleAuthPathMethod", pathCheck.single().name)
+}
+
+private fun String.toJavaName() = removePrefix("L").removeSuffix(";").replace('/', '.')
+
+/** Makes DriveTokenRecovery's [stub] return [value]. */
+private fun bakeString(stub: String, value: String) {
+    val method = mutableClassDefBy(DRIVE_TOKEN_RECOVERY).methods.single { it.name == stub && it.parameterTypes.isEmpty() }
+    repeat(method.implementation!!.instructions.size) { method.implementation!!.removeInstruction(0) }
+    method.addInstructions(0, "const-string v0, \"$value\"\nreturn-object v0")
+}
+
+// Zalo clears a token whose last refresh failed before it fetches a new one. GoogleAuthUtil binds microG for that
+// too, so a refused bind would end the refresh before getToken is reached.
+private fun wrapDriveClearToken(refresher: MutableMethod, authProvider: String) {
+    val calls = refresher.implementation!!.instructions.withIndex().filter { (_, instruction) ->
+        val reference = (instruction as? ReferenceInstruction)?.reference as? MethodReference
+        instruction.opcode == Opcode.INVOKE_STATIC && reference?.definingClass == authProvider &&
+            reference.parameterTypes == listOf("Landroid/content/Context;", "Ljava/lang/String;") && reference.returnType == "V"
+    }
+    check(calls.size == 1) { "Expected one Drive clearToken call, found ${calls.size}" }
+    val (index, instruction) = calls.single()
+    val invoke = instruction as FiveRegisterInstruction
+    refresher.replaceInstruction(index, "invoke-static {v${invoke.registerC}, v${invoke.registerD}}, " +
+        "$DRIVE_TOKEN_RECOVERY->clearToken(Landroid/content/Context;Ljava/lang/String;)V")
+}
+
+// The repository is a singleton behind a static no-argument method of its companion class. The extension calls its
+// token getter when Zalo is opened after a failed background refresh.
+private fun bakeTokenRepository(repository: ClassDef, getter: String) {
+    val holders = repository.staticFields.map { it.type }.distinct().filter { it.startsWith("L") }
+        .mapNotNull { type -> classDefByOrNull(type) }
+        .flatMap { it.methods }
+        .filter { it.accessFlags and AccessFlags.STATIC.value != 0 && it.parameterTypes.isEmpty() && it.returnType == repository.type }
+    check(holders.size == 1) { "Expected one Drive token repository accessor, found ${holders.size}" }
+    bakeString("tokenRepositoryHolderClass", holders.single().definingClass.toJavaName())
+    bakeString("tokenRepositoryHolderMethod", holders.single().name)
+    bakeString("tokenGetterMethod", getter)
 }
