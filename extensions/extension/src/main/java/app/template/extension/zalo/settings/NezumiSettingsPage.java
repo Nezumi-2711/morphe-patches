@@ -46,6 +46,7 @@ import app.template.extension.zalo.chat.NotificationKeywords;
 import app.template.extension.zalo.chat.OnlineStatus;
 import app.template.extension.zalo.messages.MessagesTab;
 import app.template.extension.zalo.messages.OfficialAccounts;
+import app.template.extension.zalo.metab.MeTab;
 import app.template.extension.zalo.navigation.NavigationTabs;
 import app.template.extension.zalo.navigation.NavigationTabsPage;
 import app.template.extension.zalo.navigation.TabDots;
@@ -310,7 +311,7 @@ public final class NezumiSettingsPage {
                     break;
                 case CAMERA: addCameraRows(list, context, darkMode, vietnamese, prefs); break;
                 case FEED: addFeedRows(list, context, darkMode, vietnamese, features, prefs); break;
-                case ME_TAB: addMeTabRows(list, context, darkMode, prefs); break;
+                case ME_TAB: addMeTabRows(list, context, darkMode, vietnamese, prefs); break;
                 case CHAT_BACKUP: addChatBackupRows(list, context, darkMode, vietnamese, features); break;
                 case SETTINGS_BACKUP: SettingsBackupUi.addRows(list, context, darkMode, vietnamese); break;
                 case UPDATES: addUpdateRows(list, context, darkMode, vietnamese, features); break;
@@ -526,14 +527,19 @@ public final class NezumiSettingsPage {
         }
     }
 
-    private static void addMeTabRows(LinearLayout list, Context context, boolean darkMode,
+    private static void addMeTabRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese,
             SharedPreferences prefs) {
         SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zbusiness"),
             prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZBUSINESS, true), darkMode,
             (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZBUSINESS, checked).apply());
-        SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zcloud"),
-            prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZCLOUD, false), darkMode,
-            (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZCLOUD, checked).apply());
+        SearchIndex.Entry cloudEntry = SearchIndex.of("me_tab_zcloud");
+        View cloudRow = SearchIndex.toggleRow(list, context, cloudEntry,
+            prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZCLOUD, false), darkMode, (button, checked) -> {
+                prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZCLOUD, checked).apply();
+                MeTab.refreshCloudDot();
+            });
+        ZaloUi.setRowNote(ZaloUi.rowTitle(cloudRow), cloudEntry.title(vietnamese), vietnamese
+            ? "Ẩn cả chấm đỏ và lời nhắc zCloud" : "Also hides the zCloud red dot and reminder", darkMode);
         SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zstyle"),
             prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZSTYLE, false), darkMode,
             (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZSTYLE, checked).apply());
