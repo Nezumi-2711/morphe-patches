@@ -44,6 +44,8 @@ public final class NezumiPrefs {
     public static final String HIDE_CHAT_TIPS = "hide_chat_tips";
     /** Hide the keyboard when a chat is dragged towards older messages; default off. */
     public static final String HIDE_KEYBOARD_ON_SCROLL = "hide_keyboard_on_scroll";
+    /** Prefix of a chat's read-only switch, followed by account and conversation; default off. */
+    public static final String READ_ONLY_CHAT = "read_only_chat:";
     /** Try Zalo's server for media that Zalo hides by age; default off. */
     public static final String RETRY_EXPIRED_MEDIA = "retry_expired_media";
     /** Do not report seen Stories to Zalo; default on. */

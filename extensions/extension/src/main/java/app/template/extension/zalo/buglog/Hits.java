@@ -198,6 +198,10 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_KEYBOARD_ON_SCROLL);
     }
 
+    public static void readOnlyChats() {
+        NezumiLog.hit(Patch.READ_ONLY_CHATS);
+    }
+
     public static void muteAllNotifications() {
         NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }
