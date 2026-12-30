@@ -40,6 +40,8 @@ public final class NezumiPrefs {
     public static final String HIDE_SEARCH_PROMOTIONS = "hide_search_promotions";
     /** Hide friend suggestions in the Messages tab list; default off. */
     public static final String HIDE_FRIEND_SUGGESTIONS = "hide_friend_suggestions";
+    /** Hide promotional chat tooltips and the HD photo and unfriend suggestions; default off. */
+    public static final String HIDE_CHAT_TIPS = "hide_chat_tips";
     /** Try Zalo's server for media that Zalo hides by age; default off. */
     public static final String RETRY_EXPIRED_MEDIA = "retry_expired_media";
     /** Do not report seen Stories to Zalo; default on. */

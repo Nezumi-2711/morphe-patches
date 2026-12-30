@@ -64,6 +64,7 @@ internal object PatchId {
     const val HIDE_RATING_PROMPTS = "hide-rating-prompts"
     const val HIDE_SEARCH_PROMOTIONS = "hide-search-promotions"
     const val HIDE_FRIEND_SUGGESTIONS_IN_MESSAGES = "hide-friend-suggestions-in-messages"
+    const val HIDE_CHAT_TIPS = "hide-chat-tips"
     const val HIGH_QUALITY_VOICE_MESSAGES = "high-quality-voice-messages"
     const val HIDE_READ_RECEIPTS = "hide-read-receipts"
     const val HIDE_TEXT_TYPING = "hide-text-typing"

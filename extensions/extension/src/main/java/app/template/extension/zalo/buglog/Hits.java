@@ -190,6 +190,10 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_FRIEND_SUGGESTIONS_IN_MESSAGES);
     }
 
+    public static void hideChatTips() {
+        NezumiLog.hit(Patch.HIDE_CHAT_TIPS);
+    }
+
     public static void muteAllNotifications() {
         NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }

@@ -51,6 +51,7 @@ public enum Patch {
     HIDE_RATING_PROMPTS("hide-rating-prompts", "prompts.RatingPrompts"),
     HIDE_SEARCH_PROMOTIONS("hide-search-promotions", "search.SearchPromotions"),
     HIDE_FRIEND_SUGGESTIONS_IN_MESSAGES("hide-friend-suggestions-in-messages", "messages.MessagesTab#showFriendSuggestions"),
+    HIDE_CHAT_TIPS("hide-chat-tips", "chat.ChatTips"),
     HIGH_QUALITY_VOICE_MESSAGES("high-quality-voice-messages", "voice.VoiceQuality"),
     KEEP_RECALLED_MESSAGES("keep-recalled-messages", "chat.RecalledMessages"),
     LIQUID_GLASS_NAVIGATION_BAR("liquid-glass-navigation-bar", "navigation.LiquidGlassNav", "navigation.liquidglass."),

@@ -154,6 +154,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_RATING_PROMPTS = 1L << 50;
     static final long FEATURE_SEARCH_PROMOTIONS = 1L << 51;
     static final long FEATURE_FRIEND_SUGGESTIONS = 1L << 52;
+    static final long FEATURE_CHAT_TIPS = 1L << 53;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -402,6 +403,15 @@ public final class NezumiSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(expiredRow), expiredEntry.title(vietnamese), vietnamese
                 ? "Thử tải từ máy chủ Zalo thay vì chặn theo tuổi. Tệp máy chủ đã xóa thì không cứu được"
                 : "Tries Zalo's server instead of hiding media by age. Files the server deleted cannot be recovered", darkMode);
+        }
+        if ((features & FEATURE_CHAT_TIPS) != 0) {
+            SearchIndex.Entry hideChatTipsEntry = SearchIndex.of("hide_chat_tips");
+            View hideChatTips = SearchIndex.toggleRow(list, context, hideChatTipsEntry,
+                prefs.getBoolean(NezumiPrefs.HIDE_CHAT_TIPS, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_CHAT_TIPS, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(hideChatTips), hideChatTipsEntry.title(vietnamese), vietnamese
+                ? "Ẩn tooltip quảng bá, gợi ý gửi ảnh HD và gợi ý xóa bạn"
+                : "Hides promotional tooltips, the HD photo suggestion and unfriend suggestions", darkMode);
         }
         if ((features & FEATURE_RICH_TEXT) != 0) {
             SearchIndex.Entry richTextEntry = SearchIndex.of("rich_text");

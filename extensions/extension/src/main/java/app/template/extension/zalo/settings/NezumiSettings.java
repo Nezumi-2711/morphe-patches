@@ -222,6 +222,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_FRIEND_SUGGESTIONS);
     }
 
+    public static void attachHideChatTips(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CHAT_TIPS);
+    }
+
     public static void attachZVault(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ZVAULT);
     }
@@ -286,6 +290,7 @@ public final class NezumiSettings {
             case "attachHideRatingPrompts": return NezumiSettingsPage.FEATURE_RATING_PROMPTS;
             case "attachHideSearchPromotions": return NezumiSettingsPage.FEATURE_SEARCH_PROMOTIONS;
             case "attachHideFriendSuggestions": return NezumiSettingsPage.FEATURE_FRIEND_SUGGESTIONS;
+            case "attachHideChatTips": return NezumiSettingsPage.FEATURE_CHAT_TIPS;
             case "attachZVault": return NezumiSettingsPage.FEATURE_ZVAULT;
             default: return 0;
         }
