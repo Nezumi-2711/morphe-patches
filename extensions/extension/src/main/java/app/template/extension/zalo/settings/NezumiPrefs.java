@@ -66,6 +66,8 @@ public final class NezumiPrefs {
     public static final String SCHEDULE_ASKED = "schedule_asked";
     /** Stop Zalo's usage tracking and Crashlytics; default on, read once per process. */
     public static final String BLOCK_TELEMETRY = "block_telemetry";
+    /** Block ad requests and the uploads of Zalo's tracking log and Google's logs; default off, read once per process. */
+    public static final String BLOCK_AD_LOG_ENDPOINTS = "block_ad_log_endpoints";
     /** Block location, CPU, memory, phone call and backup reports made in the background; default off. */
     public static final String BLOCK_BACKGROUND_TRACKERS = "block_background_trackers";
     public static final String HIDE_MEDIA_BOX = "hide_media_box";

@@ -4,10 +4,12 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
@@ -20,8 +22,12 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
 
 // Block telemetry (issue 117): Zalo's usage tracking ("ZaloAnalytics": sessions, screens, clicks and events kept in
-// analytics.db, then uploaded) and Firebase Crashlytics. Zalo's qos and log hosts are left alone, calls and uploads
-// depend on them.
+// analytics.db, then uploaded) and Firebase Crashlytics.
+//
+// A second switch, off by default, blocks endpoints (issue 130): ad requests, the upload of Zalo's tracking log and Google's
+// log transport. Each one is answered where Zalo already handles "no network", "no ads" or "sent", so nothing retries and
+// no local log grows. Zalo's qos paths are left alone until calls and uploads are tested without them. Zalo Video, feed and
+// search ads have patches of their own.
 private const val TELEMETRY = "Lapp/template/extension/zalo/privacy/Telemetry;"
 private const val CRASHLYTICS = "Lcom/google/firebase/crashlytics/FirebaseCrashlytics;"
 private val AD_ID_PERMISSIONS = setOf(
@@ -51,6 +57,51 @@ private object StartCrashlyticsFingerprint : Fingerprint(
     filters = listOf(methodCall(definingClass = CRASHLYTICS, name = "setCrashlyticsCollectionEnabled")),
 )
 
+/** `fwt.a()`: asks for the ads of the Messages tab, at most once per interval. */
+private object MessageAdsRequestFingerprint : Fingerprint(
+    classFingerprint = Fingerprint(filters = listOf(string("next_req_in_millis"), string("has_ads"))),
+    returnType = "V",
+    parameters = emptyList(),
+    filters = listOf(methodCall(name = "<init>", parameters = listOf("Ljava/lang/String;", "I"))),
+)
+
+/** `z98.T(groupId, continuation)`: asks for a community's ad. Null is its answer without a network: no ad for 30 minutes. */
+private object CommunityAdsRequestFingerprint : Fingerprint(
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/String;", "L"),
+    filters = listOf(string("CommunityAds"), fieldAccess(name = "COMMUNITY_ADS_GET_AD")),
+)
+
+/** `tsg.l(request)`: every request of the Adtima ad SDK but its config. Null is its answer to a failed request. */
+private object AdtimaRequestFingerprint : Fingerprint(
+    returnType = "Ljava/lang/String;",
+    parameters = listOf("L"),
+    filters = listOf(string("sendRequest"), methodCall(parameters = listOf("Landroid/os/Bundle;"), returnType = "Landroid/os/Bundle;")),
+)
+
+/** `tsg.s(url, parameters)`: the config request of the Adtima ad SDK. */
+private object AdtimaConfigRequestFingerprint : Fingerprint(
+    returnType = "Ljava/lang/String;",
+    parameters = listOf("Ljava/lang/String;", "Landroid/os/Bundle;"),
+    filters = listOf(string("sendRequestConfigSync")),
+)
+
+/** `uew.h(size, data, type, rows)`: uploads rows of the tracking log; the callback deletes them once they are sent. */
+private object TrackingLogUploadFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("I", "[B", "I", "L"),
+    filters = listOf(
+        string("doUploadZaloTrackingLogToServer"),
+        methodCall(parameters = listOf("L", "Ljava/lang/String;", "[B", "Ljava/lang/String;", "I"), returnType = "V"),
+    ),
+)
+
+/** `jn3.f(request)`: the HTTP call of Google's CctTransportBackend; returns (status code, redirect, next request delay). */
+private object GoogleLogTransportFingerprint : Fingerprint(
+    parameters = listOf("L"),
+    filters = listOf(string("CctTransportBackend"), string("Making request to: %s")),
+)
+
 private fun MutableMethod.returnWhenBlocked() = addInstructionsWithLabels(0, """
     invoke-static {}, $TELEMETRY->isBlocked()Z
     move-result v0
@@ -61,8 +112,8 @@ private fun MutableMethod.returnWhenBlocked() = addInstructionsWithLabels(0, """
 @Suppress("unused")
 val blockTelemetryPatch = patch(
     name = "Block telemetry",
-    description = "Adds a setting to stop Zalo's usage tracking and Crashlytics crash reports. On by default. " +
-        "Always removes the two advertising ID permissions.",
+    description = "Adds a setting to stop Zalo's usage tracking and Crashlytics crash reports, on by default, and " +
+        "another to block ad requests and log uploads, off by default. Always removes the two advertising ID permissions.",
     default = true,
 ) {
     category("Privacy & security")
@@ -117,7 +168,61 @@ val blockTelemetryPatch = patch(
         startAnalytics.returnWhenBlocked()
         trackers.forEach { it.returnWhenBlocked() }
 
-        registerHooks(PatchId.BLOCK_TELEMETRY, startAnalytics, startCrashlytics, *trackers.toTypedArray())
+        val endpoints = blockEndpoints()
+
+        registerHooks(PatchId.BLOCK_TELEMETRY, startAnalytics, startCrashlytics, *trackers.toTypedArray(), *endpoints)
         attachNezumiSettings("attachBlockTelemetry")
     }
+}
+
+/** Hooks the endpoints of the second switch and returns the hooked methods. */
+private fun blockEndpoints(): Array<MutableMethod> {
+    val blocked = "invoke-static {}, $TELEMETRY->areEndpointsBlocked()Z"
+    val returnNull = "const/4 v0, 0x0\n        return-object v0"
+    listOf(
+        MessageAdsRequestFingerprint, CommunityAdsRequestFingerprint, AdtimaRequestFingerprint, AdtimaConfigRequestFingerprint,
+        TrackingLogUploadFingerprint, GoogleLogTransportFingerprint,
+    ).forEach { check(it.matchAll(1..1).size == 1) }
+
+    val messageAds = MessageAdsRequestFingerprint.method
+    messageAds.returnEarlyIf(blocked, "return-void")
+    val adRequests = listOf(CommunityAdsRequestFingerprint, AdtimaRequestFingerprint, AdtimaConfigRequestFingerprint).map { it.method }
+    adRequests.forEach { it.returnEarlyIf(blocked, returnNull) }
+
+    // Reports the rows as sent instead of sending them: the callback's only method taking an Object is onSuccess(response).
+    val upload = TrackingLogUploadFingerprint.method
+    val send = TrackingLogUploadFingerprint.instructionMatches.last().index
+    val sendCall = upload.getInstruction<FiveRegisterInstruction>(send)
+    val callback = ((sendCall as ReferenceInstruction).reference as MethodReference).parameterTypes.first().toString()
+    val onSuccess = classDefBy(callback).methods.single {
+        it.returnType == "V" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Object;")
+    }
+    // The last parameter (the rows) is already inside the callback, so its register is free here.
+    val free = upload.implementation!!.registerCount - 1
+    check(free < 16 && free !in sendCall.run { listOf(registerC, registerD, registerE, registerF, registerG) })
+    upload.addInstructionsWithLabels(send, """
+        $blocked
+        move-result v$free
+        if-eqz v$free, :send
+        const/4 v$free, 0x0
+        invoke-virtual {v${sendCall.registerC}, v$free}, $callback->${onSuccess.name}(Ljava/lang/Object;)V
+        return-void
+    """.trimIndent(), ExternalLabel("send", upload.getInstruction(send)))
+
+    // Status 200 makes Google's library delete the logs from its queue.
+    val transport = GoogleLogTransportFingerprint.method
+    val response = transport.returnType
+    check(classDefBy(response).methods.any {
+        it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == listOf("I", "Ljava/net/URL;", "J")
+    }) { "Block telemetry: no (status, redirect, delay) response in $response" }
+    transport.returnEarlyIf(blocked, """
+        new-instance v0, $response
+        const/16 v1, 0xc8
+        const/4 v2, 0x0
+        const-wide/16 v3, 0x0
+        invoke-direct {v0, v1, v2, v3, v4}, $response-><init>(ILjava/net/URL;J)V
+        return-object v0
+    """.trimIndent())
+
+    return arrayOf(messageAds, *adRequests.toTypedArray(), upload, transport)
 }

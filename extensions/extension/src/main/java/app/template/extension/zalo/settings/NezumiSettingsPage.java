@@ -795,6 +795,17 @@ public final class NezumiSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(telemetryRow), telemetryEntry.title(vietnamese), vietnamese
                 ? "Không gửi nhật ký sử dụng và báo cáo lỗi cho Zalo. Cần khởi động lại để áp dụng"
                 : "Don't send usage tracking and crash reports to Zalo. Restart required to apply", darkMode);
+            SearchIndex.Entry endpointsEntry = SearchIndex.of("block_ad_log_endpoints");
+            View endpointsRow = SearchIndex.toggleRow(list, context, endpointsEntry,
+                prefs.getBoolean(NezumiPrefs.BLOCK_AD_LOG_ENDPOINTS, false), darkMode, (button, checked) -> {
+                prefs.edit().putBoolean(NezumiPrefs.BLOCK_AD_LOG_ENDPOINTS, checked).apply();
+                RestartPrompt.changed(NezumiPrefs.BLOCK_AD_LOG_ENDPOINTS, checked);
+            });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(endpointsRow), endpointsEntry.title(vietnamese), vietnamese
+                ? "Cảnh báo: thử nghiệm, có thể làm hỏng mini app cần xem quảng cáo. Tắt nếu Zalo chạy lạ. "
+                    + "Cần khởi động lại để áp dụng"
+                : "Warning: experimental, may break mini apps that require watching ads. Turn off if Zalo misbehaves. "
+                    + "Restart required to apply", darkMode);
         }
         if ((state.features & FEATURE_BACKGROUND_TRACKERS) != 0) {
             SharedPreferences prefs = NezumiPrefs.of(context);
