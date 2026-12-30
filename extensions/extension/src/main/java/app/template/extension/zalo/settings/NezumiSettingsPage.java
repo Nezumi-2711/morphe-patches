@@ -156,6 +156,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_SEARCH_PROMOTIONS = 1L << 51;
     static final long FEATURE_FRIEND_SUGGESTIONS = 1L << 52;
     static final long FEATURE_CHAT_TIPS = 1L << 53;
+    static final long FEATURE_KEYBOARD_ON_SCROLL = 1L << 54;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -413,6 +414,15 @@ public final class NezumiSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(hideChatTips), hideChatTipsEntry.title(vietnamese), vietnamese
                 ? "Ẩn tooltip quảng bá, gợi ý gửi ảnh HD và gợi ý xóa bạn"
                 : "Hides promotional tooltips, the HD photo suggestion and unfriend suggestions", darkMode);
+        }
+        if ((features & FEATURE_KEYBOARD_ON_SCROLL) != 0) {
+            SearchIndex.Entry keyboardEntry = SearchIndex.of("hide_keyboard_on_scroll");
+            View keyboardRow = SearchIndex.toggleRow(list, context, keyboardEntry,
+                prefs.getBoolean(NezumiPrefs.HIDE_KEYBOARD_ON_SCROLL, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_KEYBOARD_ON_SCROLL, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(keyboardRow), keyboardEntry.title(vietnamese), vietnamese
+                ? "Khi kéo về tin nhắn cũ hơn. Nội dung đang soạn được giữ nguyên"
+                : "When you drag towards older messages. Your unsent text stays", darkMode);
         }
         if ((features & FEATURE_RICH_TEXT) != 0) {
             SearchIndex.Entry richTextEntry = SearchIndex.of("rich_text");

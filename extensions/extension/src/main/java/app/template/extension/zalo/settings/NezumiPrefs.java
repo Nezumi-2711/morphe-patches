@@ -42,6 +42,8 @@ public final class NezumiPrefs {
     public static final String HIDE_FRIEND_SUGGESTIONS = "hide_friend_suggestions";
     /** Hide promotional chat tooltips and the HD photo and unfriend suggestions; default off. */
     public static final String HIDE_CHAT_TIPS = "hide_chat_tips";
+    /** Hide the keyboard when a chat is dragged towards older messages; default off. */
+    public static final String HIDE_KEYBOARD_ON_SCROLL = "hide_keyboard_on_scroll";
     /** Try Zalo's server for media that Zalo hides by age; default off. */
     public static final String RETRY_EXPIRED_MEDIA = "retry_expired_media";
     /** Do not report seen Stories to Zalo; default on. */

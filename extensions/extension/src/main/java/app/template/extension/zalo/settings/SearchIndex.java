@@ -296,6 +296,7 @@ public final class SearchIndex {
         add(106, "hide_search_promotions", "search", "Ẩn quảng bá trong tìm kiếm", "Hide promotions in search", NezumiSettingsPage.FEATURE_SEARCH_PROMOTIONS, Location.GENERAL);
         add(107, "hide_friend_suggestions", "contact_list", "Ẩn gợi ý kết bạn", "Hide friend suggestions", NezumiSettingsPage.FEATURE_FRIEND_SUGGESTIONS, Location.MESSAGES);
         add(108, "hide_chat_tips", "chat_block", "Ẩn gợi ý trong trò chuyện", "Hide chat tips", NezumiSettingsPage.FEATURE_CHAT_TIPS, Location.CHAT);
+        add(110, "hide_keyboard_on_scroll", "hide", "Ẩn bàn phím khi cuộn", "Hide keyboard on scroll", NezumiSettingsPage.FEATURE_KEYBOARD_ON_SCROLL, Location.CHAT);
         add(79, "feed_zalo_video", "video_ads", "Ẩn Zalo Video trong Nhật ký", "Hide Zalo Video in feed", NezumiSettingsPage.FEATURE_FEED_ZALO_VIDEO, Location.FEED);
     }
 
