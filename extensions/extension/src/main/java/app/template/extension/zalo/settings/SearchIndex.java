@@ -293,6 +293,7 @@ public final class SearchIndex {
         add(104, "hide_tab_red_dots", "nav_tabs", "Ẩn chấm đỏ quảng bá trên tab", "Hide promotional tab dots", NezumiSettingsPage.FEATURE_TAB_DOTS, Location.APPEARANCE);
         add(105, "hide_rating_prompts", "hide", "Ẩn lời mời đánh giá", "Hide rating prompts", NezumiSettingsPage.FEATURE_RATING_PROMPTS, Location.GENERAL);
         add(106, "hide_search_promotions", "search", "Ẩn quảng bá trong tìm kiếm", "Hide promotions in search", NezumiSettingsPage.FEATURE_SEARCH_PROMOTIONS, Location.GENERAL);
+        add(107, "hide_friend_suggestions", "contact_list", "Ẩn gợi ý kết bạn", "Hide friend suggestions", NezumiSettingsPage.FEATURE_FRIEND_SUGGESTIONS, Location.MESSAGES);
         add(79, "feed_zalo_video", "video_ads", "Ẩn Zalo Video trong Nhật ký", "Hide Zalo Video in feed", NezumiSettingsPage.FEATURE_FEED_ZALO_VIDEO, Location.FEED);
     }
 

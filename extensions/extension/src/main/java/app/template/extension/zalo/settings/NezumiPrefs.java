@@ -38,6 +38,8 @@ public final class NezumiPrefs {
     public static final String HIDE_RATING_PROMPTS = "hide_rating_prompts";
     /** Hide auto-added shortcuts, Official Account ads and trends in search; default off. */
     public static final String HIDE_SEARCH_PROMOTIONS = "hide_search_promotions";
+    /** Hide friend suggestions in the Messages tab list; default off. */
+    public static final String HIDE_FRIEND_SUGGESTIONS = "hide_friend_suggestions";
     /** Try Zalo's server for media that Zalo hides by age; default off. */
     public static final String RETRY_EXPIRED_MEDIA = "retry_expired_media";
     /** Do not report seen Stories to Zalo; default on. */

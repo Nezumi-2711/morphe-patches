@@ -153,6 +153,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_TAB_DOTS = 1L << 49;
     static final long FEATURE_RATING_PROMPTS = 1L << 50;
     static final long FEATURE_SEARCH_PROMOTIONS = 1L << 51;
+    static final long FEATURE_FRIEND_SUGGESTIONS = 1L << 52;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -612,6 +613,13 @@ public final class NezumiSettingsPage {
                 darkMode, (button, checked) -> {
                 prefs.edit().putBoolean(NezumiPrefs.HIDE_MESSAGE_ADS, checked).apply();
                 MessagesTab.refreshList(Patch.HIDE_ADS_IN_MESSAGES);
+            });
+        }
+        if ((features & FEATURE_FRIEND_SUGGESTIONS) != 0) {
+            SearchIndex.toggleRow(list, context, SearchIndex.of("hide_friend_suggestions"),
+                prefs.getBoolean(NezumiPrefs.HIDE_FRIEND_SUGGESTIONS, false), darkMode, (button, checked) -> {
+                prefs.edit().putBoolean(NezumiPrefs.HIDE_FRIEND_SUGGESTIONS, checked).apply();
+                MessagesTab.refreshList(Patch.HIDE_FRIEND_SUGGESTIONS_IN_MESSAGES);
             });
         }
     }

@@ -218,6 +218,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_SEARCH_PROMOTIONS);
     }
 
+    public static void attachHideFriendSuggestions(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_FRIEND_SUGGESTIONS);
+    }
+
     public static void attachZVault(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ZVAULT);
     }
@@ -281,6 +285,7 @@ public final class NezumiSettings {
             case "attachHideTabRedDots": return NezumiSettingsPage.FEATURE_TAB_DOTS;
             case "attachHideRatingPrompts": return NezumiSettingsPage.FEATURE_RATING_PROMPTS;
             case "attachHideSearchPromotions": return NezumiSettingsPage.FEATURE_SEARCH_PROMOTIONS;
+            case "attachHideFriendSuggestions": return NezumiSettingsPage.FEATURE_FRIEND_SUGGESTIONS;
             case "attachZVault": return NezumiSettingsPage.FEATURE_ZVAULT;
             default: return 0;
         }

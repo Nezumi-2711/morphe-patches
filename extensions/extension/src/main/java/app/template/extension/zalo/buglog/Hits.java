@@ -186,6 +186,10 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_SEARCH_PROMOTIONS);
     }
 
+    public static void hideFriendSuggestionsInMessages() {
+        NezumiLog.hit(Patch.HIDE_FRIEND_SUGGESTIONS_IN_MESSAGES);
+    }
+
     public static void muteAllNotifications() {
         NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }
