@@ -302,6 +302,32 @@ private fun hookMiniChatInCall(): List<MutableMethod> {
     return flagReaders + show + pipChanges + tracker
 }
 
+/** Zalo's light/dark switch: sets the theme of the application, its themed context and the current screen. */
+private object ThemeSwitchFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("I", "I", "Ljava/util/ArrayList;", "Z"),
+    filters = listOf(
+        string("onFirstSetupThemeChanged %d->%d"),
+        string("onThemeChanged to theme %d"),
+    ),
+)
+
+/** Zalo's setTheme calls stay in place, because Custom accent color matches them. */
+private fun hookThemeSwitch(): MutableMethod {
+    check(ThemeSwitchFingerprint.matchAll(1..1).size == 1)
+    val method = ThemeSwitchFingerprint.method
+    val calls = method.implementation!!.instructions.withIndex().filter { (_, ins) ->
+        ins.opcode == Opcode.INVOKE_VIRTUAL &&
+            (ins as ReferenceInstruction).reference.toString() == "Landroid/content/Context;->setTheme(I)V"
+    }.map { it.index to it.value as FiveRegisterInstruction }
+    check(calls.size == 2) { "Theme switch: expected 2 setTheme calls, found ${calls.size}" }
+    calls.asReversed().forEach { (index, ins) ->
+        method.addInstruction(index + 1, "invoke-static {v${ins.registerC}, v${ins.registerD}}, " +
+            "$MINI_CHAT_THEME->onThemeSet(Landroid/content/Context;I)V")
+    }
+    return method
+}
+
 private const val MINI_CHAT_FRAME = "Lcom/zing/zalo/comm/chathead/minichat/ui/UpArrowLayout;"
 private val WINDOW_SIZED_SCREENS = listOf("FixUsableHeightFrameLayout", "FixUsableHeightRelativeLayout")
     .map { "Lcom/zing/zalo/ui/widget/layout/$it;" }
@@ -464,6 +490,7 @@ val chatHeadsPatch = patch(
 
             registerHooks(PatchId.CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES, initializer, service, posture, hookPinBanner(), hookMiniChatForeground(), hookMiniChatPermissionResult(), *hookChatFrame().toTypedArray(), *hookMiniChatInCall().toTypedArray())
             hookCompactMiniChat().forEach { registerTouched(PatchId.CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES, it) }
+            registerTouched(PatchId.CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES, hookThemeSwitch())
             attachNezumiSettings("attachCompactMiniChat")
             return@execute
     }
