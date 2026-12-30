@@ -60,6 +60,7 @@ public enum Patch {
     OPEN_LINKS_IN_EXTERNAL_BROWSER("open-links-in-external-browser", "chat.ExternalLinks"),
     PASSCODE_RELOCK_GRACE("passcode-relock-grace", "passcode."),
     REPLACE_GOOGLE_SERVICES_VIA_MICROG("replace-google-services-via-microg", "backup."),
+    RETRY_EXPIRED_MEDIA("retry-expired-media", "chat.ExpiredMedia", "chat.ExpiredMediaBridge"),
     RICH_TEXT_FORMATTING("rich-text-formatting", "chat.richtext.", "chat.ChatOptions#isRichTextEnabled"),
     SAVE_MEDIA("save-media", "media."),
     SEND_LONG_TEXT_AS_FILE("send-long-text-as-file", "chat.LongTextFile"),

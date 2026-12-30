@@ -170,6 +170,10 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_UPDATE_PROMPTS);
     }
 
+    public static void retryExpiredMedia() {
+        NezumiLog.hit(Patch.RETRY_EXPIRED_MEDIA);
+    }
+
     public static void muteAllNotifications() {
         NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }

@@ -32,6 +32,8 @@ public final class NezumiPrefs {
     public static final String GROUP_NOTIFICATIONS_BY_CONVERSATION = "group_notifications_by_conversation";
     /** Hide Zalo's own prompts to update itself; default on. */
     public static final String HIDE_ZALO_UPDATE_PROMPTS = "hide_zalo_update_prompts";
+    /** Try Zalo's server for media that Zalo hides by age; default off. */
+    public static final String RETRY_EXPIRED_MEDIA = "retry_expired_media";
     /** Do not report seen Stories to Zalo; default on. */
     public static final String VIEW_STORIES_ANONYMOUSLY = "view_stories_anonymously";
     /** Record voice messages at 44.1 kHz and 128 kbps; default off. */

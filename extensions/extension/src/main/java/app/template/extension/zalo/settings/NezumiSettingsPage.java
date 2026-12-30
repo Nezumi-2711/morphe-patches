@@ -148,6 +148,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_TELEMETRY = 1L << 45;
     static final long FEATURE_TRANSLATE = 1L << 46;
     static final long FEATURE_SCHEDULE = 1L << 47;
+    static final long FEATURE_RETRY_EXPIRED_MEDIA = 1L << 48;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -387,6 +388,15 @@ public final class NezumiSettingsPage {
                 prefs.edit().putBoolean(NezumiPrefs.KEEP_RECALLED_MESSAGES, checked).apply();
                 NezumiLog.i(Patch.KEEP_RECALLED_MESSAGES, "NezumiSettingsPage", "setting keep_recalled_messages=" + checked);
             });
+        }
+        if ((features & FEATURE_RETRY_EXPIRED_MEDIA) != 0) {
+            SearchIndex.Entry expiredEntry = SearchIndex.of("retry_expired_media");
+            View expiredRow = SearchIndex.toggleRow(list, context, expiredEntry,
+                prefs.getBoolean(NezumiPrefs.RETRY_EXPIRED_MEDIA, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.RETRY_EXPIRED_MEDIA, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(expiredRow), expiredEntry.title(vietnamese), vietnamese
+                ? "Thử tải từ máy chủ Zalo thay vì chặn theo tuổi. Tệp máy chủ đã xóa thì không cứu được"
+                : "Tries Zalo's server instead of hiding media by age. Files the server deleted cannot be recovered", darkMode);
         }
         if ((features & FEATURE_RICH_TEXT) != 0) {
             SearchIndex.Entry richTextEntry = SearchIndex.of("rich_text");

@@ -202,6 +202,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_TELEMETRY);
     }
 
+    public static void attachRetryExpiredMedia(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_RETRY_EXPIRED_MEDIA);
+    }
+
     public static void attachZVault(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ZVAULT);
     }
@@ -261,6 +265,7 @@ public final class NezumiSettings {
             case "attachTranslateWithGoogle": return NezumiSettingsPage.FEATURE_TRANSLATE;
             case "attachScheduleMessages": return NezumiSettingsPage.FEATURE_SCHEDULE;
             case "attachBlockTelemetry": return NezumiSettingsPage.FEATURE_TELEMETRY;
+            case "attachRetryExpiredMedia": return NezumiSettingsPage.FEATURE_RETRY_EXPIRED_MEDIA;
             case "attachZVault": return NezumiSettingsPage.FEATURE_ZVAULT;
             default: return 0;
         }
