@@ -20,8 +20,8 @@ final class HeaderSurface {
     private static final int BLUR_DP = 12;
     private static final int REFRACT_DP = 6;
     /** Percent. The menu carries more text over the messages, so less of them shows through. */
-    private static final int BLOCK_TINT = 60;
-    private static final int MENU_TINT = 72;
+    private static final int BLOCK_TINT = 80;
+    private static final int MENU_TINT = 88;
 
     /**
      * The blocks lie inside {@code frame}, so they show only the {@code list} on top of the chat background that the
