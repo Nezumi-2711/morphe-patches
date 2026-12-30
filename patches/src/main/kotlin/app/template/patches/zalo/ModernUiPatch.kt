@@ -66,7 +66,7 @@ val modernUiPatch = patch(
         targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
-    dependsOn(nativeSignaturePatch)
+    dependsOn(nativeSignaturePatch, doubleTapReactPatch)
     extendWith("extensions/extension.mpe")
 
     execute {
