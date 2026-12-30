@@ -110,6 +110,8 @@ public final class NezumiPrefs {
     public static final String MODERN_UI = "modern_ui";
     /** Child of {@link #MODERN_UI}: whether the chat header shows the avatar of the contact or group; default on. */
     public static final String SHOW_HEADER_AVATAR = "show_header_avatar";
+    /** Child of {@link #MODERN_UI}: floating blocks and a menu instead of the flat chat header; default on. */
+    public static final String FLOATING_CHAT_HEADER = "floating_chat_header";
     private static final String LEGACY_MODERN_UI_HEADER = "modern_ui_header";
     private static final String LEGACY_MODERN_UI_CHAT = "modern_ui_chat";
     /*

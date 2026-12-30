@@ -1309,14 +1309,20 @@ public final class NezumiSettingsPage {
         if ((features & FEATURE_MODERN_UI) != 0) {
             LinearLayout modernGroup = ZaloUi.linkedRows(list, context, darkMode);
             View[] headerAvatarItem = { null };
+            View[] floatingHeaderItem = { null };
             SearchIndex.toggleRow(modernGroup, context, SearchIndex.of("modern_ui"),
                 NezumiPrefs.modernUi(context), darkMode, (button, checked) -> {
+                if (floatingHeaderItem[0] != null) ZaloUi.setChildRowVisible(list, floatingHeaderItem[0], checked, true);
                 if (headerAvatarItem[0] != null) ZaloUi.setChildRowVisible(list, headerAvatarItem[0], checked, true);
                 // The main screen is recreated when Settings closes; chats pick it up when reopened.
                 if (NezumiPrefs.modernUi(context) == checked) return;
                 prefs.edit().putBoolean(NezumiPrefs.MODERN_UI, checked).apply();
                 liquidGlassChanged[0] = true;
             });
+            floatingHeaderItem[0] = SearchIndex.toggleRow(modernGroup, context, SearchIndex.of("floating_chat_header"),
+                prefs.getBoolean(NezumiPrefs.FLOATING_CHAT_HEADER, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.FLOATING_CHAT_HEADER, checked).apply());
+            floatingHeaderItem[0].setVisibility(NezumiPrefs.modernUi(context) ? View.VISIBLE : View.GONE);
             headerAvatarItem[0] = SearchIndex.toggleRow(modernGroup, context, SearchIndex.of("show_header_avatar"),
                 prefs.getBoolean(NezumiPrefs.SHOW_HEADER_AVATAR, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.SHOW_HEADER_AVATAR, checked).apply());

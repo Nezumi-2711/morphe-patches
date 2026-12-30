@@ -289,6 +289,7 @@ public final class SearchIndex {
         add(98, "schedule_messages", "calendar", "Hẹn giờ gửi tin nhắn", "Schedule messages", NezumiSettingsPage.FEATURE_SCHEDULE, Location.CHAT);
         add(99, "scheduled_list", "clock", "Tin đã hẹn", "Scheduled messages", NezumiSettingsPage.FEATURE_SCHEDULE, Location.CHAT);
         add(102, "show_header_avatar", "user_circle", "Hiện avatar trên đầu đoạn chat", "Show avatar in chat header", NezumiSettingsPage.FEATURE_MODERN_UI, Location.APPEARANCE);
+        add(109, "floating_chat_header", "chat", "Header chat nổi", "Floating chat header", NezumiSettingsPage.FEATURE_MODERN_UI, Location.APPEARANCE);
         add(103, "retry_expired_media", "retry", "Thử tải lại media hết hạn", "Retry expired media", NezumiSettingsPage.FEATURE_RETRY_EXPIRED_MEDIA, Location.CHAT);
         add(104, "hide_tab_red_dots", "nav_tabs", "Ẩn chấm đỏ quảng bá trên tab", "Hide promotional tab dots", NezumiSettingsPage.FEATURE_TAB_DOTS, Location.APPEARANCE);
         add(105, "hide_rating_prompts", "hide", "Ẩn lời mời đánh giá", "Hide rating prompts", NezumiSettingsPage.FEATURE_RATING_PROMPTS, Location.GENERAL);
