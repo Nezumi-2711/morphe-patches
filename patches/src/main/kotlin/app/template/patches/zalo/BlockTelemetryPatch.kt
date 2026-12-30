@@ -18,6 +18,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import org.w3c.dom.Element
 
@@ -25,9 +26,9 @@ import org.w3c.dom.Element
 // analytics.db, then uploaded) and Firebase Crashlytics.
 //
 // A second switch, off by default, blocks endpoints (issue 130): ad requests, the upload of Zalo's tracking log and Google's
-// log transport. Each one is answered where Zalo already handles "no network", "no ads" or "sent", so nothing retries and
-// no local log grows. Zalo's qos paths are left alone until calls and uploads are tested without them. Zalo Video, feed and
-// search ads have patches of their own.
+// log transport; plus five quality reports: actions, app commands, network commands, calls and installs. Each one is answered where Zalo already handles "no network", "no ads" or "sent", so nothing retries and
+// no local log grows. The other qos paths are left alone: zCloud's reads its answers, and the detail log and bad QR reports are
+// sent by the user. Zalo Video, feed and search ads have patches of their own.
 private const val TELEMETRY = "Lapp/template/extension/zalo/privacy/Telemetry;"
 private const val CRASHLYTICS = "Lcom/google/firebase/crashlytics/FirebaseCrashlytics;"
 private val AD_ID_PERMISSIONS = setOf(
@@ -102,6 +103,39 @@ private object GoogleLogTransportFingerprint : Fingerprint(
     filters = listOf(string("CctTransportBackend"), string("Making request to: %s")),
 )
 
+/** `rh`: the action log, what the user does in the app. */
+private object ActionLogFingerprint : Fingerprint(
+    name = "<clinit>",
+    filters = listOf(string("ActionLog"), methodCall(name = "newSingleThreadExecutor")),
+)
+
+/** `knk.c(source)`: uploads the report of the app's commands. Its file is dropped at 1 MB. */
+private object CommandReportUploadFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("I"),
+    filters = listOf(string("Upload QOS: src=")),
+)
+
+/** `ano`: hands the server's config of the network commands' report to the native socket. */
+private object NetworkReportConfigFingerprint : Fingerprint(
+    filters = listOf(string("qos_multisite@enable")),
+)
+
+/** `cbt`: uploads the log of a call (1-1, group, sound spectrum). The callback deletes the files. */
+private class CallLogUploadFingerprint(method: String, parameters: List<String>) : Fingerprint(
+    name = method,
+    returnType = "V",
+    filters = listOf(string("VoipZaloImpl.$method"), methodCall(parameters = parameters, returnType = "V")),
+)
+
+/** Submits where the app was installed from, with the phone's model, carrier and device id. */
+private object InstallReportFingerprint : Fingerprint(
+    definingClass = "Lcom/google/android/gms/analytics/CampaignTrackingReceiver;",
+    returnType = "V",
+    parameters = listOf("Landroid/content/Context;", "Ljava/lang/String;"),
+    filters = listOf(string("/trk")),
+)
+
 private fun MutableMethod.returnWhenBlocked() = addInstructionsWithLabels(0, """
     invoke-static {}, $TELEMETRY->isBlocked()Z
     move-result v0
@@ -113,7 +147,7 @@ private fun MutableMethod.returnWhenBlocked() = addInstructionsWithLabels(0, """
 val blockTelemetryPatch = patch(
     name = "Block telemetry",
     description = "Adds a setting to stop Zalo's usage tracking and Crashlytics crash reports, on by default, and " +
-        "another to block ad requests and log uploads, off by default. Always removes the two advertising ID permissions.",
+        "another to block ad requests, log uploads and quality reports, off by default. Always removes the two advertising ID permissions.",
     default = true,
 ) {
     category("Privacy & security")
@@ -224,5 +258,61 @@ private fun blockEndpoints(): Array<MutableMethod> {
         return-object v0
     """.trimIndent())
 
-    return arrayOf(messageAds, *adRequests.toTypedArray(), upload, transport)
+    return arrayOf(messageAds, *adRequests.toTypedArray(), upload, transport, *blockQualityReports(blocked))
+}
+
+/** Hooks the quality reports of the second switch and returns the hooked methods. */
+private fun blockQualityReports(blocked: String): Array<MutableMethod> {
+    listOf(
+        ActionLogFingerprint, CommandReportUploadFingerprint, NetworkReportConfigFingerprint, InstallReportFingerprint,
+    ).forEach { check(it.matchAll(1..1).size == 1) }
+
+    // Add an action, save the actions, upload them: the class's only methods using its list or its executor.
+    val actionLog = mutableClassDefBy(ActionLogFingerprint.method.definingClass).methods.filter { method ->
+        method.name != "<clinit>" && method.returnType == "V" && method.implementation?.instructions.orEmpty().any {
+            val call = (it as? ReferenceInstruction)?.reference as? MethodReference
+            call?.name == "execute" || call?.definingClass == "Ljava/util/ArrayList;" && call.name == "add"
+        }
+    }
+    check(actionLog.size == 3) { "Block telemetry: expected 3 action log methods, found ${actionLog.size}" }
+    val reports = actionLog + CommandReportUploadFingerprint.method + InstallReportFingerprint.method
+    reports.forEach { it.returnEarlyIf(blocked, "return-void") }
+
+    val networkReport = NetworkReportConfigFingerprint.method
+    networkReport.filterResultAfter(
+        NetworkReportConfigFingerprint.instructionMatches.single().index, "$TELEMETRY->networkReport(I)I",
+    )
+
+    val text = "Ljava/lang/String;"
+    val callLogs = listOf(
+        CallLogUploadFingerprint("uploadCallLog", listOf(text, "L", "Ljava/util/Hashtable;", text, text, text)),
+        CallLogUploadFingerprint("uploadCallGroupLog", listOf(text, "L", "Ljava/util/Hashtable;", text, text, text)),
+        CallLogUploadFingerprint("uploadSpectrumLog", listOf(text, text, "L", "Ljava/util/Hashtable;", text, text, text)),
+    )
+    callLogs.forEach { check(it.matchAll(1..1).size == 1) }
+    val callback = callLogs.first().let { match ->
+        val call = match.method.getInstruction<ReferenceInstruction>(match.instructionMatches.last().index)
+        (call.reference as MethodReference).parameterTypes[1].toString()
+    }
+    val onSuccess = classDefBy(callback).methods.single {
+        it.returnType == "V" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Object;")
+    }
+    callLogs.forEach { match ->
+        // Reports the log as sent, which deletes its files. v0 is free: the call takes p1 and up, and nothing reads v0 after it.
+        val send = match.instructionMatches.last().index
+        val call = match.method.getInstruction<RegisterRangeInstruction>(send)
+        val types = ((call as ReferenceInstruction).reference as MethodReference).parameterTypes.map(CharSequence::toString)
+        val callbackRegister = call.startRegister + types.indexOf("Ljava/util/Hashtable;")
+        check(call.startRegister > 0 && callbackRegister < 16)
+        match.method.addInstructionsWithLabels(send, """
+            $blocked
+            move-result v0
+            if-eqz v0, :send
+            const/4 v0, 0x0
+            invoke-interface {v$callbackRegister, v0}, $callback->${onSuccess.name}(Ljava/lang/Object;)V
+            return-void
+        """.trimIndent(), ExternalLabel("send", match.method.getInstruction(send)))
+    }
+
+    return arrayOf(*reports.toTypedArray(), networkReport, *callLogs.map { it.method }.toTypedArray())
 }

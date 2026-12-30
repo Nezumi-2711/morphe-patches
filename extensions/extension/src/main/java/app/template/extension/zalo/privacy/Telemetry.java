@@ -6,8 +6,8 @@ import app.template.extension.zalo.settings.RestartPrompt;
 import app.template.extension.zalo.shared.ZaloEnv;
 
 /**
- * "Block telemetry": Zalo's usage tracking and Crashlytics reports, and, with a switch of its own, ad requests and log
- * uploads. Both are decided once per process, so a change needs a restart.
+ * "Block telemetry": Zalo's usage tracking and Crashlytics reports, and, with a switch of its own, ad requests, log
+ * uploads and quality reports. Both are decided once per process, so a change needs a restart.
  */
 @SuppressWarnings("unused")
 public final class Telemetry {
@@ -24,6 +24,11 @@ public final class Telemetry {
 
     public static boolean areEndpointsBlocked() {
         return Startup.ENDPOINTS_BLOCKED;
+    }
+
+    /** The value for the native socket's own on/off setting of its report. */
+    public static int networkReport(int original) {
+        return areEndpointsBlocked() ? 0 : original;
     }
 
     private static final class Startup {

@@ -802,9 +802,9 @@ public final class NezumiSettingsPage {
                 RestartPrompt.changed(NezumiPrefs.BLOCK_AD_LOG_ENDPOINTS, checked);
             });
             ZaloUi.setRowNote(ZaloUi.rowTitle(endpointsRow), endpointsEntry.title(vietnamese), vietnamese
-                ? "Cảnh báo: thử nghiệm, có thể làm hỏng mini app cần xem quảng cáo. Tắt nếu Zalo chạy lạ. "
+                ? "Gồm nhật ký thao tác và báo cáo cuộc gọi. Thử nghiệm, có thể làm hỏng mini app cần xem quảng cáo. Tắt nếu Zalo chạy lạ. "
                     + "Cần khởi động lại để áp dụng"
-                : "Warning: experimental, may break mini apps that require watching ads. Turn off if Zalo misbehaves. "
+                : "Includes action logs and call reports. Experimental, may break mini apps that require watching ads. Turn off if Zalo misbehaves. "
                     + "Restart required to apply", darkMode);
         }
         if ((state.features & FEATURE_BACKGROUND_TRACKERS) != 0) {
