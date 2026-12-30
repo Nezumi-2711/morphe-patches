@@ -48,6 +48,7 @@ public enum Patch {
     HIDE_ZALO_VIDEO_ADS("hide-zalo-video-ads", "video.VideoAds"),
     HIDE_UPDATE_PROMPTS("hide-update-prompts", "update.ZaloUpdatePrompts"),
     HIDE_TAB_RED_DOTS("hide-tab-red-dots", "navigation.TabDots"),
+    HIDE_RATING_PROMPTS("hide-rating-prompts", "prompts.RatingPrompts"),
     HIGH_QUALITY_VOICE_MESSAGES("high-quality-voice-messages", "voice.VoiceQuality"),
     KEEP_RECALLED_MESSAGES("keep-recalled-messages", "chat.RecalledMessages"),
     LIQUID_GLASS_NAVIGATION_BAR("liquid-glass-navigation-bar", "navigation.LiquidGlassNav", "navigation.liquidglass."),

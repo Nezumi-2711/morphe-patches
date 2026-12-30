@@ -61,6 +61,7 @@ internal object PatchId {
     const val HIDE_UPDATE_PROMPTS = "hide-update-prompts"
     const val REMOVE_PHOTO_METADATA = "remove-photo-metadata"
     const val HIDE_TAB_RED_DOTS = "hide-tab-red-dots"
+    const val HIDE_RATING_PROMPTS = "hide-rating-prompts"
     const val HIGH_QUALITY_VOICE_MESSAGES = "high-quality-voice-messages"
     const val HIDE_READ_RECEIPTS = "hide-read-receipts"
     const val HIDE_TEXT_TYPING = "hide-text-typing"

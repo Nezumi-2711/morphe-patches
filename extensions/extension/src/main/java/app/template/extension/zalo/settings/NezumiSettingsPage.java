@@ -151,6 +151,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_SCHEDULE = 1L << 47;
     static final long FEATURE_RETRY_EXPIRED_MEDIA = 1L << 48;
     static final long FEATURE_TAB_DOTS = 1L << 49;
+    static final long FEATURE_RATING_PROMPTS = 1L << 50;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -758,6 +759,16 @@ public final class NezumiSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(telemetryRow), telemetryEntry.title(vietnamese), vietnamese
                 ? "Không gửi nhật ký sử dụng và báo cáo lỗi cho Zalo. Cần khởi động lại để áp dụng"
                 : "Don't send usage tracking and crash reports to Zalo. Restart required to apply", darkMode);
+        }
+        if ((state.features & FEATURE_RATING_PROMPTS) != 0) {
+            SharedPreferences prefs = NezumiPrefs.of(context);
+            SearchIndex.Entry hideRatingPromptsEntry = SearchIndex.of("hide_rating_prompts");
+            View hideRatingPrompts = SearchIndex.toggleRow(list, context, hideRatingPromptsEntry,
+                prefs.getBoolean(NezumiPrefs.HIDE_RATING_PROMPTS, false), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_RATING_PROMPTS, checked).apply());
+            ZaloUi.setRowNote(ZaloUi.rowTitle(hideRatingPrompts), hideRatingPromptsEntry.title(vietnamese), vietnamese
+                ? "Ẩn popup đánh giá ứng dụng và màn đánh giá sau cuộc gọi"
+                : "Hides the app review popup and the rating screen after a call", darkMode);
         }
     }
 

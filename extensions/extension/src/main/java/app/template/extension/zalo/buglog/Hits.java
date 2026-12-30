@@ -178,6 +178,10 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_TAB_RED_DOTS);
     }
 
+    public static void hideRatingPrompts() {
+        NezumiLog.hit(Patch.HIDE_RATING_PROMPTS);
+    }
+
     public static void muteAllNotifications() {
         NezumiLog.hit(Patch.MUTE_ALL_NOTIFICATIONS);
     }

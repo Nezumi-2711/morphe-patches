@@ -210,6 +210,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_TAB_DOTS);
     }
 
+    public static void attachHideRatingPrompts(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_RATING_PROMPTS);
+    }
+
     public static void attachZVault(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_ZVAULT);
     }
@@ -271,6 +275,7 @@ public final class NezumiSettings {
             case "attachBlockTelemetry": return NezumiSettingsPage.FEATURE_TELEMETRY;
             case "attachRetryExpiredMedia": return NezumiSettingsPage.FEATURE_RETRY_EXPIRED_MEDIA;
             case "attachHideTabRedDots": return NezumiSettingsPage.FEATURE_TAB_DOTS;
+            case "attachHideRatingPrompts": return NezumiSettingsPage.FEATURE_RATING_PROMPTS;
             case "attachZVault": return NezumiSettingsPage.FEATURE_ZVAULT;
             default: return 0;
         }
