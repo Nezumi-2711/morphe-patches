@@ -307,7 +307,6 @@ final class GlassLensRenderer {
         try {
             if (glass.backdropBaseColor() != 0) recording.drawColor(glass.backdropBaseColor());
             recording.translate(margin - offsetX, margin - offsetY);
-            glass.drawBackdropUnderlay(recording);
             glass.setCapturingBackdrop(true);
             try {
                 backdropCapture.draw(recording, source, glass);

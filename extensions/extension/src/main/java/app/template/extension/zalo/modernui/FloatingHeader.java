@@ -28,7 +28,6 @@ import java.util.WeakHashMap;
 
 import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
-import app.template.extension.zalo.navigation.LiquidGlassNav;
 import app.template.extension.zalo.shared.ZaloEnv;
 import app.template.extension.zalo.ui.ZaloUi;
 
@@ -75,7 +74,6 @@ final class FloatingHeader {
 
     private String madeFor;
     private ModernChat.Look look;
-    private LiquidGlassNav.GlassConfig glass;
     private View scrim;
     private FrameLayout back;
     private FrameLayout middle;
@@ -125,9 +123,7 @@ final class FloatingHeader {
 
     void show(ModernChat.Look newLook) {
         look = newLook;
-        glass = HeaderSurface.glass(bar.getContext());
-        String wanted = look.dark + "/" + look.headerSurface + "/" + look.headerTitle + "/" + (glass == null ? "solid"
-            : glass.blurDp + "," + glass.refractDp + "," + glass.tintLight + "," + glass.tintDark + "," + glass.dispersion + "," + glass.press);
+        String wanted = look.dark + "/" + look.headerSurface + "/" + look.headerTitle;
         if (!wanted.equals(madeFor)) {
             removeBlocks();
             addBlocks();
@@ -183,7 +179,7 @@ final class FloatingHeader {
         scrim = new View(context);
         int surface = look.headerSurface & 0x00FFFFFF;
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-            new int[] { 0xF4000000 | surface, 0xE0000000 | surface, surface }));
+            new int[] { 0xFF000000 | surface, 0xBC000000 | surface, surface }));
         // Sized by sync(): a plain View that matches a wrapping parent would stretch it over the whole screen.
         holder.addView(scrim, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, bar.getHeight()));
         back = block(1, BLOCK_DP, Gravity.BOTTOM | Gravity.LEFT, EDGE_DP, 0);
@@ -203,7 +199,7 @@ final class FloatingHeader {
     }
 
     private FrameLayout block(int index, int widthDp, int gravity, int leftDp, int rightDp) {
-        FrameLayout block = HeaderSurface.create(bar.getContext(), look, glass, frame, list, false);
+        FrameLayout block = HeaderSurface.create(bar.getContext(), look.dark);
         HeaderSurface.setRadius(block, dp(BLOCK_DP) / 2f);
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(widthDp < 0 ? widthDp : dp(widthDp), dp(BLOCK_DP), gravity);
         params.setMargins(dp(leftDp), 0, dp(rightDp), dp(BLOCK_BOTTOM_DP));
@@ -320,11 +316,10 @@ final class FloatingHeader {
         return swallowing;
     }
 
-    /** The touched block gives a little and springs back; glass also bulges under the finger. */
+    /** The touched block gives a little and springs back. */
     private static boolean press(MotionEvent event, View block, View content) {
         int action = event.getActionMasked();
         if (block == null) return false;
-        if (content != null || !block.isClickable()) block.dispatchTouchEvent(event);
         if (action == MotionEvent.ACTION_DOWN) {
             scale(block, block.getWidth() > 2 * block.getHeight() ? 0.98f : 0.88f, 90L, null);
             if (content != null) scale(content, 0.88f, 90L, null);
@@ -366,7 +361,7 @@ final class FloatingHeader {
         more.setScaleY(1f);
         more.getLocationInWindow(location);
         Rect origin = new Rect(location[0], location[1], location[0] + more.getWidth(), location[1] + more.getHeight());
-        menu = new HeaderMenu((ViewGroup) window, HeaderSurface.create(bar.getContext(), look, glass, frame, list, true),
+        menu = new HeaderMenu((ViewGroup) window, HeaderSurface.create(bar.getContext(), look.dark),
             look, items, dotsIcon(), origin, () -> {
                 menu = null;
                 if (more != null) more.setVisibility(View.VISIBLE);

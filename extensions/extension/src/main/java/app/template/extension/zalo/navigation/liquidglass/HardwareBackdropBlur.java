@@ -85,7 +85,6 @@ final class HardwareBackdropBlur {
         try {
             if (glass.backdropBaseColor() != 0) recording.drawColor(glass.backdropBaseColor());
             recording.translate(-offsetX, -offsetY);
-            glass.drawBackdropUnderlay(recording);
             glass.setCapturingBackdrop(true);
             try {
                 backdropCapture.draw(recording, source, glass);
