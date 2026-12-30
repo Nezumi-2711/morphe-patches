@@ -202,6 +202,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_TELEMETRY);
     }
 
+    public static void attachBlockBackgroundTrackers(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_BACKGROUND_TRACKERS);
+    }
+
     public static void attachRetryExpiredMedia(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_RETRY_EXPIRED_MEDIA);
     }
@@ -289,6 +293,7 @@ public final class NezumiSettings {
             case "attachTranslateWithGoogle": return NezumiSettingsPage.FEATURE_TRANSLATE;
             case "attachScheduleMessages": return NezumiSettingsPage.FEATURE_SCHEDULE;
             case "attachBlockTelemetry": return NezumiSettingsPage.FEATURE_TELEMETRY;
+            case "attachBlockBackgroundTrackers": return NezumiSettingsPage.FEATURE_BACKGROUND_TRACKERS;
             case "attachRetryExpiredMedia": return NezumiSettingsPage.FEATURE_RETRY_EXPIRED_MEDIA;
             case "attachHideTabRedDots": return NezumiSettingsPage.FEATURE_TAB_DOTS;
             case "attachHideRatingPrompts": return NezumiSettingsPage.FEATURE_RATING_PROMPTS;

@@ -37,6 +37,7 @@ internal object PatchId {
     const val AMOLED_DARK_THEME = "amoled-dark-theme"
     const val BACKUP_FREQUENCY = "backup-frequency"
     const val BLOCK_TELEMETRY = "block-telemetry"
+    const val BLOCK_BACKGROUND_TRACKERS = "block-background-trackers"
     const val BUG_LOG = "bug-log"
     const val BYPASS_CONVERSATION_PROTECTION = "bypass-conversation-protection"
     const val CALL_RECORDING = "call-recording"

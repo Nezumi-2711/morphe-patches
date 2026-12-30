@@ -284,6 +284,7 @@ public final class SearchIndex {
         add(93, "remove_photo_metadata", "shield", "Xóa thông tin ẩn trong ảnh khi gửi", "Remove photo metadata when sending", NezumiSettingsPage.FEATURE_PHOTO_METADATA, Location.CHAT);
         add(94, "send_videos_in_high_quality", "video_ads", "Gửi video chất lượng cao", "Send videos in high quality", NezumiSettingsPage.FEATURE_VIDEO_QUALITY, Location.CHAT);
         add(95, "block_telemetry", "shield", "Chặn theo dõi sử dụng", "Block telemetry", NezumiSettingsPage.FEATURE_TELEMETRY, Location.GENERAL);
+        add(111, "block_background_trackers", "shield", "Chặn theo dõi chạy nền", "Block background trackers", NezumiSettingsPage.FEATURE_BACKGROUND_TRACKERS, Location.GENERAL);
         add(96, "translate_with_google", "translate", "Dịch tin nhắn bằng Google", "Translate messages with Google", NezumiSettingsPage.FEATURE_TRANSLATE, Location.CHAT);
         add(97, "translate_language", "translate", "Dịch sang", "Translate into", NezumiSettingsPage.FEATURE_TRANSLATE, Location.CHAT);
         add(98, "schedule_messages", "calendar", "Hẹn giờ gửi tin nhắn", "Schedule messages", NezumiSettingsPage.FEATURE_SCHEDULE, Location.CHAT);

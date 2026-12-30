@@ -21,6 +21,7 @@ public enum Patch {
     AMOLED_DARK_THEME("amoled-dark-theme", "appearance.AmoledTheme"),
     BACKUP_FREQUENCY("backup-frequency", "backup.BackupFrequency", "settings.BackupFrequencyDialog"),
     BLOCK_TELEMETRY("block-telemetry", "privacy.Telemetry"),
+    BLOCK_BACKGROUND_TRACKERS("block-background-trackers", "privacy.BackgroundTrackers"),
     BUG_LOG("bug-log", "buglog."),
     BYPASS_CONVERSATION_PROTECTION("bypass-conversation-protection", "chat.ChatOptions#isConversationProtectionBypassed"),
     CALL_RECORDING("call-recording", "call."),

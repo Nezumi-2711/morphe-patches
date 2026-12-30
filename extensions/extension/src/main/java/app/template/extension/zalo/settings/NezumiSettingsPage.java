@@ -157,6 +157,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_FRIEND_SUGGESTIONS = 1L << 52;
     static final long FEATURE_CHAT_TIPS = 1L << 53;
     static final long FEATURE_KEYBOARD_ON_SCROLL = 1L << 54;
+    static final long FEATURE_BACKGROUND_TRACKERS = 1L << 55;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -794,6 +795,20 @@ public final class NezumiSettingsPage {
             ZaloUi.setRowNote(ZaloUi.rowTitle(telemetryRow), telemetryEntry.title(vietnamese), vietnamese
                 ? "Không gửi nhật ký sử dụng và báo cáo lỗi cho Zalo. Cần khởi động lại để áp dụng"
                 : "Don't send usage tracking and crash reports to Zalo. Restart required to apply", darkMode);
+        }
+        if ((state.features & FEATURE_BACKGROUND_TRACKERS) != 0) {
+            SharedPreferences prefs = NezumiPrefs.of(context);
+            SearchIndex.Entry trackersEntry = SearchIndex.of("block_background_trackers");
+            View trackersRow = SearchIndex.toggleRow(list, context, trackersEntry,
+                prefs.getBoolean(NezumiPrefs.BLOCK_BACKGROUND_TRACKERS, false), darkMode, (button, checked) -> {
+                prefs.edit().putBoolean(NezumiPrefs.BLOCK_BACKGROUND_TRACKERS, checked).apply();
+                RestartPrompt.changed(NezumiPrefs.BLOCK_BACKGROUND_TRACKERS, checked);
+            });
+            ZaloUi.setRowNote(ZaloUi.rowTitle(trackersRow), trackersEntry.title(vietnamese), vietnamese
+                ? "Vị trí khi mở app và từ thư viện ảnh, CPU, bộ nhớ, cuộc gọi điện thoại, sao lưu. "
+                    + "Có hiệu lực sau khi khởi động lại Zalo"
+                : "Location at startup and from your photos, CPU, memory, phone calls, backups. "
+                    + "Applies after restarting Zalo", darkMode);
         }
         if ((state.features & FEATURE_RATING_PROMPTS) != 0) {
             SharedPreferences prefs = NezumiPrefs.of(context);

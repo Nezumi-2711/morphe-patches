@@ -30,6 +30,10 @@ public final class Hits {
         NezumiLog.hit(Patch.BLOCK_TELEMETRY);
     }
 
+    public static void blockBackgroundTrackers() {
+        NezumiLog.hit(Patch.BLOCK_BACKGROUND_TRACKERS);
+    }
+
     public static void bypassConversationProtection() {
         NezumiLog.hit(Patch.BYPASS_CONVERSATION_PROTECTION);
     }
