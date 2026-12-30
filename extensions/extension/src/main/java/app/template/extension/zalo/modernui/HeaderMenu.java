@@ -25,6 +25,7 @@ import android.window.OnBackInvokedDispatcher;
 
 import java.util.List;
 
+import app.template.extension.zalo.navigation.liquidglass.LiquidGlassView;
 import app.template.extension.zalo.ui.ZaloUi;
 
 /**
@@ -62,7 +63,7 @@ final class HeaderMenu extends FrameLayout {
     private static final int MAX_WIDTH_DP = 300;
     private static final int MIN_SIZE_DP = 34;
 
-    private final FrameLayout panel;
+    private final LiquidGlassView panel;
     private final LinearLayout rows;
     private final ImageView dots;
     private final Rect origin;
@@ -79,7 +80,7 @@ final class HeaderMenu extends FrameLayout {
     private Object backCallback;
 
     /** {@code origin} is the "more" button's place in {@code root}. */
-    HeaderMenu(ViewGroup root, FrameLayout panel, ModernChat.Look look, List<Item> items, Drawable dotsIcon,
+    HeaderMenu(ViewGroup root, LiquidGlassView panel, ModernChat.Look look, List<Item> items, Drawable dotsIcon,
             Rect origin, Runnable onClosed) {
         super(root.getContext());
         this.panel = panel;
@@ -244,7 +245,7 @@ final class HeaderMenu extends FrameLayout {
         // Smaller than the button: shrink around the button's centre.
         int insetX = Math.max(0, (origin.width() - w) / 2);
         int insetY = Math.max(0, (origin.height() - h) / 2);
-        HeaderSurface.setRadius(panel, Math.min(dp(RADIUS_DP), Math.min(w, h) / 2f));
+        panel.setCornerRadius(Math.min(dp(RADIUS_DP), Math.min(w, h) / 2f));
         panel.layout(origin.right - insetX - w, origin.top + insetY, origin.right - insetX, origin.top + insetY + h);
 
         float progress = Math.max(0f, Math.min(1f, height.value));

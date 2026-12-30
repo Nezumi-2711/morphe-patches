@@ -28,6 +28,7 @@ import java.util.WeakHashMap;
 
 import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
+import app.template.extension.zalo.navigation.liquidglass.LiquidGlassView;
 import app.template.extension.zalo.shared.ZaloEnv;
 import app.template.extension.zalo.ui.ZaloUi;
 
@@ -199,8 +200,8 @@ final class FloatingHeader {
     }
 
     private FrameLayout block(int index, int widthDp, int gravity, int leftDp, int rightDp) {
-        FrameLayout block = HeaderSurface.create(bar.getContext(), look.dark);
-        HeaderSurface.setRadius(block, dp(BLOCK_DP) / 2f);
+        LiquidGlassView block = HeaderSurface.create(bar.getContext(), look, frame, list, false);
+        block.setCornerRadius(dp(BLOCK_DP) / 2f);
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(widthDp < 0 ? widthDp : dp(widthDp), dp(BLOCK_DP), gravity);
         params.setMargins(dp(leftDp), 0, dp(rightDp), dp(BLOCK_BOTTOM_DP));
         holder.addView(block, index, params);
@@ -361,7 +362,7 @@ final class FloatingHeader {
         more.setScaleY(1f);
         more.getLocationInWindow(location);
         Rect origin = new Rect(location[0], location[1], location[0] + more.getWidth(), location[1] + more.getHeight());
-        menu = new HeaderMenu((ViewGroup) window, HeaderSurface.create(bar.getContext(), look.dark),
+        menu = new HeaderMenu((ViewGroup) window, HeaderSurface.create(bar.getContext(), look, frame, list, true),
             look, items, dotsIcon(), origin, () -> {
                 menu = null;
                 if (more != null) more.setVisibility(View.VISIBLE);
