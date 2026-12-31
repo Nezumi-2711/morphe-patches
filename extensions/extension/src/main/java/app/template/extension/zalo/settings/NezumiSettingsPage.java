@@ -1247,7 +1247,7 @@ public final class NezumiSettingsPage {
 
     /**
      * "Auto-collapse header buttons": how long the chat header buttons stay revealed after the more button is
-     * tapped (3/5/10/15 seconds). Read at each expand, so a change applies without a restart.
+     * tapped (3/5/10/15 seconds), or never collapsing them. A change applies without a restart.
      */
     private static void addHeaderAutoCollapseRow(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {
         SearchIndex.Entry entry = SearchIndex.of("chat_header_auto_collapse");
@@ -1267,8 +1267,8 @@ public final class NezumiSettingsPage {
                 if (options[index] == ChatOptions.headerAutoCollapseMs(context)) selected = index;
             }
             LockChoiceDialog.show(context, darkMode, title, vietnamese
-                ? "Thời gian các nút trên thanh tiêu đề tự thu gọn sau khi bấm nút ⋮."
-                : "How long the header buttons stay open after tapping the ⋮ button.",
+                ? "Thời gian các nút trên thanh tiêu đề tự thu gọn sau khi bấm nút ⋮. Chọn \"Không thu gọn\" để các nút luôn hiện."
+                : "How long the header buttons stay open after tapping the ⋮ button. Choose \"Never collapse\" to always show them.",
                 labels, selected, index -> {
                     NezumiPrefs.of(context).edit().putInt(NezumiPrefs.CHAT_HEADER_AUTO_COLLAPSE_MS, options[index]).apply();
                     NezumiLog.i(Patch.COLLAPSE_CHAT_HEADER_BUTTONS, "NezumiSettingsPage",
