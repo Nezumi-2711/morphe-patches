@@ -154,6 +154,10 @@ public final class Hits {
         NezumiLog.hit(Patch.GROUP_NOTIFICATIONS_BY_CONVERSATION);
     }
 
+    public static void showCallsInLiveUpdates() {
+        NezumiLog.hit(Patch.SHOW_CALLS_IN_LIVE_UPDATES);
+    }
+
     public static void highQualityVoiceMessages() {
         NezumiLog.hit(Patch.HIGH_QUALITY_VOICE_MESSAGES);
     }

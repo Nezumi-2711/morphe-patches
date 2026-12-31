@@ -162,6 +162,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_KEYBOARD_ON_SCROLL = 1L << 54;
     static final long FEATURE_BACKGROUND_TRACKERS = 1L << 55;
     static final long FEATURE_COMPACT_MINI_CHAT = 1L << 56;
+    static final long FEATURE_CALL_LIVE_UPDATES = 1L << 57;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -700,6 +701,23 @@ public final class NezumiSettingsPage {
                     : "Ask before starting a voice, video or group call", darkMode);
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.e(Patch.CONFIRM_BEFORE_CALLING, "NezumiSettingsPage", "confirm before calling row failed", failure);
+            }
+        }
+        if ((features & FEATURE_CALL_LIVE_UPDATES) != 0) {
+            try {
+                SearchIndex.Entry liveEntry = SearchIndex.of("call_live_updates");
+                View liveRow = SearchIndex.toggleRow(list, context, liveEntry,
+                    prefs.getBoolean(NezumiPrefs.CALL_LIVE_UPDATES, true), darkMode,
+                    (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_LIVE_UPDATES, checked).apply());
+                ZaloUi.setRowNote(ZaloUi.rowTitle(liveRow), liveEntry.title(vietnamese), vietnamese
+                    ? "Hiện cuộc gọi và cuộc gọi nhỡ trên thanh trạng thái. Cần Android 16 trở lên, máy có hỗ trợ và đã bật "
+                        + "\"Hiển thị hoạt động theo thời gian thực\" trong cài đặt thông báo của Zalo. "
+                        + "\"Xóa tất cả\" không xóa cuộc gọi nhỡ, cần gạt từng thông báo."
+                    : "Shows calls and missed calls in the status bar. Needs Android 16 or later, a supported device and "
+                        + "live notifications turned on in Zalo's notification settings. "
+                        + "\"Clear all\" keeps missed calls; swipe each one away.", darkMode);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.SHOW_CALLS_IN_LIVE_UPDATES, "NezumiSettingsPage", "call live updates row failed", failure);
             }
         }
         if ((features & FEATURE_CALL_BACKGROUND) != 0) {

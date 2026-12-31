@@ -37,6 +37,14 @@ this does not change server-side login/session restrictions. Do not combine it
 with another package-renaming patch. Login and simultaneous account operation
 still require device validation; local APK checks alone do not verify them.
 
+### Calls in Live Updates
+
+`Show calls in Live Updates` uses Android 16's standard Live Updates, so whether a chip appears
+depends on the device. If none does, turn on live notifications (vivo: "Hiển thị hoạt động theo
+thời gian thực") in the app's notification settings. vivo phones with the Chinese ROM only allow
+apps on vivo's own list: use `Clone package` with `packageName` set to `com.example.liveupdatetest`,
+which is on that list. Tested on vivo OriginOS 7 with a test app; other brands are untested.
+
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->

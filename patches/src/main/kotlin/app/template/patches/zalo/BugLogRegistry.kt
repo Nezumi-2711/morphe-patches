@@ -108,6 +108,7 @@ internal object PatchId {
     const val TRANSLATE_MESSAGES_WITH_GOOGLE = "translate-messages-with-google"
     const val SCHEDULE_MESSAGES = "schedule-messages"
     const val INSTALL_APK_FILES_FROM_CHATS = "install-apk-files-from-chats"
+    const val SHOW_CALLS_IN_LIVE_UPDATES = "show-calls-in-live-updates"
 }
 
 private class BugLogRegistry {
