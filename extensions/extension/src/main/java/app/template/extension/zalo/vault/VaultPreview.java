@@ -20,6 +20,7 @@ import java.util.Collections;
 
 import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
+import app.template.extension.zalo.photo.JxlImage;
 import app.template.extension.zalo.ui.ZaloUi;
 import app.template.extension.zalo.vault.crypto.StreamingAead;
 
@@ -118,7 +119,8 @@ final class VaultPreview {
                     });
                 }
                 head = head(file);
-                if (entry.type == VaultContent.UNKNOWN) {
+                // A file without a message got its type from its content; JXL photos used to be taken for documents.
+                if (entry.type == VaultContent.UNKNOWN || entry.type == VaultContent.FILE && entry.owner == null) {
                     entry.type = VaultContent.typeOf(head);
                     VaultServices.store().updateObject(entry);
                 }
@@ -217,10 +219,20 @@ final class VaultPreview {
         button.setEnabled(false);
         VaultServices.RESTORES.execute(() -> {
             String saved = null;
+            File jpeg = null;
             try {
-                saved = VaultDownload.save(context, file, entry.fileName(VaultContent.extension(head)));
-            } catch (IOException | RuntimeException failure) {
+                String extension = VaultContent.extension(head);
+                // Most apps cannot open JXL. One sent as a document stays as it was sent.
+                if (extension.equals("jxl") && entry.kind() == VaultEntry.Kind.PHOTO) {
+                    jpeg = File.createTempFile("nezumi_vault", ".jpg", context.getCacheDir());
+                    JxlImage.toJpeg(file, jpeg);
+                    extension = "jpg";
+                }
+                saved = VaultDownload.save(context, jpeg != null ? jpeg : file, entry.fileName(extension));
+            } catch (IOException | RuntimeException | OutOfMemoryError failure) {
                 NezumiLog.w(Patch.CHAT_FILE_KEEPER, TAG, "saving failed", failure);
+            } finally {
+                if (jpeg != null) jpeg.delete();
             }
             String name = saved;
             VaultServices.MAIN.post(() -> {
