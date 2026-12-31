@@ -144,6 +144,11 @@ public final class MeTab {
         return enabled && !isZStyleHidden(ZaloEnv.appContext(Patch.HIDE_ME_TAB_PROMOTIONS));
     }
 
+    /** Whether a profile without a song must not ask for one or suggest one; both lead to the zStyle music shop. */
+    public static boolean isProfileMusicPromptHidden() {
+        return isZStyleHidden(ZaloEnv.appContext(Patch.HIDE_ME_TAB_PROMOTIONS));
+    }
+
     /** Hook of {@code ym1.B}: drops the zStyle button from the quick access buttons ({@code obk}) of a profile. */
     public static void removeZStyleQuickAccess(List<?> items) {
         try {
