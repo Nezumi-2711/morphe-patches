@@ -1,6 +1,8 @@
 package app.template.extension.zalo.chat;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,15 +29,16 @@ public class DefaultReactionTest {
     @Test
     public void heartComesFirstAndOnce() {
         assertEquals(Arrays.asList("/-heart", ":>", "/-strong"),
-            DefaultReaction.choices(Arrays.asList(":>", "/-heart", "/-strong", ":>"), ""));
-        assertEquals(Collections.singletonList("/-heart"), DefaultReaction.choices(Collections.emptyList(), ""));
+            DefaultReaction.choices(Arrays.asList(":>", "/-heart", "/-strong", ":>")));
+        assertEquals(Collections.singletonList("/-heart"), DefaultReaction.choices(Collections.emptyList()));
     }
 
     @Test
-    public void chosenEmojiStaysWhenNoLongerAFavorite() {
-        assertEquals(Arrays.asList("/-heart", ":>", "/-strong"),
-            DefaultReaction.choices(Arrays.asList("/-heart", ":>"), "/-strong"));
-        assertEquals(Arrays.asList("/-heart", ":>"), DefaultReaction.choices(Arrays.asList("/-heart", ":>"), ":>"));
+    public void textIsNotAmongTheEmojiOfTheGrid() {
+        List<Object> rows = Arrays.asList("Zalo", Arrays.asList("/-heart", ":>"));
+        assertTrue(ReactionGridDialog.isListed(rows, ":>"));
+        assertFalse(ReactionGridDialog.isListed(rows, "hello"));
+        assertFalse(ReactionGridDialog.isListed(rows, "Zalo"));
     }
 
     @Test

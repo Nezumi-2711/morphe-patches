@@ -195,7 +195,7 @@ public final class SearchIndex {
         add(1, "about", "info_circle", "Nezumi Patches", "Nezumi Patches", 0, Location.MAIN);
         add(2, "rename_entry", "edit", "Đổi tên mục cài đặt", "Rename settings entry", 0, Location.GENERAL);
         add(3, "online_status", "user_status", "Ẩn trạng thái hoạt động", "Hide activity status", NezumiSettingsPage.FEATURE_ONLINE_STATUS, Location.CHAT);
-        add(4, "reaction", "face_smile", "Mở khóa biểu tượng cảm xúc", "Unlock reaction icons", NezumiSettingsPage.FEATURE_REACTION, Location.CHAT);
+        add(4, "reaction", "face_smile", "Biểu tượng cảm xúc tùy chỉnh", "Custom reactions", NezumiSettingsPage.FEATURE_REACTION, Location.CHAT);
         add(5, "typing", "more_horizontal", "Ẩn trạng thái đang nhập", "Hide typing status", NezumiSettingsPage.FEATURE_TYPING, Location.CHAT);
         add(6, "read_receipts", "read_message", "Ẩn trạng thái đã xem", "Hide read receipts", NezumiSettingsPage.FEATURE_READ_RECEIPTS, Location.CHAT);
         add(7, "mark_as_read", "bubble_multiselect", "Hiện nút Đánh dấu đã xem", "Show Mark as read button", NezumiSettingsPage.FEATURE_READ_RECEIPTS, Location.CHAT);

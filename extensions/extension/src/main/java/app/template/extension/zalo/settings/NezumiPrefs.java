@@ -9,10 +9,14 @@ public final class NezumiPrefs {
 
     private static final String NAME = "nezumi_settings";
     public static final String REACTION = "unlock_icon_react";
-    /** Default reaction of every chat without its own: an emoji code, e.g. {@code /-strong}; unset = Zalo's own default. */
+    /** Default reaction of every chat without its own: an emoji code, e.g. {@code /-strong}, or a short text; unset = Zalo's own default. */
     public static final String DEFAULT_REACTION = "default_reaction";
-    /** Prefix of a chat's own default reaction, followed by "account:conversation"; value is an emoji code. */
+    /** Prefix of a chat's own default reaction, followed by "account:conversation"; value is an emoji code or a short text. */
     public static final String CHAT_DEFAULT_REACTION = "default_reaction:";
+    /** Milliseconds between reactions sent several times: 100-10000, the last one used; default 500. */
+    public static final String REACTION_REPEAT_DELAY_MS = "reaction_repeat_delay_ms";
+    /** Whether the user confirmed once that sending a reaction several times is at their own risk. */
+    public static final String REACTION_REPEAT_ACCEPTED = "reaction_repeat_accepted";
     public static final String HIDE_TYPING = "hide_text_typing";
     public static final String HIDE_READ_RECEIPTS = "hide_read_receipts";
     /** Child of {@link #HIDE_READ_RECEIPTS}: whether the chat toolbar shows the Mark as read button. */

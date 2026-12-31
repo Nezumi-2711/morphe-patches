@@ -42,7 +42,7 @@ internal object PatchId {
     const val BYPASS_CONVERSATION_PROTECTION = "bypass-conversation-protection"
     const val CALL_RECORDING = "call-recording"
     const val CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES = "chat-heads-instead-of-android-bubbles"
-    const val CHAT_REACTION_PICKER = "chat-reaction-picker"
+    const val CUSTOM_REACTIONS = "custom-reactions"
     const val CLONE_PACKAGE = "clone-package"
     const val CUSTOM_ACCENT_COLOR = "custom-accent-color"
     const val CUSTOM_AUTO_REPLIES = "custom-auto-replies"

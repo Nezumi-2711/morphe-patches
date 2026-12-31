@@ -46,8 +46,8 @@ public final class Hits {
         NezumiLog.hit(Patch.CHAT_HEADS_INSTEAD_OF_ANDROID_BUBBLES);
     }
 
-    public static void chatReactionPicker() {
-        NezumiLog.hit(Patch.CHAT_REACTION_PICKER);
+    public static void customReactions() {
+        NezumiLog.hit(Patch.CUSTOM_REACTIONS);
     }
 
     public static void clonePackage() {
