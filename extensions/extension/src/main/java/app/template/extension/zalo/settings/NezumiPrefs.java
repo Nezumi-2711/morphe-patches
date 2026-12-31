@@ -66,7 +66,7 @@ public final class NezumiPrefs {
     public static final String SEND_VIDEOS_IN_HIGH_QUALITY = "send_videos_in_high_quality";
     /** Translate messages with Google instead of Zalo; default off. */
     public static final String TRANSLATE_WITH_GOOGLE = "translate_with_google";
-    /** Language to translate into, as Zalo names it; unset = the app language. */
+    /** Language to translate into, as Zalo names it; unset = the app language. A chat may have its own. */
     public static final String TRANSLATE_LANGUAGE = "translate_language";
     /** Offer scheduled sends, and send them when due; default on. */
     public static final String SCHEDULE_MESSAGES = "schedule_messages";

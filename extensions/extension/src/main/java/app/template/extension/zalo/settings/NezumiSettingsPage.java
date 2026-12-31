@@ -1360,11 +1360,7 @@ public final class NezumiSettingsPage {
         Runnable updateNote = () -> ZaloUi.setRowNote(label, languageLabel,
             TranslateSettings.languageName(TranslateSettings.target(context), vietnamese), ZaloUi.secondaryText(darkMode));
         language.setOnClickListener(view -> {
-            String[] names = new String[TranslateSettings.LANGUAGES.length];
-            for (int index = 0; index < names.length; index++) {
-                names[index] = TranslateSettings.languageName(TranslateSettings.LANGUAGES[index], vietnamese);
-            }
-            LockChoiceDialog.show(context, darkMode, languageLabel, null, names,
+            LockChoiceDialog.show(context, darkMode, languageLabel, null, TranslateSettings.languageNames(vietnamese),
                 Arrays.asList(TranslateSettings.LANGUAGES).indexOf(TranslateSettings.target(context)), index -> {
                     prefs.edit().putString(NezumiPrefs.TRANSLATE_LANGUAGE, TranslateSettings.LANGUAGES[index]).apply();
                     updateNote.run();
