@@ -20,14 +20,28 @@ import java.util.List;
 
 import app.template.extension.zalo.ui.ZaloUi;
 
-/** Picks the default reaction of a chat from all of Zalo's: a scrolling grid with a heading per group. Picking one closes it. */
-final class ReactionGridDialog {
+/** Picks the default reaction, for all chats or for one, from all of Zalo's: a scrolling grid with a heading per group. Picking one closes it. */
+public final class ReactionGridDialog {
     private ReactionGridDialog() { }
 
     private static final int COLUMNS = 6;
 
-    static void show(Context context, boolean dark, boolean vietnamese, String title, String chatId) {
-        String chosen = DefaultReaction.chosen(context, chatId);
+    /** For all chats; {@code onChosen} runs after a pick. */
+    public static void showGlobal(Context context, boolean dark, boolean vietnamese, String title, Runnable onChosen) {
+        show(context, dark, vietnamese, title, DefaultReaction.global(context), emoji -> {
+            DefaultReaction.chooseGlobal(context, emoji);
+            onChosen.run();
+        });
+    }
+
+    /** For one chat. */
+    static void showForChat(Context context, boolean dark, boolean vietnamese, String title, String chatId) {
+        show(context, dark, vietnamese, title, DefaultReaction.chosen(context, chatId),
+            emoji -> DefaultReaction.chooseOwn(context, chatId, emoji));
+    }
+
+    private static void show(Context context, boolean dark, boolean vietnamese, String title, String chosen,
+            OnPick onPick) {
         List<Object> rows = DefaultReaction.rows(chosen, vietnamese, COLUMNS);
         String selected = chosen.isEmpty() ? DefaultReaction.HEART : chosen;
 
@@ -52,7 +66,7 @@ final class ReactionGridDialog {
         list.setSelector(new ColorDrawable(0));
         list.setAdapter(new Rows(context, dark, rows, selected, emoji -> {
             dialog.dismiss();
-            DefaultReaction.choose(context, chatId, emoji);
+            onPick.picked(emoji);
         }));
         box.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 

@@ -11,6 +11,20 @@ import org.junit.Test;
 
 public class DefaultReactionTest {
     @Test
+    public void chatsOwnReactionWinsOverTheOneForAllChats() {
+        assertEquals("", DefaultReaction.effective("", ""));
+        assertEquals("/-strong", DefaultReaction.effective("", "/-strong"));
+        assertEquals(":>", DefaultReaction.effective(":>", "/-strong"));
+        assertEquals(DefaultReaction.HEART, DefaultReaction.effective(DefaultReaction.HEART, "/-strong"));
+    }
+
+    @Test
+    public void onlyChoicesOfSingleChatsAreCleared() {
+        assertEquals(Arrays.asList("default_reaction:1:2", "default_reaction:3:group_4"), DefaultReaction.ownKeys(
+            Arrays.asList("default_reaction", "default_reaction:1:2", "unlock_icon_react", "default_reaction:3:group_4")));
+    }
+
+    @Test
     public void heartComesFirstAndOnce() {
         assertEquals(Arrays.asList("/-heart", ":>", "/-strong"),
             DefaultReaction.choices(Arrays.asList(":>", "/-heart", "/-strong", ":>"), ""));

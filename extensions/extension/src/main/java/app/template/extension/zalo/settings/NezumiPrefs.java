@@ -9,8 +9,10 @@ public final class NezumiPrefs {
 
     private static final String NAME = "nezumi_settings";
     public static final String REACTION = "unlock_icon_react";
-    /** Prefix of a chat's default reaction, followed by "account:conversation"; value is an emoji code, e.g. {@code /-strong}. */
-    public static final String DEFAULT_REACTION = "default_reaction:";
+    /** Default reaction of every chat without its own: an emoji code, e.g. {@code /-strong}; unset = Zalo's own default. */
+    public static final String DEFAULT_REACTION = "default_reaction";
+    /** Prefix of a chat's own default reaction, followed by "account:conversation"; value is an emoji code. */
+    public static final String CHAT_DEFAULT_REACTION = "default_reaction:";
     public static final String HIDE_TYPING = "hide_text_typing";
     public static final String HIDE_READ_RECEIPTS = "hide_read_receipts";
     /** Child of {@link #HIDE_READ_RECEIPTS}: whether the chat toolbar shows the Mark as read button. */

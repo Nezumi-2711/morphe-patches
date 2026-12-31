@@ -47,7 +47,7 @@ public final class ReactionChatRow {
                 Activity activity = UpdateChecker.resumedActivity();
                 if (activity == null) return false;
                 boolean vi = ZaloEnv.isVietnamese(Patch.CHAT_REACTION_PICKER, activity);
-                ReactionGridDialog.show(activity, ZaloUi.isDarkMode(activity), vi, title(vi), chat.uid);
+                ReactionGridDialog.showForChat(activity, ZaloUi.isDarkMode(activity), vi, title(vi), chat.uid);
                 return false;
             }
         });

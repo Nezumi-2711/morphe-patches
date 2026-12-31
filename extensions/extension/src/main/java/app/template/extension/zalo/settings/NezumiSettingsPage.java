@@ -12,6 +12,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -39,9 +40,11 @@ import app.template.extension.zalo.buglog.Patch;
 import app.template.extension.zalo.call.CallRecorder;
 import app.template.extension.zalo.call.RecordingFolder;
 import app.template.extension.zalo.chat.ChatOptions;
+import app.template.extension.zalo.chat.DefaultReaction;
 import app.template.extension.zalo.chat.MessageInputLines;
 import app.template.extension.zalo.chat.MuteMentionAll;
 import app.template.extension.zalo.chat.NotificationKeywordFilter;
+import app.template.extension.zalo.chat.ReactionGridDialog;
 import app.template.extension.zalo.chat.NotificationKeywords;
 import app.template.extension.zalo.chat.OnlineStatus;
 import app.template.extension.zalo.messages.MessagesTab;
@@ -365,6 +368,7 @@ public final class NezumiSettingsPage {
         if ((features & FEATURE_REACTION) != 0) {
             SearchIndex.toggleRow(list, context, SearchIndex.of("reaction"), prefs.getBoolean(NezumiPrefs.REACTION, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.REACTION, checked).apply());
+            addDefaultReactionRow(list, context, darkMode, vietnamese);
         }
         if ((features & FEATURE_TYPING) != 0) {
             SearchIndex.toggleRow(list, context, SearchIndex.of("typing"), prefs.getBoolean(NezumiPrefs.HIDE_TYPING, false), darkMode,
@@ -1253,6 +1257,53 @@ public final class NezumiSettingsPage {
         });
         list.addView(item);
         updateNote.run();
+    }
+
+    /** The emoji a double tap sends in every chat without its own; a chat's own is chosen in its options. */
+    private static void addDefaultReactionRow(LinearLayout list, Context context, boolean darkMode, boolean vietnamese) {
+        LinearLayout group = ZaloUi.linkedRows(list, context, darkMode);
+        SearchIndex.Entry entry = SearchIndex.of("default_reaction");
+        String title = entry.title(vietnamese);
+        View item = SearchIndex.row(context, entry, true, darkMode);
+        TextView label = ZaloUi.rowTitle(item);
+        Runnable updateNote = () -> {
+            String chosen = DefaultReaction.global(context);
+            ZaloUi.setRowNote(label, title, TextUtils.concat(
+                DefaultReaction.picture(chosen.isEmpty() ? DefaultReaction.HEART : chosen, label.getTextSize()),
+                vietnamese ? " · Gửi khi nhấn đúp vào tin nhắn. Có thể đặt riêng trong Tùy chọn của từng đoạn chat"
+                    : " · Sent by a double tap on a message. Each chat can have its own in its options"),
+                ZaloUi.secondaryText(darkMode));
+        };
+        item.setOnClickListener(view -> ReactionGridDialog.showGlobal(context, darkMode, vietnamese, title, updateNote));
+        group.addView(item);
+        updateNote.run();
+        addReactionForAllChatsRow(group, context, darkMode, vietnamese);
+    }
+
+    /** Drops the default reaction chosen in single chats, after a confirmation. */
+    private static void addReactionForAllChatsRow(LinearLayout group, Context context, boolean darkMode, boolean vietnamese) {
+        SearchIndex.Entry entry = SearchIndex.of("default_reaction_all_chats");
+        View item = SearchIndex.row(context, entry, false, darkMode);
+        ZaloUi.setRowNote(ZaloUi.rowTitle(item), entry.title(vietnamese),
+            vietnamese ? "Thay cả biểu tượng đã đặt riêng trong từng đoạn chat"
+                : "Also replaces the reaction chosen in single chats", darkMode);
+        item.setOnClickListener(view -> {
+            int count = DefaultReaction.ownCount(context);
+            if (count == 0) {
+                Toast.makeText(context, vietnamese ? "Mọi đoạn chat đều đang dùng mặc định chung"
+                    : "All chats already use this default reaction", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            ZaloUi.confirm(context, darkMode, vietnamese ? "Áp dụng cho mọi đoạn chat?" : "Apply to all chats?",
+                vietnamese ? count + " đoạn chat có biểu tượng cảm xúc riêng sẽ chuyển sang dùng mặc định chung. Không thể hoàn tác."
+                    : "Chats with their own reaction: " + count + ". They will use the default for all chats instead. This cannot be undone.",
+                vietnamese ? "Hủy" : "Cancel", vietnamese ? "Áp dụng" : "Apply", null, () -> {
+                    DefaultReaction.clearOwn(context);
+                    Toast.makeText(context, vietnamese ? "Đã áp dụng cho mọi đoạn chat" : "Applied to all chats",
+                        Toast.LENGTH_SHORT).show();
+                });
+        });
+        group.addView(item);
     }
 
     /** How long Custom auto replies leaves a person alone after this account last wrote to them. */

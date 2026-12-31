@@ -66,7 +66,7 @@ private object ViewerReactionIconsFingerprint : Fingerprint(
 @Suppress("unused")
 val chatReactionPickerPatch = patch(
     name = "Chat reaction picker",
-    description = "Enables the chat reaction picker without the matching subscription package. Each chat has its own default reaction, chosen in the chat's options and sent by double-tapping a text message instead of the react button.",
+    description = "Enables the chat reaction picker without the matching subscription package. Double-tapping a text message sends the default reaction instead of the react button. Choose it for all chats in Nezumi's Settings, or for one chat in its options.",
     default = true,
 ) {
     category("Chat")
