@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v2.2.0-dev.2** (`dev`) · **75 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v2.2.0-dev.3** (`dev`) · **76 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -20,7 +20,6 @@
 | **Call recording** | Adds a record button to 1-1 and group calls, with optional auto-recording of voice and video calls and auto-sending of 1-1 recordings. Each chat's info lists its recordings, and a call's message has a play button for them. |
 | **Chat File Keeper** | Experimental. Backs up chat media and files, encrypted, to your own S3 server and shows them again after Zalo deletes them. Requires S3 setup. |
 | **Chat heads instead of Android bubbles** | Uses Zalo's overlay chat heads instead of native Android bubbles on Android 11 and newer. Nezumi's Settings has a switch for a smaller, rounded chat window. |
-| **Chat reaction picker** | Enables the chat reaction picker without the matching subscription package. Each chat has its own default reaction, chosen in the chat's options and sent by double-tapping a text message instead of the react button. |
 | **Clone package** | Installs an ARM64 Zalo clone alongside the original with a custom package and app name. Separate accounts are required.<br><sub>Options: Clone package name, Clone app name</sub> |
 | **Collapse chat header buttons** | Hides chat toolbar buttons behind a ⋮ button to show more of the conversation name. |
 | **Confirm before calling** | Asks for confirmation before starting a voice, video or group call, so a mis-tap does not ring anyone. |
@@ -31,6 +30,7 @@
 | **Custom auto replies** | Experimental. Create, edit and switch on any number of auto replies on a personal account, each with its own text, receivers and hours. Replies are sent by this phone, only while it is online and Zalo is running in the background. Zalo may treat frequent automatic messages as spam. |
 | **Custom font** | Changes the font of Zalo's text, chat messages, info card, options and contacts. |
 | **Custom gallery picker** | Lets the chat picker's gallery button open any installed gallery or file app instead of Google Photos. Long-press the button to change the app.<br><sub>Options: Default gallery app</sub> |
+| **Custom reactions** | React with any emoji or short text, no subscription needed. Double-tap a message to send your default reaction. |
 | **Custom sounds** | Sets custom notification and incoming-call sounds. |
 | **Customize navigation tabs** | Hides and reorders the tabs of Zalo's main navigation bar. The first tab opens when Zalo starts. |
 | **Delete all media** | Adds a Delete all item to each Media Store tab in chat info that deletes every photo, video, link, file or voice message in it after a confirmation. |
@@ -38,7 +38,7 @@
 | **Fix video call volume** | Fixes very low incoming voice volume on speaker in video calls. Only enable it if your video calls are too quiet. |
 | **Group notifications by conversation** | Shows every chat as its own notification instead of one shared "Zalo" bundle. Can be switched off in Nezumi Settings. |
 | **Hide Business Box in Messages** | Hides the Business Box row in Messages. |
-| **Hide Me tab promotions** | Hides the zBusiness, zCloud and zStyle promotion rows of the Me tab, each with its own switch in Nezumi's Settings. The zCloud switch also hides its red dot and reminder. |
+| **Hide Me tab promotions** | Hides the zBusiness, zCloud and zStyle promotion rows of the Me tab, each with its own switch in Nezumi's Settings. The zCloud switch also hides its red dot and reminder; the zStyle switch also hides its buttons and the music suggestions on the profile page. |
 | **Hide Media Box in Messages** | Hides the Media Box row in Messages. |
 | **Hide OA accounts in Messages** | Hides OA accounts in Messages and/or mutes their notifications. |
 | **Hide Zalo Video ads** | Stops Zalo Video from loading sponsored videos and overlay, comment and outstream ads. |
@@ -81,7 +81,8 @@
 | **Send photos in original quality** | Unlocks Zalo's original-photo quality option and selects it by default, keeping the normal quality picker. |
 | **Send videos in high quality** | Adds a setting to send chat videos at up to 1080p, 8 Mbps and 60 fps. Longer videos get a lower bitrate to stay within Zalo's size limit. Off by default. |
 | **Share sheet pinned chats** | Adds your pinned chats to the top of the share and forward sheet, plus a Pin to share sheet switch in chat info. |
-| **Translate messages with Google** | Adds a setting to translate messages with Google's free service instead of Zalo's, into any of 22 languages, and a switch in each chat's options to translate its new messages automatically. Translated messages are sent to Google. The service is unofficial and may block frequent use for a while. Off by default. |
+| **Show calls in Live Updates** | Shows calls and missed calls as a chip in the status bar on Android 16 and later, where the device supports Live Updates. Can be switched off in Nezumi Settings. |
+| **Translate messages with Google** | Adds a setting to translate messages with Google's free service instead of Zalo's, into any of 22 languages, a switch in each chat's options to translate its new messages automatically, and the chat's own language in its more menu. Translated messages are sent to Google. The service is unofficial and may block frequent use for a while. Off by default. |
 | **Unlimited quick messages** | Removes the client-side limit on the number of quick messages. |
 | **View online status privately** | Hides your activity status and shows the other person's confirmed online status in the chat header when available. |
 | **View stories anonymously** | Stops telling Zalo which Stories you have seen, so you do not appear in the viewer list. They still show as seen on this phone. Reacting or replying to a Story still reveals you. |
