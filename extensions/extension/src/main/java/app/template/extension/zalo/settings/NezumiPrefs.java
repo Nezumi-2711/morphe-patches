@@ -86,7 +86,7 @@ public final class NezumiPrefs {
     public static final String HIDE_ME_TAB_ZBUSINESS = "hide_me_tab_zbusiness";
     /** Me tab: hide the zCloud row while the account has no zCloud plan; default off. */
     public static final String HIDE_ME_TAB_ZCLOUD = "hide_me_tab_zcloud";
-    /** Me tab: hide the zStyle row; default off. */
+    /** Me tab: hide the zStyle row, and the zStyle buttons on the profile page; default off. */
     public static final String HIDE_ME_TAB_ZSTYLE = "hide_me_tab_zstyle";
     public static final String HIDE_OA_MESSAGES = "hide_oa_messages";
     public static final String MUTE_OA_MESSAGES = "mute_oa_messages";

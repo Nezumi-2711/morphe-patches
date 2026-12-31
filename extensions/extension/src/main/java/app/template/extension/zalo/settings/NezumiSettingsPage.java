@@ -566,9 +566,12 @@ public final class NezumiSettingsPage {
             });
         ZaloUi.setRowNote(ZaloUi.rowTitle(cloudRow), cloudEntry.title(vietnamese), vietnamese
             ? "Ẩn cả chấm đỏ và lời nhắc zCloud" : "Also hides the zCloud red dot and reminder", darkMode);
-        SearchIndex.toggleRow(list, context, SearchIndex.of("me_tab_zstyle"),
+        SearchIndex.Entry styleEntry = SearchIndex.of("me_tab_zstyle");
+        View styleRow = SearchIndex.toggleRow(list, context, styleEntry,
             prefs.getBoolean(NezumiPrefs.HIDE_ME_TAB_ZSTYLE, false), darkMode,
             (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.HIDE_ME_TAB_ZSTYLE, checked).apply());
+        ZaloUi.setRowNote(ZaloUi.rowTitle(styleRow), styleEntry.title(vietnamese), vietnamese
+            ? "Ẩn cả nút zStyle trên trang cá nhân" : "Also hides the zStyle buttons on the profile page", darkMode);
     }
 
     private static void addMessagesRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese,

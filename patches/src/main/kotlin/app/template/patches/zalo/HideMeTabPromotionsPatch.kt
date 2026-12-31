@@ -12,6 +12,7 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -30,6 +31,8 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 //    constructor, so after an edit a fresh dax is built over the edited document and replaces the parameter.
 //    The row is flagged GONE, the rows below move up and the body gets shorter. A tree counts as done only
 //    after a real edit.
+//  - The user's own profile (issue 141): the decoration button of the header is not built, and the zStyle button
+//    is dropped from the quick access list, while zStyle is hidden.
 private const val ME_TAB_VIEW = "Lcom/zing/zalo/ui/maintab/me/TabMeView;"
 private const val ME_TAB = "Lapp/template/extension/zalo/metab/MeTab;"
 
@@ -72,6 +75,20 @@ private object CloudReminderFingerprint : Fingerprint(
     filters = listOf(string("not a zCloud Basic user"), string("a Tab Me tip shows on the zCloud item")),
 )
 
+/** `MyProfileView.n5(ActionBarMenu)`: builds the header buttons of the user's own profile. */
+private object MyProfileMenuFingerprint : Fingerprint(
+    definingClass = "Lcom/zing/zalo/social/presentation/profile/own_profile/MyProfileView;",
+    returnType = "V",
+    parameters = listOf("Lcom/zing/zalo/zview/actionbar/ActionBarMenu;"),
+)
+
+/** `ym1.B(ym1, JSONObject)`: parses the quick access buttons (`obk`) of a profile. */
+private object ProfileQuickAccessFingerprint : Fingerprint(
+    returnType = "Ljava/util/ArrayList;",
+    parameters = listOf("L", "Lorg/json/JSONObject;"),
+    filters = listOf(string("quick_access"), string("action.open.story_archive")),
+)
+
 /**
  * `ZinstantRootLayout.setZinstantRootView(dax)`: gives the Zinstant root tree to the layout, before the view
  * nodes are shown; the hook may replace the parameter with a `dax` rebuilt over an edited document.
@@ -85,7 +102,8 @@ private object ZinstantSetRootFingerprint : Fingerprint(
 val hideMeTabPromotionsPatch = patch(
     name = "Hide Me tab promotions",
     description = "Hides the zBusiness, zCloud and zStyle promotion rows of the Me tab, each with its own " +
-        "switch in Nezumi's Settings. The zCloud switch also hides its red dot and reminder.",
+        "switch in Nezumi's Settings. The zCloud switch also hides its red dot and reminder; the zStyle switch " +
+        "also hides its buttons on the profile page.",
     default = true,
 ) {
     category("Ads & clutter")
@@ -159,7 +177,25 @@ val hideMeTabPromotionsPatch = patch(
             """.trimIndent(),
         )
 
-        registerHooks(PatchId.HIDE_ME_TAB_PROMOTIONS, rowList, activationTip, setRoot, findTip, cloudReminder)
+        // The profile decoration button is only built when the server flag, the one boolean n5 reads, is on.
+        check(MyProfileMenuFingerprint.matchAll(1..1).size == 1)
+        val profileMenu = MyProfileMenuFingerprint.method
+        val decorFlag = profileMenu.implementation!!.instructions.withIndex()
+            .single { (_, instruction) -> instruction.opcode == Opcode.SGET_BOOLEAN }
+        val decorRegister = (decorFlag.value as OneRegisterInstruction).registerA
+        profileMenu.addInstructions(decorFlag.index + 1, """
+            invoke-static/range {v$decorRegister .. v$decorRegister}, $ME_TAB->showProfileDecor(Z)Z
+            move-result v$decorRegister
+        """.trimIndent())
+
+        check(ProfileQuickAccessFingerprint.matchAll(1..1).size == 1)
+        val quickAccess = ProfileQuickAccessFingerprint.method
+        quickAccess.hookReturnedObject { list ->
+            "invoke-static {v$list}, $ME_TAB->removeZStyleQuickAccess(Ljava/util/List;)V"
+        }
+
+        registerHooks(PatchId.HIDE_ME_TAB_PROMOTIONS, rowList, activationTip, setRoot, findTip, cloudReminder,
+            profileMenu, quickAccess)
 
         attachNezumiSettings("attachMeTabPromotions")
     }

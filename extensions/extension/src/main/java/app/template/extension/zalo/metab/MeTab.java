@@ -43,6 +43,8 @@ public final class MeTab {
     private static final int ZOM_GONE = 8;
     /** Largest height of a node taken as the blank spacer between two row groups. */
     private static final int SPACER_MAX_HEIGHT = 40;
+    /** Tallest line that closes a row inside its own node. */
+    private static final int DIVIDER_MAX_HEIGHT = 8;
     private static final int MAX_SEARCH_DEPTH = 8;
     private static final int MAX_SEARCH_NODES = 3000;
 
@@ -137,6 +139,32 @@ public final class MeTab {
         }
     }
 
+    /** Hook of {@code MyProfileView.n5}: whether the header of the user's own profile gets its decoration button. */
+    public static boolean showProfileDecor(boolean enabled) {
+        return enabled && !isZStyleHidden(ZaloEnv.appContext(Patch.HIDE_ME_TAB_PROMOTIONS));
+    }
+
+    /** Hook of {@code ym1.B}: drops the zStyle button from the quick access buttons ({@code obk}) of a profile. */
+    public static void removeZStyleQuickAccess(List<?> items) {
+        try {
+            if (items == null || !isZStyleHidden(ZaloEnv.appContext(Patch.HIDE_ME_TAB_PROMOTIONS))) return;
+            for (java.util.Iterator<?> it = items.iterator(); it.hasNext(); ) {
+                if (isZStyleButton(it.next())) it.remove();
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            NezumiLog.swallowedOnce(Patch.HIDE_ME_TAB_PROMOTIONS, TAG, "zStyle quick access removal failed", failure);
+        }
+    }
+
+    /**
+     * Whether a quick access button opens zStyle: by its action data ({@code obk.a}) or title ({@code obk.f}), as the
+     * server does not send it with Zalo's own zStyle type.
+     */
+    static boolean isZStyleButton(Object item) throws ReflectiveOperationException {
+        String button = field(item, "a") + " " + field(item, "f");
+        return button.toLowerCase(java.util.Locale.ROOT).contains("zstyle");
+    }
+
     /**
      * Hook at the start of {@code ZinstantRootLayout.setZinstantRootView(dax)} for the Me tab sections: removes the
      * zStyle row from the layout tree of the body. By then the tree is laid out, but the view nodes of {@code dax}
@@ -177,35 +205,36 @@ public final class MeTab {
     }
 
     /**
-     * Finds the zStyle row: the highest node (up to {@link #MAX_SEARCH_DEPTH} deep) that carries a click to the zStyle shop, else the
-     * node holding a text that starts with "zStyle", taken up to the row below a container with several rows.
-     * {@code path} gets the nodes from the root to the row's parent (the row list); returns the row's index there.
+     * Finds the zStyle row: from the node that opens the zStyle shop, else the text that starts with "zStyle", up to
+     * the whole row ({@link #rowDepth}). {@code path} gets the nodes from the root to the row's parent (the row
+     * list); returns the row's index there, or -1 when there is no zStyle row or its bounds are unclear.
      */
-    private static int findZStyleRow(Object root, List<Object> path) throws ReflectiveOperationException {
+    static int findZStyleRow(Object root, List<Object> path) throws ReflectiveOperationException {
         List<Object> found = new ArrayList<>();
-        if (!findNode(root, 0, false, found, new int[] {0})) {
-            found.clear();
-            if (!findNode(root, 0, true, found, new int[] {0})) return -1;
-            // A text deep in a row: climb until the parent holds several rows.
-            int at = found.size() - 1;
-            while (at > 1) {
-                Object[] siblings = children(found.get(at - 1));
-                if (siblings != null && siblings.length >= 3) break;
-                at--;
-            }
-            found = new ArrayList<>(found.subList(0, at + 1));
+        if (!findNode(root, 0, false, found, new int[] {0}) && !findNode(root, 0, true, found, new int[] {0})) return -1;
+        int at = rowDepth(found);
+        if (at < 1) {
+            NezumiLog.w(Patch.HIDE_ME_TAB_PROMOTIONS, TAG, "zStyle row bounds unclear, row left as is");
+            return -1;
         }
-        if (found.size() < 2) return -1;
-        Object row = found.get(found.size() - 1);
-        Object list = found.get(found.size() - 2);
-        path.addAll(found.subList(0, found.size() - 1));
-        Object[] rows = children(list);
-        if (rows != null) {
-            for (int i = 0; i < rows.length; i++) {
-                if (rows[i] == row) return i;
-            }
+        path.addAll(found.subList(0, at));
+        Object[] rows = children(found.get(at - 1));
+        for (int i = 0; i < rows.length; i++) {
+            if (rows[i] == found.get(at)) return i;
         }
         return -1;
+    }
+
+    /**
+     * Depth in {@code path} of the whole row its last node is in: the closest node as wide as the root, then up while
+     * the parent is no taller than that row and its divider, so never a node that holds other rows too. -1 for none.
+     */
+    private static int rowDepth(List<Object> path) throws ReflectiveOperationException {
+        int width = width(path.get(0));
+        int at = path.size() - 1;
+        while (at > 0 && width(path.get(at)) < width) at--;
+        while (at > 0 && height(path.get(at - 1)) <= height(path.get(at)) + DIVIDER_MAX_HEIGHT) at--;
+        return at > 0 ? at : -1;
     }
 
     private static boolean findNode(Object node, int depth, boolean byText, List<Object> path, int[] budget)
@@ -353,6 +382,11 @@ public final class MeTab {
         Object bound = field(node, "mBound");
         int height = bound == null ? 0 : intField(bound, "bottom") - intField(bound, "top");
         return height > 0 ? height : intField(node, "mHeight");
+    }
+
+    private static int width(Object node) throws ReflectiveOperationException {
+        Object bound = field(node, "mBound");
+        return bound == null ? 0 : intField(bound, "right") - intField(bound, "left");
     }
 
     private static Object[] children(Object node) throws ReflectiveOperationException {
