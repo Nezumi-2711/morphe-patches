@@ -34,4 +34,21 @@ public class CallLiveUpdateTest {
         assertEquals(Kind.ONGOING_VOICE, CallLiveUpdate.kindOf("incall", true, "ic_call_outgoing_white"));
         assertEquals(Kind.ONGOING, CallLiveUpdate.kindOf("incall", true, "ic_video_call_incoming_white"));
     }
+
+    @Test
+    public void missedCallNamesTheCaller() {
+        assertEquals("Nhỡ: Lan", CallLiveUpdate.missedText(true, "Lan"));
+        assertEquals("Missed: Lan", CallLiveUpdate.missedText(false, " Lan "));
+        assertEquals("Nhỡ: Lan", CallLiveUpdate.missedText(true, "Người lạ: Lan"));
+        assertEquals("Missed: Lan", CallLiveUpdate.missedText(false, "Stranger: Lan"));
+        assertEquals("Gọi nhỡ", CallLiveUpdate.missedText(true, null));
+        assertEquals("Missed", CallLiveUpdate.missedText(false, " "));
+    }
+
+    @Test
+    public void longCallerNameIsCutWithoutSplittingAnEmoji() {
+        assertEquals("Nhỡ: 1234567890123456", CallLiveUpdate.missedText(true, "1234567890123456"));
+        assertEquals("Nhỡ: 123456789012345…", CallLiveUpdate.missedText(true, "12345678901234567"));
+        assertEquals("Nhỡ: 12345678901234😀…", CallLiveUpdate.missedText(true, "12345678901234😀567"));
+    }
 }

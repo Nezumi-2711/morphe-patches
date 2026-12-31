@@ -30,6 +30,8 @@ public final class CallLiveUpdate {
     private static final Patch PATCH = Patch.SHOW_CALLS_IN_LIVE_UPDATES;
     private static final int ANDROID_16 = 36;
     private static final int ICON_PX = 192;
+    /** Android drops the chip text when less than half of it fits, so a long name must be cut. */
+    private static final int MAX_NAME = 16;
     /** Notification.EXTRA_REQUEST_PROMOTED_ONGOING, which SDK 36.0 does not declare. */
     private static final String REQUEST_PROMOTED = "android.requestPromotedOngoing";
 
@@ -90,7 +92,13 @@ public final class CallLiveUpdate {
             .setColorized(false)
             .setSmallIcon(chipIcon(context, kind, small, original.getLargeIcon()));
         if (kind.vietnamese == null) builder.setUsesChronometer(true);
-        else builder.setShortCriticalText(ZaloEnv.isVietnamese(PATCH, context) ? kind.vietnamese : kind.english);
+        else {
+            boolean vietnamese = ZaloEnv.isVietnamese(PATCH, context);
+            // Zalo puts the caller's name in the text of a missed call; the title is "[Missed audio call]".
+            builder.setShortCriticalText(kind == Kind.MISSED
+                ? missedText(vietnamese, extras.getCharSequence(Notification.EXTRA_TEXT))
+                : vietnamese ? kind.vietnamese : kind.english);
+        }
         Bundle request = new Bundle();
         request.putBoolean(REQUEST_PROMOTED, true);
         Notification result = builder.addExtras(request).build();
@@ -106,6 +114,20 @@ public final class CallLiveUpdate {
         if (!"incall".equals(type)) return Kind.MISSED;
         if (connected) return icon.startsWith("ic_video_call") ? Kind.ONGOING : Kind.ONGOING_VOICE;
         return icon.contains("outgoing") ? Kind.OUTGOING : Kind.INCOMING;
+    }
+
+    /** "Nhỡ: name", or only the state when Zalo gives no name. */
+    static String missedText(boolean vietnamese, CharSequence caller) {
+        String name = caller == null ? "" : caller.toString().trim();
+        // str_dpn_miss_call_stranger: the prefix would take the room of the name.
+        for (String stranger : new String[]{"Người lạ: ", "Stranger: "}) {
+            if (name.startsWith(stranger)) name = name.substring(stranger.length()).trim();
+        }
+        if (name.isEmpty()) return vietnamese ? Kind.MISSED.vietnamese : Kind.MISSED.english;
+        if (name.codePointCount(0, name.length()) > MAX_NAME) {
+            name = name.substring(0, name.offsetByCodePoints(0, MAX_NAME - 1)).trim() + "…";
+        }
+        return (vietnamese ? "Nhỡ: " : "Missed: ") + name;
     }
 
     /** The 1-1 chat of the call, or null for a group call (its chip carries neither a name nor an avatar). */
