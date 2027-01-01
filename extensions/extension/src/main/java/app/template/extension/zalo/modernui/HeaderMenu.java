@@ -300,7 +300,7 @@ final class HeaderMenu extends FrameLayout {
         if (oldW != 0 && w != oldW) post(this::dismiss);
     }
 
-    private static boolean animationsOn(Context context) {
+    static boolean animationsOn(Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return ValueAnimator.areAnimatorsEnabled();
         return Settings.Global.getFloat(context.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f;
     }

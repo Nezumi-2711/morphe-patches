@@ -1424,9 +1424,11 @@ public final class NezumiSettingsPage {
             LinearLayout modernGroup = ZaloUi.linkedRows(list, context, darkMode);
             View[] headerAvatarItem = { null };
             View[] floatingHeaderItem = { null };
+            View[] floatingComposerItem = { null };
             SearchIndex.toggleRow(modernGroup, context, SearchIndex.of("modern_ui"),
                 NezumiPrefs.modernUi(context), darkMode, (button, checked) -> {
                 if (floatingHeaderItem[0] != null) ZaloUi.setChildRowVisible(list, floatingHeaderItem[0], checked, true);
+                if (floatingComposerItem[0] != null) ZaloUi.setChildRowVisible(list, floatingComposerItem[0], checked, true);
                 if (headerAvatarItem[0] != null) ZaloUi.setChildRowVisible(list, headerAvatarItem[0], checked, true);
                 // The main screen is recreated when Settings closes; chats pick it up when reopened.
                 if (NezumiPrefs.modernUi(context) == checked) return;
@@ -1437,6 +1439,10 @@ public final class NezumiSettingsPage {
                 prefs.getBoolean(NezumiPrefs.FLOATING_CHAT_HEADER, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.FLOATING_CHAT_HEADER, checked).apply());
             floatingHeaderItem[0].setVisibility(NezumiPrefs.modernUi(context) ? View.VISIBLE : View.GONE);
+            floatingComposerItem[0] = SearchIndex.toggleRow(modernGroup, context, SearchIndex.of("floating_chat_composer"),
+                prefs.getBoolean(NezumiPrefs.FLOATING_CHAT_COMPOSER, true), darkMode,
+                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.FLOATING_CHAT_COMPOSER, checked).apply());
+            floatingComposerItem[0].setVisibility(NezumiPrefs.modernUi(context) ? View.VISIBLE : View.GONE);
             headerAvatarItem[0] = SearchIndex.toggleRow(modernGroup, context, SearchIndex.of("show_header_avatar"),
                 prefs.getBoolean(NezumiPrefs.SHOW_HEADER_AVATAR, true), darkMode,
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.SHOW_HEADER_AVATAR, checked).apply());
