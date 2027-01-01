@@ -28,7 +28,10 @@ final class ListBleed {
     private final ViewGroup frame;
     private final ViewGroup list;
     private final int overScrollMode;
+    private final int dateId;
+    private final int pinnedId;
     private final Rect clip = new Rect();
+    private final Rect dateClip = new Rect();
     private int top;
     private int bottom;
     private boolean on;
@@ -37,6 +40,8 @@ final class ListBleed {
         this.frame = frame;
         this.list = list;
         overScrollMode = list.getOverScrollMode();
+        dateId = id("chat_layout_floating_date_view");
+        pinnedId = id("chat_layout_group_topic");
     }
 
     /** {@code list} is a ViewGroup child of {@code frame}. */
@@ -77,6 +82,8 @@ final class ListBleed {
             list.setClipChildren(true);
             list.setClipBounds(null);
             list.setOverScrollMode(overScrollMode);
+            View date = child(dateId);
+            if (date != null) date.setClipBounds(null);
             setExtraSpace();
             return;
         }
@@ -88,7 +95,35 @@ final class ListBleed {
         list.setOverScrollMode(View.OVER_SCROLL_NEVER);
         clip.set(0, top > 0 ? -list.getTop() : 0, list.getWidth(), list.getHeight() + bottom);
         if (!clip.equals(list.getClipBounds())) list.setClipBounds(clip);
+        clipDate();
         setExtraSpace();
+    }
+
+    /**
+     * The sticky date is pushed up out of its own bounds by the next date. Only the frame's clip kept it off the
+     * header and the pinned-message bar, so it gets a clip of its own, below that bar.
+     */
+    private void clipDate() {
+        View date = child(dateId);
+        if (date == null) return;
+        View pinned = child(pinnedId);
+        int edge = pinned != null && pinned.getVisibility() == View.VISIBLE ? Math.max(0, pinned.getBottom() - date.getTop()) : 0;
+        dateClip.set(0, edge, date.getWidth(), date.getHeight());
+        if (!dateClip.equals(date.getClipBounds())) date.setClipBounds(dateClip);
+    }
+
+    /** Not findViewById: it would walk the whole chat before every frame. */
+    private View child(int id) {
+        if (id == 0) return null;
+        for (int index = 0; index < frame.getChildCount(); index++) {
+            View child = frame.getChildAt(index);
+            if (child.getId() == id) return child;
+        }
+        return null;
+    }
+
+    private int id(String name) {
+        return frame.getResources().getIdentifier(name, "id", frame.getContext().getPackageName());
     }
 
     private void setExtraSpace() {
