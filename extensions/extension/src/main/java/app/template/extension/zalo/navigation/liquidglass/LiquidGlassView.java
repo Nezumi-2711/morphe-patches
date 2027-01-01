@@ -336,6 +336,12 @@ public class LiquidGlassView extends FrameLayout {
         invalidate();
     }
 
+    /** The edge stroke alone, see {@link #setTints}. */
+    public void setHairlineColor(int color) {
+        hairlineColor = color;
+        invalidate();
+    }
+
     /**
      * Colour painted under the backdrop before it is captured. Without it, transparent parts of the
      * source (the window background shows through there on screen) are sampled as black.

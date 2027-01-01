@@ -2,6 +2,7 @@ package app.template.extension.zalo.modernui;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.RectF;
 import android.graphics.drawable.ColorDrawable;
@@ -52,6 +53,9 @@ public final class FloatingComposer implements View.OnAttachStateChangeListener,
     private static final int MODE_DICTATION = 3;
     private static final int TOOLBAR_ROW_DP = 40;
     private static final float TOOLBAR_RADIUS_DP = 16f;
+    /** The message field's hint; Zalo's is made for white and black and is faint on the glass. */
+    private static final int HINT_LIGHT = 0xFF626975;
+    private static final int HINT_DARK = 0xFFA3A9B1;
 
     private final ViewGroup bar;
     private final List<Runnable> undo = new ArrayList<>();
@@ -185,6 +189,8 @@ public final class FloatingComposer implements View.OnAttachStateChangeListener,
         saveRowPadding();
         moveSticker();
         centreSend();
+        ColorStateList hint = input.getHintTextColors();
+        undo.add(() -> input.setHintTextColor(hint));
         clearBackground(input);
         addLayer(context);
         bar.requestLayout();
@@ -563,6 +569,8 @@ public final class FloatingComposer implements View.OnAttachStateChangeListener,
 
     private void styleViews(View attachment) {
         clearBackground(bar);
+        int hint = look.dark ? HINT_DARK : HINT_LIGHT;
+        if (input.getCurrentHintTextColor() != hint) input.setHintTextColor(hint);
         ViewGroup toolbar = toolbar();
         for (int index = 0; index < bar.getChildCount(); index++) {
             View child = bar.getChildAt(index);

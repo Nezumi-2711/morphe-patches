@@ -31,7 +31,8 @@ final class HeaderSurface {
     private static final int PLAIN_LIGHT = 0xE6EAF0;
     private static final int PLAIN_DARK = 0x42454D;
     private static final int PLAIN_EDGE_LIGHT = 0x2B000000;
-    private static final int PLAIN_EDGE_DARK = 0x47FFFFFF;
+    /** Dark glass over a dark part of a wallpaper needs it as much as over the plain background. */
+    private static final int EDGE_DARK = 0x47FFFFFF;
     /** Below API 31 nothing is blurred, so next to nothing may show through. */
     private static final int FLAT_ALPHA = 0xF2;
 
@@ -61,11 +62,15 @@ final class HeaderSurface {
         LiquidGlassNav.applyLook(glass, context, config, look.dark);
         glass.setLensHairline(false);
         LiquidGlassNav.applyThemeEdge(glass, look.dark);
+        if (look.dark) {
+            glass.setHairlineColor(EDGE_DARK);
+            glass.setLensHairline(true);
+        }
         if (themed) return;
         int colour = look.dark ? PLAIN_DARK : PLAIN_LIGHT;
         int alpha = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
             ? Math.round((menu ? MENU_TINT : BLOCK_TINT) * 255 / 100f) : FLAT_ALPHA;
-        glass.setTints(alpha << 24 | colour, FLAT_ALPHA << 24 | colour, look.dark ? PLAIN_EDGE_DARK : PLAIN_EDGE_LIGHT);
+        glass.setTints(alpha << 24 | colour, FLAT_ALPHA << 24 | colour, look.dark ? EDGE_DARK : PLAIN_EDGE_LIGHT);
         glass.setLensHairline(true);
     }
 
