@@ -30,8 +30,10 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 //    layout tree (ZOM) at the start of ZinstantRootLayout.setZinstantRootView, for the Me tab sections only: by
 //    then the nodes are laid out. The view nodes (sbx/wfx) copy bounds and visibility once, in the dax
 //    constructor, so after an edit a fresh dax is built over the edited document and replaces the parameter.
-//    The row is flagged GONE, the rows below move up and the body gets shorter. A tree counts as done only
-//    after a real edit.
+//    The row is flagged GONE, the rows below move up and the body gets shorter.
+//    A theme change lays the same cached document out again, replacing only the values Zalo sees as changed: the
+//    row comes back but the body stays short. So ZOMDocument.onUpdateData, which syncs the changed nodes to the
+//    views, first has the extension undo its edit, redo it and mark the edited nodes dirty.
 //  - The user's own profile (issue 141): the decoration button of the header is not built, and the zStyle button
 //    is dropped from the quick access list, while zStyle is hidden. The music bar shows nothing instead of asking
 //    for a song or suggesting one; a song that is set takes another path and still shows.
@@ -106,6 +108,14 @@ private object ProfileQuickAccessFingerprint : Fingerprint(
 private object ZinstantSetRootFingerprint : Fingerprint(
     definingClass = "Lcom/zing/zalo/zinstant/view/ZinstantRootLayout;",
     name = "setZinstantRootView",
+)
+
+/** `ZOMDocument.onUpdateData()`: a document was laid out again; syncs its changed nodes to the views. */
+private object ZinstantDocumentUpdateFingerprint : Fingerprint(
+    definingClass = "Lcom/zing/zalo/zinstant/zom/node/ZOMDocument;",
+    name = "onUpdateData",
+    returnType = "V",
+    parameters = emptyList(),
 )
 
 @Suppress("unused")
@@ -187,6 +197,10 @@ val hideMeTabPromotionsPatch = patch(
             """.trimIndent(),
         )
 
+        // Redo the removal on a re-layout, before the changed nodes are synced.
+        val documentUpdate = ZinstantDocumentUpdateFingerprint.method
+        documentUpdate.addInstructions(0, "invoke-static/range {p0 .. p0}, $ME_TAB->onDocumentUpdate(Ljava/lang/Object;)V")
+
         // The profile decoration button is only built when the server flag, the one boolean n5 reads, is on.
         check(MyProfileMenuFingerprint.matchAll(1..1).size == 1)
         val profileMenu = MyProfileMenuFingerprint.method
@@ -229,8 +243,8 @@ val hideMeTabPromotionsPatch = patch(
             return-void
         """.trimIndent(), ExternalLabel("nezumi_show_prompt", musicPrompt.getInstruction(0)))
 
-        registerHooks(PatchId.HIDE_ME_TAB_PROMOTIONS, rowList, activationTip, setRoot, findTip, cloudReminder,
-            profileMenu, quickAccess, musicPrompt)
+        registerHooks(PatchId.HIDE_ME_TAB_PROMOTIONS, rowList, activationTip, setRoot, documentUpdate, findTip,
+            cloudReminder, profileMenu, quickAccess, musicPrompt)
 
         attachNezumiSettings("attachMeTabPromotions")
     }

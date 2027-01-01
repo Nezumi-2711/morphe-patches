@@ -19,9 +19,17 @@ public class MeTabTest {
         final String a, f;
         Button(String data, String title) { a = data; f = title; }
     }
+    static final class Document {
+        Node mZOMRoot;
+    }
     static final class Node {
         Rect mBound = new Rect();
+        Rect mContentBound = new Rect();
+        int mHeight;
         int mVisibility;
+        int mRelativeVisibility;
+        int dirty;
+        public void onPropertyChange(int flags) { dirty |= flags; }
         Click mClick;
         Span[] mParagraph;
         Node[] mChildren;
@@ -33,6 +41,11 @@ public class MeTabTest {
         node.mBound.top = top;
         node.mBound.right = right;
         node.mBound.bottom = bottom;
+        node.mContentBound.left = left;
+        node.mContentBound.top = top;
+        node.mContentBound.right = right;
+        node.mContentBound.bottom = bottom;
+        node.mHeight = bottom - top;
         node.mChildren = children;
         return node;
     }
@@ -96,5 +109,104 @@ public class MeTabTest {
         assertTrue(MeTab.isZStyleButton(new Button("", "Cài zStyle")));
         assertFalse(MeTab.isZStyleButton(new Button("{\"user_id\":1}", "Ảnh của tôi")));
         assertFalse(MeTab.isZStyleButton(new Button(null, null)));
+    }
+
+    private static Node threeRows() {
+        Node style = row("zStyle", 291);
+        style.mClick = new Click();
+        return body(row("My Documents", 0), style, row("QR", 582));
+    }
+
+    private static Document document(Node root) {
+        Document document = new Document();
+        document.mZOMRoot = root;
+        return document;
+    }
+
+    private static Node rowList(Node root) {
+        return root.mChildren[0].mChildren[0];
+    }
+
+    private static String layout(Node node) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(node.mVisibility).append('/').append(node.mRelativeVisibility).append(' ').append(node.mHeight);
+        for (Rect r : new Rect[] {node.mBound, node.mContentBound}) {
+            sb.append(' ').append(r.top).append('-').append(r.bottom);
+        }
+        if (node.mClick != null) sb.append(' ').append(node.mClick.mClickable);
+        sb.append('(');
+        if (node.mChildren != null) {
+            for (Node kid : node.mChildren) sb.append(layout(kid));
+        }
+        return sb.append(')').toString();
+    }
+
+    /** What Zalo's new layout does to a node it sees as changed: new objects with the original values. */
+    private static void relayout(Node node, Node original) {
+        node.mBound = original.mBound;
+        node.mContentBound = original.mContentBound;
+        node.mHeight = original.mHeight;
+        node.mVisibility = original.mVisibility;
+        node.mRelativeVisibility = original.mRelativeVisibility;
+        node.mClick = original.mClick;
+        if (node.mChildren == null) return;
+        for (int i = 0; i < node.mChildren.length; i++) relayout(node.mChildren[i], original.mChildren[i]);
+    }
+
+    @Test
+    public void removalHidesTheRowMovesTheRestAndShortensTheBody() throws Exception {
+        Node root = threeRows();
+        assertTrue(MeTab.editDocument(document(root), true));
+        Node[] rows = rowList(root).mChildren;
+        assertEquals(8, rows[1].mVisibility);
+        assertFalse(rows[1].mClick.mClickable);
+        assertEquals(291, rows[2].mBound.top);
+        assertEquals(1351, root.mBound.bottom);
+        assertEquals(1351, rowList(root).mHeight);
+    }
+
+    @Test
+    public void newLayoutIsEditedOnceAndMarkedDirty() throws Exception {
+        Node root = threeRows();
+        Document document = document(root);
+        MeTab.editDocument(document, true);
+        String edited = layout(root);
+
+        // The rows are sent again; their ancestors keep the shrunk values.
+        Node original = threeRows();
+        for (int i = 0; i < 3; i++) relayout(rowList(root).mChildren[i], rowList(original).mChildren[i]);
+        MeTab.updateDocument(document, true);
+
+        assertEquals(edited, layout(root));
+        assertTrue(root.dirty != 0);
+        assertTrue(rowList(root).dirty != 0);
+        assertTrue(rowList(root).mChildren[1].dirty != 0);
+        assertTrue(rowList(root).mChildren[2].dirty != 0);
+        assertEquals(0, rowList(root).mChildren[0].dirty);
+    }
+
+    @Test
+    public void updateWithNothingSentKeepsTheEdit() throws Exception {
+        Node root = threeRows();
+        Document document = document(root);
+        MeTab.editDocument(document, true);
+        String edited = layout(root);
+
+        assertFalse(MeTab.editDocument(document, true));
+        MeTab.updateDocument(document, true);
+
+        assertEquals(edited, layout(root));
+    }
+
+    @Test
+    public void updateWithTheOptionOffGivesTheRowBack() throws Exception {
+        Node root = threeRows();
+        Document document = document(root);
+        MeTab.editDocument(document, true);
+
+        MeTab.updateDocument(document, false);
+
+        assertEquals(layout(threeRows()), layout(root));
+        assertTrue(rowList(root).mChildren[1].dirty != 0);
     }
 }
