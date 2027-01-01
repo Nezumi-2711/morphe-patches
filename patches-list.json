@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "2.2.0-dev.3",
+  "version": "2.2.0-dev.4",
   "patches": [
     {
       "name": "AMOLED dark theme",
@@ -323,6 +323,33 @@
       "description": "Hides chat toolbar buttons behind a ⋮ button to show more of the conversation name.",
       "default": false,
       "category": "Appearance",
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Collapse composer buttons",
+      "description": "Adds a setting that folds the buttons right of the message box behind an arrow.",
+      "default": true,
+      "category": "Chat",
       "compatiblePackages": [
         {
           "packageName": "com.zing.zalo",
@@ -1519,7 +1546,7 @@
     },
     {
       "name": "Modern UI",
-      "description": "Reskins the main and chat screens: flat header, floating chat header with a menu, folding search bar, rounded joined bubbles and tighter spacing. The quick-react heart is hidden; double-tap a text message to react. Each part can be turned off.",
+      "description": "Reskins the main and chat screens: flat header, floating chat header with a menu, floating chat composer, folding search bar, rounded joined bubbles and tighter spacing. The quick-react heart is hidden; double-tap a text message to react. Each part can be turned off.",
       "default": false,
       "category": "Appearance",
       "compatiblePackages": [

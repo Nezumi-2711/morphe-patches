@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v2.2.0-dev.3** (`dev`) · **76 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v2.2.0-dev.4** (`dev`) · **77 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -22,6 +22,7 @@
 | **Chat heads instead of Android bubbles** | Uses Zalo's overlay chat heads instead of native Android bubbles on Android 11 and newer. Nezumi's Settings has a switch for a smaller, rounded chat window. |
 | **Clone package** | Installs an ARM64 Zalo clone alongside the original with a custom package and app name. Separate accounts are required.<br><sub>Options: Clone package name, Clone app name</sub> |
 | **Collapse chat header buttons** | Hides chat toolbar buttons behind a ⋮ button to show more of the conversation name. |
+| **Collapse composer buttons** | Adds a setting that folds the buttons right of the message box behind an arrow. |
 | **Confirm before calling** | Asks for confirmation before starting a voice, video or group call, so a mis-tap does not ring anyone. |
 | **Conversation labels** | Unlocks Zalo's conversation labels, synced with Zalo Web/PC, and adds a glass tab bar to filter Messages by label, unread, personal or groups. |
 | **Conversation notes** | Adds a private note to every chat, with formatting, from a Private note row in chat info or a header button that shows when the chat has a note. |
@@ -63,7 +64,7 @@
 | **Lock chats** | Locks individual chats behind your fingerprint or screen lock, with a Lock chat row in chat info. Locked chats stay open until you leave Zalo. |
 | **Mark as read from notifications** | Adds Mark as read to chat, reaction and missed call notifications, and Mark all as read when several conversations have notifications. |
 | **Message input lines** | Changes how many lines the chat message input shows before scrolling. |
-| **Modern UI** | Reskins the main and chat screens: flat header, floating chat header with a menu, folding search bar, rounded joined bubbles and tighter spacing. The quick-react heart is hidden; double-tap a text message to react. Each part can be turned off. |
+| **Modern UI** | Reskins the main and chat screens: flat header, floating chat header with a menu, floating chat composer, folding search bar, rounded joined bubbles and tighter spacing. The quick-react heart is hidden; double-tap a text message to react. Each part can be turned off. |
 | **Mute @All notifications** | Blocks @All and forced notifications in muted group chats, configurable per group in the group options. |
 | **Native signature fix** | Allows Zalo 26.12.01 ARM64 to start after patching and re-signing. ARMv7 is not supported. |
 | **Notification keyword filter** | Hides notifications that contain one of your keywords, set in Nezumi Settings. Messages that mention you are still notified. |
