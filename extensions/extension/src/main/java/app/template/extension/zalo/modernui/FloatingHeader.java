@@ -40,6 +40,8 @@ import app.template.extension.zalo.ui.ZaloUi;
  *
  * <p>The list is not moved either. Banners, the sticky date, jump buttons and the saved scroll position all depend
  * on its place, so it only draws past its top edge ({@link ListBleed}).
+ *
+ * <p>The pinned-message bar under the header gets the same glass while the header floats ({@link PinnedBar}).
  */
 final class FloatingHeader {
     private static final String TAG = "FloatingHeader";
@@ -61,6 +63,7 @@ final class FloatingHeader {
     private final View list;
     private final WeakReference<Object> chatView;
     private final ListBleed bleed;
+    private final PinnedBar pinned;
     private final int middleId;
     private final int titleId;
     private final int trailingId;
@@ -86,6 +89,7 @@ final class FloatingHeader {
         this.list = list;
         this.chatView = new WeakReference<>(chatView);
         bleed = ListBleed.of(frame, list);
+        pinned = new PinnedBar(holder, frame, list);
         middleId = id("actionbar_middle_container");
         titleId = id("actionbar_txtTitle");
         trailingId = id("actionbar_trailing_container");
@@ -196,6 +200,7 @@ final class FloatingHeader {
 
     private void removeBlocks() {
         if (menu != null) menu.dismiss();
+        pinned.release();
         for (View view : new View[] { scrim, back, middle, more }) {
             if (view != null) holder.removeView(view);
         }
@@ -218,6 +223,7 @@ final class FloatingHeader {
 
         syncBar(!buttons.isEmpty());
         syncMore(buttons);
+        pinned.sync(look, themed, shown);
 
         // At least 1: the list is unclipped from the moment the header floats.
         bleed.top(Math.max(1, bar.getHeight()));
@@ -292,7 +298,7 @@ final class FloatingHeader {
     }
 
     /** The touched block gives a little and springs back. */
-    private static boolean press(MotionEvent event, View block, View content) {
+    static boolean press(MotionEvent event, View block, View content) {
         int action = event.getActionMasked();
         if (block == null) return false;
         if (action == MotionEvent.ACTION_DOWN) {
