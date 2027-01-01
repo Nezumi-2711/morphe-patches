@@ -37,12 +37,20 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_MESSAGE_INPUT_LINES);
     }
 
+    public static void attachCollapseComposerButtons(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER);
+    }
+
     public static void attachSendLongTextAsFile(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_SEND_LONG_TEXT_AS_FILE);
     }
 
     public static void attachConfirmBeforeCalling(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CONFIRM_BEFORE_CALLING);
+    }
+
+    public static void attachCallLiveUpdates(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CALL_LIVE_UPDATES);
     }
 
     public static void attachGroupNotificationsByConversation(View root, View anchor) {
@@ -194,8 +202,48 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_TRANSLATE);
     }
 
+    public static void attachScheduleMessages(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_SCHEDULE);
+    }
+
     public static void attachBlockTelemetry(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_TELEMETRY);
+    }
+
+    public static void attachBlockBackgroundTrackers(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_BACKGROUND_TRACKERS);
+    }
+
+    public static void attachRetryExpiredMedia(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_RETRY_EXPIRED_MEDIA);
+    }
+
+    public static void attachHideTabRedDots(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_TAB_DOTS);
+    }
+
+    public static void attachHideRatingPrompts(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_RATING_PROMPTS);
+    }
+
+    public static void attachHideSearchPromotions(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_SEARCH_PROMOTIONS);
+    }
+
+    public static void attachHideFriendSuggestions(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_FRIEND_SUGGESTIONS);
+    }
+
+    public static void attachHideChatTips(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CHAT_TIPS);
+    }
+
+    public static void attachHideKeyboardOnScroll(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_KEYBOARD_ON_SCROLL);
+    }
+
+    public static void attachCompactMiniChat(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_COMPACT_MINI_CHAT);
     }
 
     public static void attachZVault(View root, View anchor) {
@@ -217,8 +265,10 @@ public final class NezumiSettings {
             case "attachConversationProtection": return NezumiSettingsPage.FEATURE_CONVERSATION_PROTECTION;
             case "attachRichText": return NezumiSettingsPage.FEATURE_RICH_TEXT;
             case "attachMessageInputLines": return NezumiSettingsPage.FEATURE_MESSAGE_INPUT_LINES;
+            case "attachCollapseComposerButtons": return NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER;
             case "attachSendLongTextAsFile": return NezumiSettingsPage.FEATURE_SEND_LONG_TEXT_AS_FILE;
             case "attachConfirmBeforeCalling": return NezumiSettingsPage.FEATURE_CONFIRM_BEFORE_CALLING;
+            case "attachCallLiveUpdates": return NezumiSettingsPage.FEATURE_CALL_LIVE_UPDATES;
             case "attachGroupNotificationsByConversation": return NezumiSettingsPage.FEATURE_GROUP_NOTIFICATIONS;
             case "attachMediaBox": return NezumiSettingsPage.FEATURE_MEDIA_BOX;
             case "attachBusinessBox": return NezumiSettingsPage.FEATURE_BUSINESS_BOX;
@@ -255,7 +305,17 @@ public final class NezumiSettings {
             case "attachRemovePhotoMetadata": return NezumiSettingsPage.FEATURE_PHOTO_METADATA;
             case "attachSendVideosInHighQuality": return NezumiSettingsPage.FEATURE_VIDEO_QUALITY;
             case "attachTranslateWithGoogle": return NezumiSettingsPage.FEATURE_TRANSLATE;
+            case "attachScheduleMessages": return NezumiSettingsPage.FEATURE_SCHEDULE;
             case "attachBlockTelemetry": return NezumiSettingsPage.FEATURE_TELEMETRY;
+            case "attachBlockBackgroundTrackers": return NezumiSettingsPage.FEATURE_BACKGROUND_TRACKERS;
+            case "attachRetryExpiredMedia": return NezumiSettingsPage.FEATURE_RETRY_EXPIRED_MEDIA;
+            case "attachHideTabRedDots": return NezumiSettingsPage.FEATURE_TAB_DOTS;
+            case "attachHideRatingPrompts": return NezumiSettingsPage.FEATURE_RATING_PROMPTS;
+            case "attachHideSearchPromotions": return NezumiSettingsPage.FEATURE_SEARCH_PROMOTIONS;
+            case "attachHideFriendSuggestions": return NezumiSettingsPage.FEATURE_FRIEND_SUGGESTIONS;
+            case "attachHideChatTips": return NezumiSettingsPage.FEATURE_CHAT_TIPS;
+            case "attachHideKeyboardOnScroll": return NezumiSettingsPage.FEATURE_KEYBOARD_ON_SCROLL;
+            case "attachCompactMiniChat": return NezumiSettingsPage.FEATURE_COMPACT_MINI_CHAT;
             case "attachZVault": return NezumiSettingsPage.FEATURE_ZVAULT;
             default: return 0;
         }

@@ -5,11 +5,15 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLa
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 
 private const val VIEW = "Landroid/view/View;"
 private const val STRING = "Ljava/lang/String;"
@@ -21,7 +25,9 @@ internal fun hookChatScreen(): List<MutableMethod> {
     val edited = mutableListOf<MutableMethod>()
 
     edited += hookChatHeader()
+    edited += addExtraListSpace()
     edited += hookComposer()
+    edited += hookFloatingComposer()
     edited += hookChatBackground()
 
     // Group call card: accent "Join" button on a neutral card.
@@ -92,7 +98,7 @@ private fun hookChatHeader(): MutableMethod {
         iget-object v3, v3, Ldy3;->i:$CONVERSATION
         iget-object v4, v3, $CONVERSATION->b:$STRING
         :noid
-        invoke-static {v0, v1, v2, v4}, $MODERN_CHAT_HEADER->apply(${VIEW}ZLjava/lang/Object;$STRING)Z
+        invoke-static {v0, v1, v2, v4, p0}, $MODERN_CHAT_HEADER->apply(${VIEW}ZLjava/lang/Object;${STRING}Ljava/lang/Object;)Z
         move-result v0
         if-eqz v0, :done
         iget-object v0, p0, $ZALO_VIEW->x:$VIEW
@@ -106,6 +112,30 @@ private fun hookChatHeader(): MutableMethod {
         :done
         iget-object p0, p0, $CHAT_VIEW->H1:$PRESENTER
     """.trimIndent())
+    return method
+}
+
+/**
+ * `LinearLayoutManager.R0(State, int[])` is `calculateExtraLayoutSpace`. The chat list's `LinearLayoutManagerFixed`
+ * gets an override that adds the floating header's height at the start, so messages behind the header stay laid out.
+ * The base method overwrites p0 and p1, so it is not hooked itself.
+ */
+private fun addExtraListSpace(): MutableMethod {
+    val base = "Landroidx/recyclerview/widget/LinearLayoutManager;"
+    val original = mutableClassDefBy(base).methods.toList().one("R0", listOf("Lofl;", "[I"), "V")
+    check(!AccessFlags.FINAL.isSet(original.accessFlags)) { "LinearLayoutManager.R0 is final" }
+    val classDef = mutableClassDefBy("Lcom/zing/zalo/ui/widget/layoutmanager/LinearLayoutManagerFixed;")
+    check(classDef.superclass == base && classDef.methods.none { it.name == "R0" }) { "LinearLayoutManagerFixed: unexpected class" }
+    val method = ImmutableMethod(
+        classDef.type, original.name, original.parameters, "V", AccessFlags.PUBLIC.value, null, null,
+        MutableMethodImplementation(3),
+    ).toMutable()
+    method.addInstructions(0, """
+        invoke-super {p0, p1, p2}, $base->R0(Lofl;[I)V
+        invoke-static {p0, p2}, $MODERN_CHAT_HEADER->extraSpace(Ljava/lang/Object;[I)V
+        return-void
+    """.trimIndent())
+    classDef.methods.add(method)
     return method
 }
 
@@ -143,6 +173,23 @@ private fun hookComposer(): MutableMethod {
         invoke-static {v0, v1}, $MODERN_COMPOSER->style(Landroid/view/ViewGroup;$VIEW)V
     """.trimIndent())
     return constructor
+}
+
+/**
+ * The floating composer arranges the bar before every measure. `ChatInputBar.Q` is the input mode in 26.12.01
+ * (0 buttons, 1 Send, 2 close, 3 dictation). v0 and v1 are the locals of the method [inputBarOnMeasure] adds.
+ */
+private fun hookFloatingComposer(): MutableMethod {
+    check(mutableClassDefBy(CHAT_INPUT_BAR).fields.any { it.name == "Q" && it.type == "I" }) { "ChatInputBar.Q not found" }
+    val method = inputBarOnMeasure()
+    // Last before super, after the other patches' calls: it sums the widths of the buttons they show.
+    val beforeSuper = method.instructionList().indexOfFirst { it.opcode == Opcode.INVOKE_SUPER }
+    check(beforeSuper >= 0) { "ChatInputBar.onMeasure does not call super" }
+    method.addInstructions(beforeSuper, """
+        iget v0, p0, $CHAT_INPUT_BAR->Q:I
+        invoke-static {p0, v0}, $FLOATING_COMPOSER->beforeMeasure(Landroid/view/ViewGroup;I)V
+    """.trimIndent())
+    return method
 }
 
 /**

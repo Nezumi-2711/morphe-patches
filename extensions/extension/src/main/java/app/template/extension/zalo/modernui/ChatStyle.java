@@ -283,7 +283,7 @@ final class ChatStyle {
     static final int HEADER_AVATAR_END_DP = 10;
     /** Size of the avatar module Zalo's chat info menu builds (scaled down to {@link #HEADER_AVATAR_DP}). */
     static final int AVATAR_SOURCE_DP = 90;
-    /** Group conversation ids start with this; their avatar is a member collage this header does not rebuild. */
+    /** Group conversation ids start with this; their avatar is bound from the group info. */
     static final String GROUP_PREFIX = "group_";
     /** Composer input field: a pill behind the text, as high as the field less this inset at the top and bottom. */
     static final int PILL_RADIUS_DP = 20;
@@ -293,14 +293,13 @@ final class ChatStyle {
     /** Light chat background (Q30) when the conversation has no Zalo chat theme. */
     static final int CHAT_BACKGROUND_LIGHT = 0xFFFFFFFF;
 
-    /** The header yields to a Zalo chat theme (gradient header, white title): the conversation has one. */
-    static boolean headerYieldsToTheme(boolean themeEnabled, boolean hasTheme) {
-        return themeEnabled && hasTheme;
+    /** Every conversation gets the header avatar while the option is on. */
+    static boolean hasHeaderAvatar(String conversationId, boolean optionOn) {
+        return optionOn && conversationId != null && !conversationId.isEmpty();
     }
 
-    /** Only one-to-one conversations get the header avatar. */
-    static boolean hasHeaderAvatar(String conversationId) {
-        return conversationId != null && !conversationId.isEmpty() && !conversationId.startsWith(GROUP_PREFIX);
+    static boolean isGroup(String conversationId) {
+        return conversationId.startsWith(GROUP_PREFIX);
     }
 
     static float avatarScale(int targetPx, int sourcePx) {

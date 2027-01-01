@@ -17,27 +17,33 @@ import android.widget.TextView;
 
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.WeakHashMap;
 
 import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
+import app.template.extension.zalo.settings.NezumiPrefs;
+import app.template.extension.zalo.shared.ZaloEnv;
 import app.template.extension.zalo.ui.ZaloUi;
 
 /**
  * Modern UI chat header (phase 4): the chat's ZdsActionBar takes the flat theme background of the main
  * header (hairline at the bottom, no shadow), dark title, subtitle and icons in the Light theme, and a round
- * avatar of the contact between the back button and the name.
+ * avatar of the contact or group (optional) between the back button and the name.
  *
  * <p>Zalo's own views stay where they are: the title and subtitle (the ones {@code ChatView.yc/zc/Ac/d8},
  * View online status privately and Custom accent color address) are only recoloured, and the avatar is one
  * more child of the bar placed in front of Zalo's middle container. Nothing is detached or replaced.
  *
- * <p>{@link #apply} is called at the end of {@code ChatView.Ub()} on its normal path, after Zalo and Custom
- * accent color have styled the bar, and again whenever Ub runs. A conversation with a Zalo chat theme (gradient
- * header, white title) is left to Zalo: the header is released instead. Zalo writes the title white and the
- * subtitle white at moments of its own (the subtitle colour setter, typing chips ending), so while the header is
- * active a pre-draw check puts the colours back; buttons are tinted on each layout pass. The header lets go by
- * itself when something else replaces its background (Ub's post-feed or grey paths).
+ * <p>{@link #apply} is called at the end of {@code ChatView.Ub()} on its normal path, after Zalo and Custom accent
+ * color have styled the bar, and again whenever Ub runs. A conversation with a Zalo chat theme (its own background,
+ * gradient header, white title) gets the same header. Zalo writes the title and subtitle white at moments of its
+ * own (the subtitle colour setter, typing chips ending), so while the header is active a pre-draw check puts the
+ * colours back; buttons are tinted on each layout pass. The header lets go by itself when something else replaces
+ * its background (Ub's post-feed or grey paths).
+ *
+ * <p>With "Floating chat header" on, the bar has no background of its own and {@link FloatingHeader} puts three
+ * blocks behind its parts; colours and avatar work the same.
  */
 public final class ModernChatHeader {
     private ModernChatHeader() { }
@@ -50,6 +56,8 @@ public final class ModernChatHeader {
     private static final String AVATAR_VIEW = "com.zing.zalo.ui.chat.rightmenu.v2.view.RightMenuHeaderAvatarView";
     /** The hairline under the header is half a dp, as the main header's. */
     private static final int DIVIDER_DP = 1;
+    /** Tag of the avatar this class adds to the bar. */
+    static final Object AVATAR_TAG = new Object();
 
     /** Bars that have been modernised, active or released. Main thread only (and {@link #owns} under the lock). */
     private static final WeakHashMap<View, Header> HEADERS = new WeakHashMap<>();
@@ -61,9 +69,12 @@ public final class ModernChatHeader {
     /**
      * End of {@code ChatView.Ub()} (its normal path). {@code bar} is the ZdsActionBar, {@code themed} is
      * {@code ChatView.z3} and {@code theme} {@code ChatView.A3} (the conversation's Zalo chat theme, or null).
-     * Returns true when a Light-theme modern header is shown: the patch then asks for dark status bar icons.
+     * {@code chatView} is the screen itself.
+     * Returns true when a Light-theme modern header is shown: the patch then asks for dark status bar icons. Over a
+     * chat theme's background (floating header) they stay white, as Zalo has them.
      */
-    public static boolean apply(View bar, boolean themed, Object theme, String conversationId) {
+    public static boolean apply(View bar, boolean themed, Object theme, String conversationId,
+            Object chatView) {
         try {
             if (!(bar instanceof ViewGroup)) return false;
             ModernChat.Look look = ModernChat.look(bar.getContext());
@@ -71,7 +82,7 @@ public final class ModernChatHeader {
             synchronized (HEADERS) {
                 header = HEADERS.get(bar);
             }
-            if (!look.enabled || ChatStyle.headerYieldsToTheme(themed, theme != null)) {
+            if (!look.enabled) {
                 if (header != null) header.release();
                 return false;
             }
@@ -81,8 +92,9 @@ public final class ModernChatHeader {
                     HEADERS.put(bar, header);
                 }
             }
-            header.activate(look, conversationId);
-            return !look.dark;
+            boolean ownBackground = themed && theme != null;
+            header.activate(look, conversationId, chatView, ownBackground);
+            return !look.dark && !(ownBackground && header.floating != null);
         } catch (Throwable failure) {
             NezumiLog.swallowedOnce(Patch.MODERN_UI, TAG, "chat header failed, keeping Zalo's header", failure);
             return false;
@@ -107,6 +119,24 @@ public final class ModernChatHeader {
         return false;
     }
 
+    /** Whether {@code bar} is a floating header, whose menu already holds every button. */
+    public static boolean floats(View bar) {
+        Header header;
+        synchronized (HEADERS) {
+            header = HEADERS.get(bar);
+        }
+        return header != null && header.active && header.floating != null;
+    }
+
+    /** End of {@code LinearLayoutManagerFixed.R0} (calculateExtraLayoutSpace). */
+    public static void extraSpace(Object layoutManager, int[] extra) {
+        ListBleed.extraSpace(layoutManager, extra);
+    }
+
+    static String moreLabel(Context context) {
+        return ZaloEnv.isVietnamese(Patch.MODERN_UI, context) ? "Thêm" : "More";
+    }
+
     // ==================== state of one bar ====================
 
     private static final class Header implements View.OnAttachStateChangeListener,
@@ -115,6 +145,8 @@ public final class ModernChatHeader {
         private final WeakHashMap<Object, Integer> tinted = new WeakHashMap<>();
         private boolean active;
         private boolean listening;
+        /** The floating look; null while the header is flat. */
+        private FloatingHeader floating;
         private float stockElevation;
         /** The bar's holder, raised to cast the header's shadow over the list (null when not raised). */
         private View raisedHolder;
@@ -127,6 +159,9 @@ public final class ModernChatHeader {
         private FrameLayout avatar;
         private String avatarFor;
         private boolean avatarFailed;
+        private boolean showAvatar;
+        /** Zalo's avatar module of a group still showing the default icon, until the group info is loaded. */
+        private Object pendingGroupAvatar;
         private final int titleId;
         private final int subtitleId;
         private final int middleId;
@@ -148,18 +183,20 @@ public final class ModernChatHeader {
             previewId = id("landing_page_black_background");
         }
 
-        void activate(ModernChat.Look look, String conversationId) {
+        void activate(ModernChat.Look look, String conversationId, Object chatView, boolean themed) {
             this.look = look;
             this.conversation = conversationId;
+            showAvatar = NezumiPrefs.bool(bar.getContext(), NezumiPrefs.SHOW_HEADER_AVATAR, true);
             if (!active) {
                 stockElevation = bar.getElevation();
                 active = true;
             }
             // A fresh drawable each time: Ub has just replaced the background with Zalo's own.
-            background = flatBackground(look);
+            showFloating(chatView, themed);
+            background = floating != null ? new ColorDrawable(0) : flatBackground(look);
             bar.setBackground(background);
             bar.setElevation(0f);
-            raiseHolder();
+            if (floating == null) raiseHolder();
             tinted.clear();
             if (!listening) {
                 listening = true;
@@ -169,12 +206,42 @@ public final class ModernChatHeader {
             sync();
             tintButtons(bar);
             placeAvatar();
+            if (floating != null) floating.sync();
         }
 
-        /** Zalo (a chat theme, or Ub's other paths) owns the header again. */
+        private void showFloating(Object chatView, boolean themed) {
+            FloatingHeader wanted = null;
+            if (NezumiPrefs.bool(bar.getContext(), NezumiPrefs.FLOATING_CHAT_HEADER, true)) {
+                wanted = floating != null ? floating : FloatingHeader.of(bar, chatView);
+            }
+            if (wanted == null) {
+                hideFloating();
+                return;
+            }
+            lowerHolder();
+            floating = wanted;
+            try {
+                floating.show(look, themed);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.MODERN_UI, TAG, "floating header failed, keeping the flat one", failure);
+                hideFloating();
+            }
+        }
+
+        private void hideFloating() {
+            if (floating == null) return;
+            FloatingHeader old = floating;
+            floating = null;
+            old.hide();
+            // Back to the flat header's spacing.
+            if (avatar != null) bar.removeView(avatar);
+        }
+
+        /** Zalo (Modern UI off, or Ub's other paths) owns the header again. */
         void release() {
             if (!active) return;
             active = false;
+            hideFloating();
             if (bar.getElevation() == 0f) bar.setElevation(stockElevation);
             lowerHolder();
             if (avatar != null) avatar.setVisibility(View.GONE);
@@ -285,6 +352,7 @@ public final class ModernChatHeader {
         @Override
         public void onViewDetachedFromWindow(View view) {
             unwatch();
+            if (floating != null) floating.onDetached();
         }
 
         /** Something replaced the background: Ub took another path (post feed, grey header) or another look. */
@@ -300,6 +368,7 @@ public final class ModernChatHeader {
             try {
                 if (stillMine()) {
                     sync();
+                    if (floating != null) floating.sync();
                     syncPickerOverlap();
                 }
             } catch (RuntimeException | LinkageError failure) {
@@ -314,6 +383,7 @@ public final class ModernChatHeader {
                 if (!stillMine()) return;
                 tintButtons(bar);
                 placeAvatar();
+                if (floating != null) floating.sync();
                 syncPickerOverlap();
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.swallowedOnce(Patch.MODERN_UI, TAG, "chat header layout sync failed", failure);
@@ -378,12 +448,12 @@ public final class ModernChatHeader {
         // ---------- avatar ----------
 
         /**
-         * One round avatar in front of Zalo's middle container, for one-to-one chats. Idempotent: moves a view
+         * One round avatar in front of Zalo's middle container. Idempotent: moves a view
          * only when it is not where it belongs, so a layout pass does not cause another.
          */
         private void placeAvatar() {
             if (avatarFailed) return;
-            if (!ChatStyle.hasHeaderAvatar(conversation)) {
+            if (!ChatStyle.hasHeaderAvatar(conversation, showAvatar)) {
                 if (avatar != null) avatar.setVisibility(View.GONE);
                 return;
             }
@@ -398,6 +468,7 @@ public final class ModernChatHeader {
                     return;
                 }
             }
+            if (pendingGroupAvatar != null) retryGroupAvatar();
             int wanted = bar.indexOfChild(middle);
             if (avatar.getParent() == bar && bar.indexOfChild(avatar) == wanted - 1) {
                 avatar.setVisibility(View.VISIBLE);
@@ -410,6 +481,7 @@ public final class ModernChatHeader {
             int size = dp(ChatStyle.HEADER_AVATAR_DP);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
             params.gravity = Gravity.CENTER_VERTICAL;
+            avatar.setTag(AVATAR_TAG);
             params.setMargins(dp(ChatStyle.HEADER_AVATAR_START_DP), 0, dp(ChatStyle.HEADER_AVATAR_END_DP), 0);
             bar.addView(avatar, wanted, params);
             avatar.setVisibility(View.VISIBLE);
@@ -421,12 +493,18 @@ public final class ModernChatHeader {
          * an avatar.
          */
         private FrameLayout createAvatar(String id) {
+            pendingGroupAvatar = null;
             try {
                 Context context = bar.getContext();
                 Class<?> type = Class.forName(AVATAR_VIEW, false, context.getClassLoader());
                 View view = (View) type.getConstructor(Context.class, android.util.AttributeSet.class).newInstance(context, null);
                 Object module = type.getMethod("getAvatar").invoke(view);
-                module.getClass().getMethod("A0", String.class).invoke(module, id);
+                if (!ChatStyle.isGroup(id)) {
+                    module.getClass().getMethod("A0", String.class).invoke(module, id);
+                } else if (!bindGroupAvatar(module, id)) {
+                    showGroupIcon(module, id);
+                    pendingGroupAvatar = module;
+                }
                 float scale = ChatStyle.avatarScale(dp(ChatStyle.HEADER_AVATAR_DP), dp(ChatStyle.AVATAR_SOURCE_DP));
                 FrameLayout host = new FrameLayout(context);
                 host.setClipChildren(true);
@@ -445,9 +523,49 @@ public final class ModernChatHeader {
                 return null;
             }
         }
+
+        private void retryGroupAvatar() {
+            try {
+                if (bindGroupAvatar(pendingGroupAvatar, conversation)) pendingGroupAvatar = null;
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+                pendingGroupAvatar = null;
+                NezumiLog.w(Patch.MODERN_UI, TAG, "group avatar unavailable, the default icon stays", failure);
+            }
+        }
+
+        /** {@code E0(int)}: Zalo's default group or community icon. */
+        private void showGroupIcon(Object module, String id) throws ReflectiveOperationException {
+            Object group = groupInfo(id);
+            boolean community = group != null && (Boolean) group.getClass().getMethod("D").invoke(group);
+            Context context = bar.getContext();
+            int icon = context.getResources().getIdentifier(community ? "ic_ava_community" : "ic_ava_group",
+                "drawable", context.getPackageName());
+            if (icon != 0) module.getClass().getMethod("E0", int.class).invoke(module, icon);
+        }
     }
 
     // ==================== helpers ====================
+
+    /** {@code j6c.f(id)}: the group info in Zalo's memory cache, or null. Never reads the database. */
+    private static Object groupInfo(String id) throws ReflectiveOperationException {
+        return Class.forName("j6c").getMethod("f", String.class).invoke(null, id);
+    }
+
+    /**
+     * {@code vd20.a(hx0, a1c)}, Zalo's own binding: the group photo ({@code a1c.N()}: has one), else the member
+     * collage ({@code a1c.I}). False when the group info has neither yet.
+     */
+    private static boolean bindGroupAvatar(Object module, String id) throws ReflectiveOperationException {
+        Object group = groupInfo(id);
+        if (group == null) return false;
+        Class<?> type = group.getClass();
+        if (!(Boolean) type.getMethod("N").invoke(group)) {
+            List<?> members = (List<?>) type.getField("I").get(group);
+            if (members == null || members.isEmpty()) return false;
+        }
+        Class.forName("vd20").getMethod("a", Class.forName("hx0"), type).invoke(null, module, group);
+        return true;
+    }
 
     /** A subtitle chip (typing, status) draws its own background and keeps its own colours. */
     private static boolean isChip(TextView subtitle) {
