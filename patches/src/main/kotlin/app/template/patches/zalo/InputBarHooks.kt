@@ -14,7 +14,9 @@ private const val FRAME_LAYOUT = "Landroid/widget/FrameLayout;"
 
 /**
  * `ChatInputBar.onMeasure`, which Zalo does not override in 26.12.01: added once, calling super, for the patches that
- * adjust the bar before it is measured. Each inserts its calls at index 0, so any of them can be first. The method has
+ * adjust the bar before it is measured. Patches insert their calls at index 0, so any of them can be first; Modern UI's
+ * floating composer inserts right before the call to super instead, so that it measures what the others changed
+ * (Collapse composer buttons hides buttons it sums the widths of), whatever order the patches apply in. The method has
  * two locals, v0 and v1, for those calls to write before they read.
  */
 internal fun inputBarOnMeasure(): MutableMethod {

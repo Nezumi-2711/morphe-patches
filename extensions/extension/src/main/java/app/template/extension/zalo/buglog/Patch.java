@@ -60,6 +60,7 @@ public enum Patch {
     LIQUID_GLASS_NAVIGATION_BAR("liquid-glass-navigation-bar", "navigation.LiquidGlassNav", "navigation.liquidglass."),
     MARK_AS_READ_FROM_NOTIFICATIONS("mark-as-read-from-notifications", "chat.NotificationMarkAsRead"),
     MESSAGE_INPUT_LINES("message-input-lines", "chat.MessageInputLines"),
+    COLLAPSE_COMPOSER_BUTTONS("collapse-composer-buttons", "chat.ComposerCollapse", "chat.ComposerFold"),
     MODERN_UI("modern-ui", "modernui."),
     MUTE_ALL_NOTIFICATIONS("mute-all-notifications", "chat.MuteMentionAll"),
     NATIVE_SIGNATURE_FIX("native-signature-fix"),

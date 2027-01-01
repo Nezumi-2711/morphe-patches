@@ -76,6 +76,7 @@ internal object PatchId {
     const val LIQUID_GLASS_NAVIGATION_BAR = "liquid-glass-navigation-bar"
     const val MARK_AS_READ_FROM_NOTIFICATIONS = "mark-as-read-from-notifications"
     const val MESSAGE_INPUT_LINES = "message-input-lines"
+    const val COLLAPSE_COMPOSER_BUTTONS = "collapse-composer-buttons"
     const val MODERN_UI = "modern-ui"
     const val MUTE_ALL_NOTIFICATIONS = "mute-all-notifications"
     const val NATIVE_SIGNATURE_FIX = "native-signature-fix"

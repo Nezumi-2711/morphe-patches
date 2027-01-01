@@ -163,6 +163,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_BACKGROUND_TRACKERS = 1L << 55;
     static final long FEATURE_COMPACT_MINI_CHAT = 1L << 56;
     static final long FEATURE_CALL_LIVE_UPDATES = 1L << 57;
+    static final long FEATURE_COLLAPSE_COMPOSER = 1L << 58;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -440,13 +441,18 @@ public final class NezumiSettingsPage {
                 ? "Khung chat bong bóng nhỏ hơn, bo tròn bốn góc. Chỉ khi màn hình dọc"
                 : "A smaller chat heads window with rounded corners. Portrait only", darkMode);
         }
+        // Set by the collapse rows further down: their Aa row follows the rich text switch.
+        Runnable[] richTextChanged = { null };
         if ((features & FEATURE_RICH_TEXT) != 0) {
             SearchIndex.Entry richTextEntry = SearchIndex.of("rich_text");
             String richTextLabel = richTextEntry.title(vietnamese);
             String richTextNote = vietnamese ? "Hiện nút Aa trên thanh soạn tin" : "Shows the Aa button on the message bar";
             View richText = SearchIndex.toggleRow(list, context, richTextEntry,
                 prefs.getBoolean(NezumiPrefs.RICH_TEXT, true), darkMode,
-                (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.RICH_TEXT, checked).apply());
+                (button, checked) -> {
+                    prefs.edit().putBoolean(NezumiPrefs.RICH_TEXT, checked).apply();
+                    if (richTextChanged[0] != null) richTextChanged[0].run();
+                });
             ZaloUi.setRowNote(ZaloUi.rowTitle(richText), richTextLabel, richTextNote, darkMode);
         }
         if ((features & FEATURE_SEND_LONG_TEXT_AS_FILE) != 0) {
@@ -509,6 +515,13 @@ public final class NezumiSettingsPage {
                 addMessageInputLinesRow(list, context, prefs, darkMode, vietnamese);
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.e(Patch.MESSAGE_INPUT_LINES, "NezumiSettingsPage", "message input lines row failed", failure);
+            }
+        }
+        if ((features & FEATURE_COLLAPSE_COMPOSER) != 0) {
+            try {
+                richTextChanged[0] = addComposerCollapseRows(list, context, prefs, features, darkMode, vietnamese);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.COLLAPSE_COMPOSER_BUTTONS, "NezumiSettingsPage", "collapse composer rows failed", failure);
             }
         }
         if ((features & FEATURE_COLLAPSE_CHAT_HEADER) != 0) {
@@ -1278,6 +1291,105 @@ public final class NezumiSettingsPage {
         });
         list.addView(item);
         updateNote.run();
+    }
+
+    /**
+     * "Collapse composer buttons": the switch with its linked children (auto-collapse time, and which buttons
+     * fold), shown while it is on. A change applies the next time a chat opens. Returns what to run when the
+     * rich text switch changes: the Aa row is there only while that feature is.
+     */
+    private static Runnable addComposerCollapseRows(LinearLayout list, Context context, SharedPreferences prefs,
+            long features, boolean darkMode, boolean vietnamese) {
+        LinearLayout group = ZaloUi.linkedRows(list, context, darkMode);
+        List<View> children = new ArrayList<>();
+        SearchIndex.Entry entry = SearchIndex.of("collapse_composer");
+        View[] aa = { null };
+        View main = SearchIndex.toggleRow(group, context, entry,
+            prefs.getBoolean(NezumiPrefs.COLLAPSE_COMPOSER_BUTTONS, false), darkMode, (button, checked) -> {
+                prefs.edit().putBoolean(NezumiPrefs.COLLAPSE_COMPOSER_BUTTONS, checked).apply();
+                NezumiLog.i(Patch.COLLAPSE_COMPOSER_BUTTONS, "NezumiSettingsPage",
+                    "setting collapse_composer_buttons=" + checked);
+                for (View child : children) {
+                    boolean visible = checked && (child != aa[0] || ChatOptions.isRichTextEnabled(context));
+                    ZaloUi.setChildRowVisible(list, child, visible, true);
+                }
+            });
+        ZaloUi.setRowNote(ZaloUi.rowTitle(main), entry.title(vietnamese), vietnamese
+            ? "Gộp các nút bên phải ô nhập vào nút ‹. Áp dụng khi mở lại đoạn chat"
+            : "Folds the buttons right of the message field behind ‹. Applies the next time a chat opens", darkMode);
+
+        View delay = composerAutoCollapseRow(context, prefs, darkMode, vietnamese);
+        group.addView(delay);
+        children.add(delay);
+        if ((features & FEATURE_RICH_TEXT) != 0) {
+            aa[0] = composerButtonRow(group, context, prefs, "collapse_composer_aa", NezumiPrefs.COLLAPSE_COMPOSER_AA,
+                darkMode);
+            children.add(aa[0]);
+        }
+        children.add(composerButtonRow(group, context, prefs, "collapse_composer_more",
+            NezumiPrefs.COLLAPSE_COMPOSER_MORE, darkMode));
+        children.add(composerButtonRow(group, context, prefs, "collapse_composer_mic",
+            NezumiPrefs.COLLAPSE_COMPOSER_MIC, darkMode));
+        // The floating composer keeps the photo button in its circle.
+        boolean floating = (features & FEATURE_MODERN_UI) != 0 && NezumiPrefs.modernUi(context)
+            && prefs.getBoolean(NezumiPrefs.FLOATING_CHAT_COMPOSER, true);
+        if (!floating) {
+            children.add(composerButtonRow(group, context, prefs, "collapse_composer_photo",
+                NezumiPrefs.COLLAPSE_COMPOSER_PHOTO, darkMode));
+        }
+
+        boolean on = prefs.getBoolean(NezumiPrefs.COLLAPSE_COMPOSER_BUTTONS, false);
+        for (View child : children) {
+            boolean visible = on && (child != aa[0] || ChatOptions.isRichTextEnabled(context));
+            child.setVisibility(visible ? View.VISIBLE : View.GONE);
+        }
+        return () -> {
+            if (aa[0] == null) return;
+            ZaloUi.setChildRowVisible(list, aa[0], prefs.getBoolean(NezumiPrefs.COLLAPSE_COMPOSER_BUTTONS, false)
+                && ChatOptions.isRichTextEnabled(context), true);
+        };
+    }
+
+    /** One button's switch of {@link #addComposerCollapseRows}. */
+    private static View composerButtonRow(LinearLayout group, Context context, SharedPreferences prefs, String entry,
+            String key, boolean darkMode) {
+        return SearchIndex.toggleRow(group, context, SearchIndex.of(entry), prefs.getBoolean(key, true), darkMode,
+            (button, checked) -> prefs.edit().putBoolean(key, checked).apply());
+    }
+
+    /** "Auto-collapse after": 3, 5 or 10 seconds. */
+    private static View composerAutoCollapseRow(Context context, SharedPreferences prefs, boolean darkMode,
+            boolean vietnamese) {
+        SearchIndex.Entry entry = SearchIndex.of("composer_auto_collapse");
+        String title = entry.title(vietnamese);
+        View item = SearchIndex.row(context, entry, true, darkMode);
+        TextView label = ZaloUi.rowTitle(item);
+        int[] options = { 3000, 5000, 10000 };
+        String[] labels = vietnamese
+            ? new String[] { "Sau 3 giây", "Sau 5 giây", "Sau 10 giây" }
+            : new String[] { "After 3 seconds", "After 5 seconds", "After 10 seconds" };
+        int[] selected = { 1 };
+        int stored = NezumiPrefs.integer(context, NezumiPrefs.COMPOSER_AUTO_COLLAPSE_MS, options[1]);
+        for (int index = 0; index < options.length; index++) {
+            if (options[index] == stored) selected[0] = index;
+        }
+        Runnable updateNote = () -> ZaloUi.setRowNote(label, title, labels[selected[0]], ZaloUi.secondaryText(darkMode));
+        item.setOnClickListener(view -> {
+            String[] choices = labels.clone();
+            choices[1] += vietnamese ? " (mặc định)" : " (default)";
+            LockChoiceDialog.show(context, darkMode, title, vietnamese
+                ? "Thời gian các nút trên khung chat tự thu gọn sau khi bấm ‹."
+                : "How long the composer buttons stay open after tapping ‹.",
+                choices, selected[0], index -> {
+                    selected[0] = index;
+                    prefs.edit().putInt(NezumiPrefs.COMPOSER_AUTO_COLLAPSE_MS, options[index]).apply();
+                    NezumiLog.i(Patch.COLLAPSE_COMPOSER_BUTTONS, "NezumiSettingsPage",
+                        "setting composer_auto_collapse_ms=" + options[index]);
+                    updateNote.run();
+                });
+        });
+        updateNote.run();
+        return item;
     }
 
     /** The emoji a double tap sends in every chat without its own; a chat's own is chosen in its options. */

@@ -138,6 +138,10 @@ public final class Hits {
         NezumiLog.hit(Patch.MARK_AS_READ_FROM_NOTIFICATIONS);
     }
 
+    public static void collapseComposerButtons() {
+        NezumiLog.hit(Patch.COLLAPSE_COMPOSER_BUTTONS);
+    }
+
     public static void messageInputLines() {
         NezumiLog.hit(Patch.MESSAGE_INPUT_LINES);
     }

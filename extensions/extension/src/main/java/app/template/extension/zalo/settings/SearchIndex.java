@@ -204,6 +204,12 @@ public final class SearchIndex {
         add(10, "recalled_messages", "recall", "Giữ tin nhắn đã thu hồi", "Keep recalled messages", NezumiSettingsPage.FEATURE_RECALLED_MESSAGES, Location.CHAT);
         add(11, "rich_text", "text_format", "Thanh định dạng văn bản", "Text formatting toolbar", NezumiSettingsPage.FEATURE_RICH_TEXT, Location.CHAT);
         add(12, "message_input_lines", "full_view", "Số dòng ô nhập tin nhắn", "Message input lines", NezumiSettingsPage.FEATURE_MESSAGE_INPUT_LINES, Location.CHAT);
+        add(117, "collapse_composer", "chat", "Thu gọn nút khung chat", "Collapse composer buttons", NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER, Location.CHAT);
+        add(118, "composer_auto_collapse", "clock", "Tự thu gọn sau", "Auto-collapse after", NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER, Location.CHAT);
+        add(119, "collapse_composer_aa", "text_format", "Thu gọn nút Aa", "Collapse Aa", NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER, Location.CHAT);
+        add(120, "collapse_composer_more", "more_horizontal", "Thu gọn nút •••", "Collapse •••", NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER, Location.CHAT);
+        add(121, "collapse_composer_mic", "mic", "Thu gọn nút ghi âm", "Collapse mic", NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER, Location.CHAT);
+        add(122, "collapse_composer_photo", "photo", "Thu gọn nút ảnh", "Collapse photo", NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER, Location.CHAT);
         add(13, "appearance", "palette", "Giao diện", "Appearance", NezumiSettingsPage.FEATURES_APPEARANCE, Location.MAIN);
         add(14, "modern_ui", "grid_view", "Modern UI", "Modern UI", NezumiSettingsPage.FEATURE_MODERN_UI, Location.APPEARANCE);
         add(16, "navigation_tabs", "nav_tabs", "Thanh điều hướng", "Navigation tabs", NezumiSettingsPage.FEATURE_NAVIGATION_TABS, Location.APPEARANCE);

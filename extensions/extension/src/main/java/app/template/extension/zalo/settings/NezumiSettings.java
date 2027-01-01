@@ -37,6 +37,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_MESSAGE_INPUT_LINES);
     }
 
+    public static void attachCollapseComposerButtons(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER);
+    }
+
     public static void attachSendLongTextAsFile(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_SEND_LONG_TEXT_AS_FILE);
     }
@@ -261,6 +265,7 @@ public final class NezumiSettings {
             case "attachConversationProtection": return NezumiSettingsPage.FEATURE_CONVERSATION_PROTECTION;
             case "attachRichText": return NezumiSettingsPage.FEATURE_RICH_TEXT;
             case "attachMessageInputLines": return NezumiSettingsPage.FEATURE_MESSAGE_INPUT_LINES;
+            case "attachCollapseComposerButtons": return NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER;
             case "attachSendLongTextAsFile": return NezumiSettingsPage.FEATURE_SEND_LONG_TEXT_AS_FILE;
             case "attachConfirmBeforeCalling": return NezumiSettingsPage.FEATURE_CONFIRM_BEFORE_CALLING;
             case "attachCallLiveUpdates": return NezumiSettingsPage.FEATURE_CALL_LIVE_UPDATES;

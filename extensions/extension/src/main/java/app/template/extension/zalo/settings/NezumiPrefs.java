@@ -28,6 +28,15 @@ public final class NezumiPrefs {
     public static final String RICH_TEXT_TOOLBAR_OPEN = "rich_text_toolbar_open";
     /** Message input lines before scrolling: 1-25 (clamped), 0 = up to the header; default 4 (Zalo's own). */
     public static final String MESSAGE_INPUT_LINES = "message_input_lines";
+    /** Fold the buttons right of the message field behind an arrow; default off. */
+    public static final String COLLAPSE_COMPOSER_BUTTONS = "collapse_composer_buttons";
+    /** Delay before the expanded composer buttons fold again, in ms; default 5000. */
+    public static final String COMPOSER_AUTO_COLLAPSE_MS = "composer_auto_collapse_ms";
+    /** Children of {@link #COLLAPSE_COMPOSER_BUTTONS}: which buttons fold; all default on. */
+    public static final String COLLAPSE_COMPOSER_AA = "collapse_composer_aa";
+    public static final String COLLAPSE_COMPOSER_MORE = "collapse_composer_more";
+    public static final String COLLAPSE_COMPOSER_MIC = "collapse_composer_mic";
+    public static final String COLLAPSE_COMPOSER_PHOTO = "collapse_composer_photo";
     /** Chat header "more" button: milliseconds after expanding before the buttons collapse again; 0 = never collapse them, no "more" button; default 5000. */
     public static final String CHAT_HEADER_AUTO_COLLAPSE_MS = "chat_header_auto_collapse_ms";
     /** Send a text longer than Zalo's per-message limit as a .txt file in 1-1 chats, and raise the composer cap; default on. */

@@ -126,6 +126,11 @@ public final class FloatingComposer implements View.OnAttachStateChangeListener,
         }
     }
 
+    /** Whether {@code bar} is laid out floating now. */
+    public static boolean isFloating(View bar) {
+        return bar.getTag(TAG_KEY) instanceof FloatingComposer;
+    }
+
     // ==================== on and off ====================
 
     @Override
