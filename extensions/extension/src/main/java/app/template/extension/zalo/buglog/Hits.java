@@ -94,6 +94,10 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_OA_ACCOUNTS_IN_MESSAGES);
     }
 
+    public static void increasePhotoSendLimit() {
+        NezumiLog.hit(Patch.INCREASE_PHOTO_SEND_LIMIT);
+    }
+
     public static void hideAdsInMessages() {
         NezumiLog.hit(Patch.HIDE_ADS_IN_MESSAGES);
     }
