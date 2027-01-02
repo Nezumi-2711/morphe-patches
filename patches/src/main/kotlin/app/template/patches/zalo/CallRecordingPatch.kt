@@ -30,19 +30,6 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 private const val IN_CALL_ACTIVITY = "Lzm/voip/ui/incall/ZmInCallActivity;"
 private const val CALL_CALLBACK_BASE = "Lcom/vng/zing/vn/zrtc/CallCallback;"
 
-// ZmInCallActivity.k0() (j0() in 26.11.01): builds the top-left minimise button (id call_minimizeBtn, chevron icon)
-// and adds it to the root FrameLayout. The record button is attached right after that addView.
-private object InCallMinimizeButtonFingerprint : Fingerprint(
-    definingClass = IN_CALL_ACTIVITY,
-    returnType = "V",
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
-    parameters = listOf(),
-    filters = listOf(
-        fieldAccess(opcode = Opcode.SGET, name = "call_minimizeBtn"),
-        fieldAccess(opcode = Opcode.SGET, name = "zds_ic_chevron_left_line_24"),
-    ),
-)
-
 // ZaloVoipCallback (extends CallCallback) overrides; names are JNI callbacks so they are not obfuscated.
 private object CallStateFingerprint : Fingerprint(
     name = "onCallState",
@@ -205,18 +192,6 @@ private object AudioRecordThreadRunFingerprint : Fingerprint(
     filters = listOf(
         fieldAccess(opcode = Opcode.IGET_WIDE, definingClass = AUDIO_RECORD, name = "nativeAudioRecord"),
         methodCall(definingClass = AUDIO_RECORD, name = "nativeDataIsRecorded", location = MatchAfterImmediately()),
-    ),
-)
-
-// GroupCallActivity.onCreate builds the minimise chevron R1 (call_minimizeBtn, chevron icon) and adds it to the root.
-private object GroupCallMinimizeButtonFingerprint : Fingerprint(
-    definingClass = GROUP_CALL_ACTIVITY,
-    name = "onCreate",
-    returnType = "V",
-    parameters = listOf("Landroid/os/Bundle;"),
-    filters = listOf(
-        fieldAccess(opcode = Opcode.SGET, name = "call_minimizeBtn"),
-        fieldAccess(opcode = Opcode.SGET, name = "zds_ic_chevron_left_line_24"),
     ),
 )
 
@@ -391,20 +366,11 @@ val callRecordingPatch = patch(
 
         // In-call button: right after `this.F.addView(<minimise button>)` at the end of k0().
         val minimize = InCallMinimizeButtonFingerprint.method
-        val instructions = minimize.implementation!!.instructions.toList()
-        val addViewIndex = instructions.indexOfLast {
-            val ref = (it as? ReferenceInstruction)?.reference as? MethodReference
-            ref != null && ref.name == "addView" && ref.parameterTypes.map { type -> type.toString() } ==
-                listOf("Landroid/view/View;")
-        }
-        check(addViewIndex >= 0)
-        check(instructions[addViewIndex + 1].opcode == Opcode.RETURN_VOID)
-        val addView = minimize.getInstruction<FiveRegisterInstruction>(addViewIndex)
-        check(addView.registerCount == 2 && addView.registerD < 16)
+        val (addViewIndex, minimizeView) = inCallMinimizeAddView(minimize)
         // p0 may be clobbered by the minimise-button load (iget-object v4, v4, field), so only the view is passed;
         // the extension unwraps the Activity from its context.
         minimize.addInstructions(addViewIndex + 1, """
-            invoke-static {v${addView.registerD}}, $CALL_RECORDING_UI->attach(Landroid/view/View;)V
+            invoke-static {v$minimizeView}, $CALL_RECORDING_UI->attach(Landroid/view/View;)V
         """.trimIndent())
 
         // Send state of every chat message (2..4 sent, 0 failed); the extension filters for its own sends.
@@ -649,25 +615,9 @@ private fun applyGroupCallRecording() {
         invoke-static {v$micScratch, v$bytes}, $GROUP_CALL_RECORDER->onRecorded(${BYTE_BUFFER}I)V
     """.trimIndent())
 
-    // Record button: right after `y1.addView(R1)` (the chevron) in GroupCallActivity.onCreate. Found by its
-    // registers in the current instructions, so the AMOLED patch's edit of this method does not shift it.
+    // Record button: right after `y1.addView(R1)` (the chevron) in GroupCallActivity.onCreate.
     val groupOnCreate = GroupCallMinimizeButtonFingerprint.method
-    val instructions = groupOnCreate.implementation!!.instructions.toList()
-    val chevronAdds = instructions.indices.filter { index ->
-        val load = instructions[index]
-        val field = (load as? ReferenceInstruction)?.reference as? FieldReference
-        if (load.opcode != Opcode.IGET_OBJECT || field == null || field.definingClass != GROUP_CALL_ACTIVITY ||
-            field.name != "R1" || index + 1 >= instructions.size) return@filter false
-        val add = instructions[index + 1]
-        val ref = (add as? ReferenceInstruction)?.reference as? MethodReference
-        ref != null && ref.name == "addView" && ref.parameterTypes.map { it.toString() } == listOf("Landroid/view/View;") &&
-            (add as FiveRegisterInstruction).registerCount == 2 && add.registerD == (load as OneRegisterInstruction).registerA
-    }
-    check(chevronAdds.size == 1) { "expected one addView of the group call chevron, found ${chevronAdds.size}" }
-    val chevronAddIndex = chevronAdds.single() + 1
-    check(instructions[chevronAddIndex + 1].opcode != Opcode.RETURN_VOID)
-    val chevron = groupOnCreate.getInstruction<FiveRegisterInstruction>(chevronAddIndex).registerD
-    check(chevron < 16)
+    val (chevronAddIndex, chevron) = groupMinimizeAddView(groupOnCreate)
     groupOnCreate.addInstructions(chevronAddIndex + 1,
         "invoke-static {v$chevron}, $CALL_RECORDING_UI->attach(Landroid/view/View;)V")
 

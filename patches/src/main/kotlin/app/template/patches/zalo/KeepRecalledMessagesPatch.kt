@@ -9,6 +9,7 @@ import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -21,6 +22,8 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
+
+private const val MESSAGE_ID = "Lcom/zing/zalo/data/entity/chat/message/MessageId;"
 
 // 26.12.01: the "msgActionUndo" log string is gone; the undo handler is now
 // SpecialMessageProcessor.e(h04), identified by the UNDO enum read plus its logger tag.
@@ -59,7 +62,7 @@ val keepRecalledMessagesPatch = patch(
         targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
-    dependsOn(nativeSignaturePatch)
+    dependsOn(nativeSignaturePatch, deadGroupsPatch)
     extendWith("extensions/extension.mpe")
 
     execute {
@@ -80,6 +83,15 @@ val keepRecalledMessagesPatch = patch(
         val undoHolder = mutableClassDefBy(message).fields.single { it.name == "H1" }.type
         check(undo.implementation!!.registerCount == 14)
         check(control.implementation!!.registerCount == 15)
+        // RecalledMessages reads processor.a (the message repository) and calls its l(MessageId) by
+        // reflection to tell a resent recall from one whose message is still stored.
+        val repository = classDefBy(undo.definingClass).fields.single {
+            it.name == "a" && AccessFlags.PUBLIC.isSet(it.accessFlags)
+        }.type
+        check(classDefBy(repository).methods.any {
+            it.name == "l" && it.parameterTypes == listOf(MESSAGE_ID) && it.returnType == message &&
+                AccessFlags.PUBLIC.isSet(it.accessFlags)
+        }) { "$repository has no public l(MessageId) message lookup" }
         val row = mutableClassDefBy("Lcom/zing/zalo/ui/chat/chatrow/ChatRow;")
         // ChatRow.p2(message, rowStyle): row bind; rowStyle (26.12.01: sy3) carries the grouped-row flag f.
         val bind = row.methods.single {
@@ -103,7 +115,9 @@ val keepRecalledMessagesPatch = patch(
                 move-result v0
                 if-eqz v0, :nezumi_original_recall
                 $targetId
-                invoke-static {v0}, $RECALLED_MESSAGES->markIncomingRecall(Ljava/lang/Object;)V
+                invoke-static {p0, v0}, $RECALLED_MESSAGES->handleIncomingRecall(Ljava/lang/Object;Ljava/lang/Object;)Z
+                move-result v0
+                if-nez v0, :nezumi_original_recall
                 :nezumi_skip_marker
                 return-void
             """.trimIndent(), ExternalLabel("nezumi_original_recall", originalStart))

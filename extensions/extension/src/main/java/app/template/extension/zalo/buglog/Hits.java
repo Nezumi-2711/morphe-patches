@@ -94,6 +94,14 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_OA_ACCOUNTS_IN_MESSAGES);
     }
 
+    public static void increasePhotoSendLimit() {
+        NezumiLog.hit(Patch.INCREASE_PHOTO_SEND_LIMIT);
+    }
+
+    public static void frostedGlassChatBubbles() {
+        NezumiLog.hit(Patch.FROSTED_GLASS_CHAT_BUBBLES);
+    }
+
     public static void hideAdsInMessages() {
         NezumiLog.hit(Patch.HIDE_ADS_IN_MESSAGES);
     }
@@ -120,6 +128,10 @@ public final class Hits {
 
     public static void hideZaloVideoAds() {
         NezumiLog.hit(Patch.HIDE_ZALO_VIDEO_ADS);
+    }
+
+    public static void keepHistoryOfLeftGroups() {
+        NezumiLog.hit(Patch.KEEP_HISTORY_OF_LEFT_GROUPS);
     }
 
     public static void keepRecalledMessages() {
@@ -316,5 +328,13 @@ public final class Hits {
 
     public static void installApkFilesFromChats() {
         NezumiLog.hit(Patch.INSTALL_APK_FILES_FROM_CHATS);
+    }
+
+    public static void fixCallCrash() {
+        NezumiLog.hit(Patch.FIX_CALL_CRASH);
+    }
+
+    public static void showFullNamesOnCallScreen() {
+        NezumiLog.hit(Patch.SHOW_FULL_NAMES_ON_CALL_SCREEN);
     }
 }

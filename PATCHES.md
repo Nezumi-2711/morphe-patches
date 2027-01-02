@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v2.2.0** (`main`) · **77 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v2.3.0-dev.1** (`dev`) · **82 patches** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -25,7 +25,7 @@
 | **Collapse composer buttons** | Adds a setting that folds the buttons right of the message box behind an arrow. |
 | **Confirm before calling** | Asks for confirmation before starting a voice, video or group call, so a mis-tap does not ring anyone. |
 | **Conversation labels** | Unlocks Zalo's conversation labels, synced with Zalo Web/PC, and adds a glass tab bar to filter Messages by label, unread, personal or groups. |
-| **Conversation notes** | Adds a private note to every chat, with formatting, from a Private note row in chat info or a header button that shows when the chat has a note. |
+| **Conversation notes** | Adds a private note to every chat, with formatting, from a Private note row in chat info or a header button that shows when the chat has a note; calls get a note button too. |
 | **Custom accent color** | Changes Zalo's accent color and light header gradient, with text contrast picked automatically. Android 11+, applied after restarting Zalo. |
 | **Custom app icon and name** | Adds switchable launcher icon presets, including your own icon, and an optional alternate app name. The splash screen and notifications follow it.<br><sub>Options: Custom icon: foreground, Custom icon: monochrome, Custom icon: notification, +3 more</sub> |
 | **Custom auto replies** | Experimental. Create, edit and switch on any number of auto replies on a personal account, each with its own text, receivers and hours. Replies are sent by this phone, only while it is online and Zalo is running in the background. Zalo may treat frequent automatic messages as spam. |
@@ -36,7 +36,9 @@
 | **Customize navigation tabs** | Hides and reorders the tabs of Zalo's main navigation bar. The first tab opens when Zalo starts. |
 | **Delete all media** | Adds a Delete all item to each Media Store tab in chat info that deletes every photo, video, link, file or voice message in it after a confirmation. |
 | **Export chat history** | Adds an Export chat row to chat info that saves the messages and photos on this device as a ZIP with a chat-style HTML page. |
+| **Fix call crash** | Keeps Zalo from crashing when a call starts on devices where Android cannot list its audio effects. |
 | **Fix video call volume** | Fixes very low incoming voice volume on speaker in video calls. Only enable it if your video calls are too quiet. |
+| **Frosted glass chat bubbles** | Adds an option for see-through chat bubbles that show the wallpaper, blurred, behind them, with its own style and colours. Off until turned on in Nezumi's Settings. |
 | **Group notifications by conversation** | Shows every chat as its own notification instead of one shared "Zalo" bundle. Can be switched off in Nezumi Settings. |
 | **Hide Business Box in Messages** | Hides the Business Box row in Messages. |
 | **Hide Me tab promotions** | Hides the zBusiness, zCloud and zStyle promotion rows of the Me tab, each with its own switch in Nezumi's Settings. The zCloud switch also hides its red dot and reminder; the zStyle switch also hides its buttons and the music suggestions on the profile page. |
@@ -58,7 +60,9 @@
 | **Hide update prompts** | Hides Zalo's new version notification and red dots, and stops it from installing a Google Play update at startup. Updating from Zalo's About page still works. |
 | **High quality voice messages** | Adds a setting to record voice messages at 44.1 kHz and 128 kbps. Off by default. |
 | **Improve camera capture quality** | Fixes overexposed or blurry photos from Zalo's in-app camera by taking real full-resolution photos and prioritising quality over shutter speed. |
+| **Increase photo send limit** | Raises the limit for sending photos in a chat from 50 to 1000 at a time. Sending very large batches may be throttled or flagged by Zalo. |
 | **Install APK files from chats** | Opens Android's installer when you tap an APK file in a chat, instead of asking to save the file first. Adds the permission to request app installs. |
+| **Keep history of left groups** | Keeps the chat history of groups and communities you leave, are removed from or that are disbanded. |
 | **Keep recalled messages** | Keeps received messages and locally available photos after the sender recalls them, and shows them faded. |
 | **Liquid glass navigation bar** | Turns the main-screen tab bar into a floating glass pill that content scrolls behind. |
 | **Lock chats** | Locks individual chats behind your fingerprint or screen lock, with a Lock chat row in chat info. Locked chats stay open until you leave Zalo. |
@@ -83,6 +87,7 @@
 | **Send videos in high quality** | Adds a setting to send chat videos at up to 1080p, 8 Mbps and 60 fps. Longer videos get a lower bitrate to stay within Zalo's size limit. Off by default. |
 | **Share sheet pinned chats** | Adds your pinned chats to the top of the share and forward sheet, plus a Pin to share sheet switch in chat info. |
 | **Show calls in Live Updates** | Shows calls and missed calls as a chip in the status bar on Android 16 and later, where the device supports Live Updates. Can be switched off in Nezumi Settings. |
+| **Show full names on call screen** | Shows the whole name on 1-1 and group call screens, on up to three lines, instead of cutting or scrolling it. |
 | **Translate messages with Google** | Adds a setting to translate messages with Google's free service instead of Zalo's, into any of 22 languages, a switch in each chat's options to translate its new messages automatically, and the chat's own language in its more menu. Translated messages are sent to Google. The service is unofficial and may block frequent use for a while. Off by default. |
 | **Unlimited quick messages** | Removes the client-side limit on the number of quick messages. |
 | **View online status privately** | Hides your activity status and shows the other person's confirmed online status in the chat header when available. |

@@ -203,6 +203,7 @@ public final class SearchIndex {
         add(8, "delivery_receipts", "check_circle", "Ẩn trạng thái đã nhận", "Hide delivery receipts", NezumiSettingsPage.FEATURE_DELIVERY_RECEIPTS, Location.PRIVACY);
         add(9, "conversation_protection", "shield", "Gỡ giới hạn hội thoại được bảo vệ", "Bypass conversation protection", NezumiSettingsPage.FEATURE_CONVERSATION_PROTECTION, Location.CHAT);
         add(10, "recalled_messages", "recall", "Giữ tin nhắn đã thu hồi", "Keep recalled messages", NezumiSettingsPage.FEATURE_RECALLED_MESSAGES, Location.CHAT);
+        add(124, "left_group_history", "group", "Giữ lịch sử nhóm đã rời", "Keep history of left groups", NezumiSettingsPage.FEATURE_LEFT_GROUP_HISTORY, Location.CHAT);
         add(11, "rich_text", "text_format", "Thanh định dạng văn bản", "Text formatting toolbar", NezumiSettingsPage.FEATURE_RICH_TEXT, Location.CHAT);
         add(12, "message_input_lines", "full_view", "Số dòng ô nhập tin nhắn", "Message input lines", NezumiSettingsPage.FEATURE_MESSAGE_INPUT_LINES, Location.CHAT);
         add(117, "collapse_composer", "arrow_left", "Thu gọn nút khung chat", "Collapse composer buttons", NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER, Location.CHAT);
@@ -216,6 +217,8 @@ public final class SearchIndex {
         add(16, "navigation_tabs", "nav_tabs", "Thanh điều hướng", "Navigation tabs", NezumiSettingsPage.FEATURE_NAVIGATION_TABS, Location.APPEARANCE);
         add(17, "liquid_glass", "glass", "Thanh điều hướng kính lỏng", "Liquid glass navigation bar", NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV, Location.APPEARANCE);
         add(18, "liquid_glass_customize", "setting", "Tuỳ chỉnh kính lỏng", "Customize liquid glass", NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV, Location.APPEARANCE);
+        add(125, "frosted_bubbles", "chat_settings", "Bong bóng chat kính mờ", "Frosted glass chat bubbles", NezumiSettingsPage.FEATURE_FROSTED_BUBBLES, Location.APPEARANCE);
+        add(126, "frosted_bubbles_customize", "gear", "Tuỳ chỉnh bong bóng kính", "Customize glass bubbles", NezumiSettingsPage.FEATURE_FROSTED_BUBBLES, Location.APPEARANCE);
         add(19, "app_icon", "photo", "Biểu tượng ứng dụng", "App icon", NezumiSettingsPage.FEATURE_APP_ICON, Location.APPEARANCE);
         add(20, "app_name", "edit", "Tên ứng dụng", "App name", NezumiSettingsPage.FEATURE_APP_ICON, Location.APPEARANCE);
         add(21, "accent_switch", "palette", "Tùy chỉnh màu chủ đạo", "Custom accent color", NezumiSettingsPage.FEATURE_ACCENT_COLOR, Location.APPEARANCE);
@@ -311,6 +314,7 @@ public final class SearchIndex {
         add(110, "hide_keyboard_on_scroll", "hide", "Ẩn bàn phím khi cuộn", "Hide keyboard on scroll", NezumiSettingsPage.FEATURE_KEYBOARD_ON_SCROLL, Location.CHAT);
         add(113, "compact_mini_chat", "chat", "Mini chat nhỏ gọn", "Compact mini chat", NezumiSettingsPage.FEATURE_COMPACT_MINI_CHAT, Location.CHAT);
         add(115, "call_live_updates", "notif", "Cuộc gọi trên Live Update", "Calls in Live Updates", NezumiSettingsPage.FEATURE_CALL_LIVE_UPDATES, Location.CALLS);
+        add(123, "call_note_button", "edit", "Nút ghi chú khi gọi", "Note button during calls", NezumiSettingsPage.FEATURE_CALL_NOTE, Location.CALLS);
         add(79, "feed_zalo_video", "video", "Ẩn Zalo Video trong Nhật ký", "Hide Zalo Video in feed", NezumiSettingsPage.FEATURE_FEED_ZALO_VIDEO, Location.FEED);
     }
 

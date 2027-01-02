@@ -72,11 +72,13 @@ internal object PatchId {
     const val HIDE_READ_RECEIPTS = "hide-read-receipts"
     const val HIDE_TEXT_TYPING = "hide-text-typing"
     const val HIDE_ZALO_VIDEO_ADS = "hide-zalo-video-ads"
+    const val KEEP_HISTORY_OF_LEFT_GROUPS = "keep-history-of-left-groups"
     const val KEEP_RECALLED_MESSAGES = "keep-recalled-messages"
     const val LIQUID_GLASS_NAVIGATION_BAR = "liquid-glass-navigation-bar"
     const val MARK_AS_READ_FROM_NOTIFICATIONS = "mark-as-read-from-notifications"
     const val MESSAGE_INPUT_LINES = "message-input-lines"
     const val COLLAPSE_COMPOSER_BUTTONS = "collapse-composer-buttons"
+    const val FROSTED_GLASS_CHAT_BUBBLES = "frosted-glass-chat-bubbles"
     const val MODERN_UI = "modern-ui"
     const val MUTE_ALL_NOTIFICATIONS = "mute-all-notifications"
     const val NATIVE_SIGNATURE_FIX = "native-signature-fix"
@@ -90,6 +92,7 @@ internal object PatchId {
     const val SEND_LONG_TEXT_AS_FILE = "send-long-text-as-file"
     const val SEND_PHOTOS_IN_ORIGINAL_QUALITY = "send-photos-in-original-quality"
     const val SEND_VIDEOS_IN_HIGH_QUALITY = "send-videos-in-high-quality"
+    const val INCREASE_PHOTO_SEND_LIMIT = "increase-photo-send-limit"
     const val UNLIMITED_QUICK_MESSAGES = "unlimited-quick-messages"
     const val VIEW_STORIES_ANONYMOUSLY = "view-stories-anonymously"
     const val VIEW_ONLINE_STATUS_PRIVATELY = "view-online-status-privately"
@@ -110,6 +113,8 @@ internal object PatchId {
     const val SCHEDULE_MESSAGES = "schedule-messages"
     const val INSTALL_APK_FILES_FROM_CHATS = "install-apk-files-from-chats"
     const val SHOW_CALLS_IN_LIVE_UPDATES = "show-calls-in-live-updates"
+    const val FIX_CALL_CRASH = "fix-call-crash"
+    const val SHOW_FULL_NAMES_ON_CALL_SCREEN = "show-full-names-on-call-screen"
 }
 
 private class BugLogRegistry {

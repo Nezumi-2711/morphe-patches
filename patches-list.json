@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "2.2.0",
+  "version": "2.3.0-dev.1",
   "patches": [
     {
       "name": "AMOLED dark theme",
@@ -428,7 +428,7 @@
     },
     {
       "name": "Conversation notes",
-      "description": "Adds a private note to every chat, with formatting, from a Private note row in chat info or a header button that shows when the chat has a note.",
+      "description": "Adds a private note to every chat, with formatting, from a Private note row in chat info or a header button that shows when the chat has a note; calls get a note button too.",
       "default": true,
       "category": "Chat",
       "compatiblePackages": [
@@ -789,10 +789,64 @@
       "options": []
     },
     {
+      "name": "Fix call crash",
+      "description": "Keeps Zalo from crashing when a call starts on devices where Android cannot list its audio effects.",
+      "default": true,
+      "category": "Calls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Fix video call volume",
       "description": "Fixes very low incoming voice volume on speaker in video calls. Only enable it if your video calls are too quiet.",
       "default": false,
       "category": "Calls",
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Frosted glass chat bubbles",
+      "description": "Adds an option for see-through chat bubbles that show the wallpaper, blurred, behind them, with its own style and colours. Off until turned on in Nezumi's Settings.",
+      "default": true,
+      "category": "Appearance",
       "compatiblePackages": [
         {
           "packageName": "com.zing.zalo",
@@ -1383,10 +1437,64 @@
       "options": []
     },
     {
+      "name": "Increase photo send limit",
+      "description": "Raises the limit for sending photos in a chat from 50 to 1000 at a time. Sending very large batches may be throttled or flagged by Zalo.",
+      "default": true,
+      "category": "Chat",
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Install APK files from chats",
       "description": "Opens Android's installer when you tap an APK file in a chat, instead of asking to save the file first. Adds the permission to request app installs.",
       "default": true,
       "category": "Media & files",
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Keep history of left groups",
+      "description": "Keeps the chat history of groups and communities you leave, are removed from or that are disbanded.",
+      "default": true,
+      "category": "Chat",
       "compatiblePackages": [
         {
           "packageName": "com.zing.zalo",
@@ -2035,6 +2143,33 @@
       "description": "Shows calls and missed calls as a chip in the status bar on Android 16 and later, where the device supports Live Updates. Can be switched off in Nezumi Settings.",
       "default": true,
       "category": "Notifications",
+      "compatiblePackages": [
+        {
+          "packageName": "com.zing.zalo",
+          "name": "Zalo",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#0068FF",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "26.12.01",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Show full names on call screen",
+      "description": "Shows the whole name on 1-1 and group call screens, on up to three lines, instead of cutting or scrolling it.",
+      "default": true,
+      "category": "Calls",
       "compatiblePackages": [
         {
           "packageName": "com.zing.zalo",

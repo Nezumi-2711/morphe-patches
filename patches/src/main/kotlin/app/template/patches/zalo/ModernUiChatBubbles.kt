@@ -30,7 +30,7 @@ private const val STRING = "Ljava/lang/String;"
 internal fun hookBubbles(row: List<MutableMethod>): List<MutableMethod> {
     val edited = mutableListOf<MutableMethod>()
 
-    edited += hookBubbleDrawing(row.one("R", listOf(CANVAS, "I", "I", "I", "I"), "V"))
+    edited += installBubbleDrawHook(row)
 
     // Horizontal padding: one value for both sides.
     for (name in listOf("getBubblePaddingLeft", "getBubblePaddingRight")) {
@@ -54,17 +54,31 @@ internal fun hookBubbles(row: List<MutableMethod>): List<MutableMethod> {
     edited += hookAvatarPosition(row.one("l1", listOf("I", "Z"), "V"))
     edited += hookChipPosition(row.one("l1", listOf("I", "Z"), "V"))
     edited += hookSenderName(row.one("e0", listOf(CANVAS, "Z"), "V"))
-    edited += hookReplyCard(row.one("Q", listOf(CANVAS), "V"))
+    edited += hookReplyCard(row)
     return edited
 }
 
+
+/** Whether [method] already calls `ModernChat->[name]`. */
+private fun MutableMethod.callsModernChat(name: String) =
+    instructionList().any { methodOf(it)?.let { call -> call.definingClass == MODERN_CHAT && call.name == name } == true }
+
+/**
+ * The bubble drawing hook, shared with Frosted glass chat bubbles: installed by whichever of the two
+ * patches runs first. Returns `ChatRow.R`.
+ */
+internal fun installBubbleDrawHook(row: List<MutableMethod>): MutableMethod {
+    val method = row.one("R", listOf(CANVAS, "I", "I", "I", "I"), "V")
+    if (!method.callsModernChat("drawBubble")) hookBubbleDrawing(method)
+    return method
+}
 
 /**
  * `ChatRow.R(Canvas, l, t, r, b)`: v0..v5 are free (12 registers, 6 parameters). The row state is packed
  * into v5, so that `invoke-static/range {v5 .. v11}` (flags, this, canvas, l, t, r, b) fits one call.
  * See `ChatStyle` for the layout of the flags.
  */
-private fun hookBubbleDrawing(method: MutableMethod): MutableMethod {
+private fun hookBubbleDrawing(method: MutableMethod) {
     check(method.implementation!!.registerCount == 12) { "ChatRow.R: unexpected register count" }
     method.prologue(
         """
@@ -102,7 +116,6 @@ private fun hookBubbleDrawing(method: MutableMethod): MutableMethod {
         return-void
         """,
     )
-    return method
 }
 
 /**
@@ -482,23 +495,41 @@ private fun hookSenderName(method: MutableMethod): MutableMethod {
     return method
 }
 
-/**
- * `ChatRow.Q(canvas)` draws the sender name and, when the message replies to another, the reply card
- * (`Q4`: background drawable, accent bar `j3`, title `Y4`, text `c5`). Two hooks, both in the `Q4`
- * block where v0..v5 are free:
- *  - before the text is drawn, the extension tints the shared quote paints for a sent row (and puts them
- *    back otherwise);
- *  - in place of the background draw and the bar draw, the extension may draw its own card and bar and
- *    skip both.
- * `modeSent` packs the chat mode (low bits) with the sent flag (bit 4).
- */
-private fun hookReplyCard(method: MutableMethod): MutableMethod {
-    check(method.implementation!!.registerCount == 8) { "ChatRow.Q: unexpected register count" }
-    val instructions = method.instructionList()
-    val refBackground = instructions.indexOfFirst { methodOf(it)?.name == "getRefBackgroundDrawable" }
-    check(refBackground > 0 && instructions.count { methodOf(it)?.name == "getRefBackgroundDrawable" } == 1) {
+/** Smali that leaves the chat mode in v1, with the sent flag at bit 4. */
+private val QUOTE_MODE_SENT = """
+    ${chatMode("v1")}
+    iget-object v2, p0, $CHAT_ROW->i:$MESSAGE
+    invoke-virtual {v2}, $MESSAGE->R3()Z
+    move-result v2
+    shl-int/lit8 v2, v2, 0x4
+    or-int/2addr v1, v2
+""".trimIndent()
+
+/** Index of the reply card's only `getRefBackgroundDrawable` call. */
+private fun MutableMethod.quoteBackgroundCall(): Int {
+    val instructions = instructionList()
+    val index = instructions.indexOfFirst { methodOf(it)?.name == "getRefBackgroundDrawable" }
+    check(index > 0 && instructions.count { methodOf(it)?.name == "getRefBackgroundDrawable" } == 1) {
         "ChatRow.Q: getRefBackgroundDrawable not found once"
     }
+    return index
+}
+
+/**
+ * `ChatRow.Q(canvas)` draws the sender name and, when the message replies to another, the reply card
+ * (`Q4`: background drawable, accent bar `j3`, title `Y4`, text `c5`). Both hooks are in the `Q4`
+ * block, where v0..v5 are free.
+ *
+ * This one, shared with Frosted glass chat bubbles (installed by whichever patch runs first), stands
+ * in place of the background draw and the bar draw: the extension may draw its own card and bar and
+ * skip both. Returns `ChatRow.Q`.
+ */
+internal fun installReplyCardBackgroundHook(row: List<MutableMethod>): MutableMethod {
+    val method = row.one("Q", listOf(CANVAS), "V")
+    if (method.callsModernChat("quoteBackground")) return method
+    check(method.implementation!!.registerCount == 8) { "ChatRow.Q: unexpected register count" }
+    val instructions = method.instructionList()
+    val refBackground = method.quoteBackgroundCall()
     val draw = (refBackground until instructions.size).first {
         val reference = methodOf(instructions[it])
         instructions[it].opcode == Opcode.INVOKE_VIRTUAL && reference?.definingClass == "Landroid/graphics/drawable/Drawable;" &&
@@ -508,18 +539,10 @@ private fun hookReplyCard(method: MutableMethod): MutableMethod {
     check(draw - refBackground < 12 && roundRect - draw < 8) { "ChatRow.Q: quote card layout changed" }
     // v7 = canvas (p1), v6 = this (p0); v0 holds the background drawable at `draw`.
     check((instructions[draw] as FiveRegisterInstruction).registerC == 0)
-    val modeSent = """
-        ${chatMode("v1")}
-        iget-object v2, p0, $CHAT_ROW->i:$MESSAGE
-        invoke-virtual {v2}, $MESSAGE->R3()Z
-        move-result v2
-        shl-int/lit8 v2, v2, 0x4
-        or-int/2addr v1, v2
-    """.trimIndent()
     method.addInstructionsWithLabels(
         draw,
         """
-        $modeSent
+        $QUOTE_MODE_SENT
         iget-object v2, p0, $CHAT_ROW->j3:$RECT_F
         invoke-static {v0, p1, p0, v1, v2}, $MODERN_CHAT->quoteBackground($DRAWABLE$CANVAS${VIEW}I$RECT_F)Z
         move-result v1
@@ -527,11 +550,20 @@ private fun hookReplyCard(method: MutableMethod): MutableMethod {
         """.trimIndent(),
         ExternalLabel("drawn", method.getInstruction(roundRect + 1)),
     )
+    return method
+}
+
+/**
+ * Modern UI's part of the reply card: the shared background hook, and before the quote's text is drawn
+ * the extension puts back the colours of the shared quote paints.
+ */
+private fun hookReplyCard(row: List<MutableMethod>): MutableMethod {
+    val method = installReplyCardBackgroundHook(row)
     // The text tint goes first in the block (an instruction that no branch targets).
     method.addInstructions(
-        refBackground,
+        method.quoteBackgroundCall(),
         """
-        $modeSent
+        $QUOTE_MODE_SENT
         iget-object v2, p0, $CHAT_ROW->Y4:$STATIC_LAYOUT
         iget-object v3, p0, $CHAT_ROW->c5:$STATIC_LAYOUT
         invoke-static {p0, v1, v2, v3}, $MODERN_CHAT->quoteText(${VIEW}I$LAYOUT$LAYOUT)V

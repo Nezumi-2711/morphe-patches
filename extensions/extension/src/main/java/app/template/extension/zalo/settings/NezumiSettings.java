@@ -49,6 +49,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CONFIRM_BEFORE_CALLING);
     }
 
+    public static void attachCallNote(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CALL_NOTE);
+    }
+
     public static void attachCallLiveUpdates(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CALL_LIVE_UPDATES);
     }
@@ -102,6 +106,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_VIDEO_ADS);
     }
 
+    public static void attachKeepLeftGroupHistory(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_LEFT_GROUP_HISTORY);
+    }
+
     public static void attachRecalledMessages(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_RECALLED_MESSAGES);
     }
@@ -124,6 +132,10 @@ public final class NezumiSettings {
 
     public static void attachModernUi(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_MODERN_UI);
+    }
+
+    public static void attachFrostedBubbles(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_FROSTED_BUBBLES);
     }
 
     public static void attachCustomFont(View root, View anchor) {
@@ -268,6 +280,7 @@ public final class NezumiSettings {
             case "attachCollapseComposerButtons": return NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER;
             case "attachSendLongTextAsFile": return NezumiSettingsPage.FEATURE_SEND_LONG_TEXT_AS_FILE;
             case "attachConfirmBeforeCalling": return NezumiSettingsPage.FEATURE_CONFIRM_BEFORE_CALLING;
+            case "attachCallNote": return NezumiSettingsPage.FEATURE_CALL_NOTE;
             case "attachCallLiveUpdates": return NezumiSettingsPage.FEATURE_CALL_LIVE_UPDATES;
             case "attachGroupNotificationsByConversation": return NezumiSettingsPage.FEATURE_GROUP_NOTIFICATIONS;
             case "attachMediaBox": return NezumiSettingsPage.FEATURE_MEDIA_BOX;
@@ -280,12 +293,14 @@ public final class NezumiSettings {
             case "attachFeedAds": return NezumiSettingsPage.FEATURE_FEED_ADS;
             case "attachFeedZaloVideo": return NezumiSettingsPage.FEATURE_FEED_ZALO_VIDEO;
             case "attachVideoAds": return NezumiSettingsPage.FEATURE_VIDEO_ADS;
+            case "attachKeepLeftGroupHistory": return NezumiSettingsPage.FEATURE_LEFT_GROUP_HISTORY;
             case "attachRecalledMessages": return NezumiSettingsPage.FEATURE_RECALLED_MESSAGES;
             case "attachOnlineStatus": return NezumiSettingsPage.FEATURE_ONLINE_STATUS;
             case "attachNavigationTabs": return NezumiSettingsPage.FEATURE_NAVIGATION_TABS;
             case "attachConversationLabels": return NezumiSettingsPage.FEATURE_CONVERSATION_LABELS;
             case "attachLiquidGlassNav": return NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV;
             case "attachModernUi": return NezumiSettingsPage.FEATURE_MODERN_UI;
+            case "attachFrostedBubbles": return NezumiSettingsPage.FEATURE_FROSTED_BUBBLES;
             case "attachCustomFont": return NezumiSettingsPage.FEATURE_CUSTOM_FONT;
             case "attachAppIcon": return NezumiSettingsPage.FEATURE_APP_ICON;
             case "attachAccentColor": return NezumiSettingsPage.FEATURE_ACCENT_COLOR;

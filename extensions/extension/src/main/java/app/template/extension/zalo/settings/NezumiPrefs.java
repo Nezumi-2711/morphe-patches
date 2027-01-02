@@ -45,6 +45,7 @@ public final class NezumiPrefs {
     public static final String CONFIRM_BEFORE_CALLING = "confirm_before_calling";
     /** Show calls and missed calls as Android Live Updates; default on. */
     public static final String CALL_LIVE_UPDATES = "call_live_updates";
+    public static final String CALL_NOTE_BUTTON = "call_note_button";
     /** Give every chat notification its own group instead of one shared "Zalo" bundle; default on. */
     public static final String GROUP_NOTIFICATIONS_BY_CONVERSATION = "group_notifications_by_conversation";
     /** Hide Zalo's own prompts to update itself; default on. */
@@ -118,6 +119,7 @@ public final class NezumiPrefs {
     /** Hide Zalo Video ads; default on. */
     public static final String HIDE_ZALO_VIDEO_ADS = "hide_zalo_video_ads";
     public static final String KEEP_RECALLED_MESSAGES = "keep_recalled_messages";
+    public static final String KEEP_LEFT_GROUP_HISTORY = "keep_left_group_history";
     public static final String HIDE_ONLINE_STATUS = "hide_online_status";
     /* Customize navigation tabs: which hideable tabs are hidden and the tab order. Applied on Settings dismiss. */
     /** Hide the Contacts (PHONEBOOK) tab; default off. */
@@ -163,6 +165,26 @@ public final class NezumiPrefs {
     public static final String LIQUID_GLASS_DRAG = "liquid_glass_drag";
     /** Lens press depth and drop lift on touch. */
     public static final String LIQUID_GLASS_PRESS = "liquid_glass_press";
+    /** Frosted glass chat bubbles; default off. */
+    public static final String FROSTED_BUBBLES = "frosted_bubbles";
+    /*
+     * Glass bubble look, edited in the "Customize glass bubbles" dialog. Defaults and ranges live in
+     * glassbubbles.GlassBubbleConfig; a colour of 0 is the default (accent sent, neutral received).
+     */
+    /** Blur of the wallpaper behind the bubbles, dp (0-24). */
+    public static final String FROSTED_BLUR_DP = "frosted_bubbles_blur_dp";
+    /** Tint coverage in Zalo's light theme, percent (0-80). */
+    public static final String FROSTED_TINT_LIGHT = "frosted_bubbles_tint_light";
+    /** Tint coverage in Zalo's dark theme, percent (0-80). */
+    public static final String FROSTED_TINT_DARK = "frosted_bubbles_tint_dark";
+    /** Rim light strength, percent (0-100). */
+    public static final String FROSTED_RIM = "frosted_bubbles_rim";
+    /** Glass colour of sent bubbles, ARGB. */
+    public static final String FROSTED_SENT_COLOR = "frosted_bubbles_sent_color";
+    /** Glass colour of received bubbles, ARGB. */
+    public static final String FROSTED_RECEIVED_COLOR = "frosted_bubbles_received_color";
+    /** Received bubbles take the colour of sent ones. */
+    public static final String FROSTED_SAME_COLOR = "frosted_bubbles_same_color";
     /** Conversation labels tab bar on the Messages tab; default on. Off shows Zalo's own label bar and filter. */
     public static final String CONVERSATION_LABELS_TABS = "conversation_labels_tabs";
     /** Prefix of one account's tab order and hidden tabs (LabelTabStore format), followed by the account id. */

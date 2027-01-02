@@ -10,7 +10,6 @@ import android.os.SystemClock;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextPaint;
-import android.text.style.ForegroundColorSpan;
 import android.view.View;
 import android.widget.Toast;
 
@@ -27,6 +26,7 @@ import java.util.concurrent.Executors;
 
 import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
+import app.template.extension.zalo.glassbubbles.GlassColorSpan;
 import app.template.extension.zalo.shared.ZaloEnv;
 import app.template.extension.zalo.ui.ZaloUi;
 
@@ -238,7 +238,7 @@ public final class MessageTranslator {
                 : vietnamese ? "Xem bản gốc" : "Show original";
             SpannableString line = new SpannableString(action);
             // As Zalo's "Change language".
-            line.setSpan(new ForegroundColorSpan(ZaloUi.attrColor(context, "brand_text", 0xFF0068FF)), 0, line.length(),
+            line.setSpan(new GlassColorSpan((View) row, ZaloUi.attrColor(context, "brand_text", 0xFF0068FF)), 0, line.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             return line;
         } catch (RuntimeException | LinkageError failure) {

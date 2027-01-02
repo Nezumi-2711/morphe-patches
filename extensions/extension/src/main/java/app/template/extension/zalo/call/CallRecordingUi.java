@@ -2,7 +2,6 @@ package app.template.extension.zalo.call;
 
 import android.app.Activity;
 import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -30,7 +29,7 @@ import app.template.extension.zalo.shared.ZaloEnv;
 public final class CallRecordingUi {
     private CallRecordingUi() { }
 
-    private static final String TAG_BUTTON = "nezumi-rec-button";
+    private static final String TAG_BUTTON = CallButtons.RECORD_TAG;
     private static final String TAG_LABEL = "nezumi-rec-label";
 
     /**
@@ -52,25 +51,14 @@ public final class CallRecordingUi {
             final boolean group = CallScreen.isGroupCallScreen(activity);
 
             FrameLayout.LayoutParams reference = (FrameLayout.LayoutParams) minimize.getLayoutParams();
-            int size = reference.width > 0 ? reference.width : dp(activity, 36);
-            int edge = Math.max(reference.leftMargin, dp(activity, 8));
+            int size = reference.width > 0 ? reference.width : CallButtons.dp(activity, 36);
+            int edge = Math.max(reference.leftMargin, CallButtons.dp(activity, 8));
 
             RecordIconDrawable icon = new RecordIconDrawable();
-            ImageView button = new ImageView(activity);
-            button.setTag(TAG_BUTTON);
+            ImageView button = CallButtons.round(activity, TAG_BUTTON);
             button.setImageDrawable(icon);
-            int pad = dp(activity, 7);
-            button.setPadding(pad, pad, pad, pad);
-            GradientDrawable circle = new GradientDrawable();
-            circle.setShape(GradientDrawable.OVAL);
-            circle.setColor(0x33000000);
-            button.setBackground(circle);
             button.setContentDescription("Record call");
-            FrameLayout.LayoutParams fallbackButton = new FrameLayout.LayoutParams(size, size,
-                Gravity.TOP | Gravity.END);
-            fallbackButton.topMargin = reference.topMargin;
-            fallbackButton.rightMargin = edge;
-            fallbackButton.setMarginEnd(edge);
+            FrameLayout.LayoutParams fallbackButton = CallButtons.topRight(activity, reference, size);
 
             TextView label = new TextView(activity);
             label.setTag(TAG_LABEL);
@@ -84,7 +72,7 @@ public final class CallRecordingUi {
             FrameLayout.LayoutParams fallbackLabel = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, size, Gravity.TOP | Gravity.END);
             fallbackLabel.topMargin = reference.topMargin;
-            fallbackLabel.setMarginEnd(edge + size + dp(activity, 8));
+            fallbackLabel.setMarginEnd(edge + size + CallButtons.dp(activity, 8));
             fallbackLabel.rightMargin = fallbackLabel.getMarginEnd();
             if (group) {
                 installGroup(activity, root, minimize, button, label, reference, size);
@@ -156,10 +144,10 @@ public final class CallRecordingUi {
                     android.widget.LinearLayout.LayoutParams labelParams = new android.widget.LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, size);
                     labelParams.gravity = Gravity.CENTER_VERTICAL;
-                    labelParams.rightMargin = dp(activity, 5);
+                    labelParams.rightMargin = CallButtons.dp(activity, 5);
                     android.widget.LinearLayout.LayoutParams buttonParams = new android.widget.LinearLayout.LayoutParams(size, size);
                     buttonParams.gravity = Gravity.CENTER_VERTICAL;
-                    buttonParams.rightMargin = dp(activity, 5);
+                    buttonParams.rightMargin = CallButtons.dp(activity, 5);
                     group.addView(button, 0, buttonParams);
                     // Fallback home until placeLabel finds a call timer to sit under.
                     if (label.getParent() == null) group.addView(label, 0, labelParams);
@@ -193,14 +181,14 @@ public final class CallRecordingUi {
         buttonParams.topMargin = reference.topMargin;
         FrameLayout.LayoutParams labelParams = new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
-        labelParams.topMargin = reference.topMargin + size + dp(activity, 4);
+        labelParams.topMargin = reference.topMargin + size + CallButtons.dp(activity, 4);
         // Right above the chevron, so later full-screen layers of the call screen stay on top as they do for it.
         int index = root.indexOfChild(minimize);
         root.addView(button, index < 0 ? -1 : index + 1, buttonParams);
         root.addView(label, index < 0 ? -1 : index + 2, labelParams);
 
-        int gap = dp(activity, 5);   // same spacing as the 1-1 cluster
-        int labelGap = dp(activity, 2);
+        int gap = CallButtons.dp(activity, 5);   // same spacing as the 1-1 cluster
+        int labelGap = CallButtons.dp(activity, 2);
         android.graphics.Rect rect = new android.graphics.Rect();
         ViewTreeObserver.OnPreDrawListener sync = new ViewTreeObserver.OnPreDrawListener() {
             @Override
@@ -211,27 +199,27 @@ public final class CallRecordingUi {
                         return true;
                     }
                     boolean moved = false;
-                    View flip = byName(activity, "call_miniFlipCamBtn");
+                    View flip = CallButtons.byName(activity, "call_miniFlipCamBtn");
                     boolean useFlip = flip != null && flip.getVisibility() == View.VISIBLE && flip.getWidth() > 0
-                        && isUnder(flip, root);
+                        && CallButtons.isUnder(flip, root);
                     View anchor = useFlip ? flip : minimize;
-                    if (anchor.getWidth() > 0 && layoutRect(root, anchor, rect)) {
+                    if (anchor.getWidth() > 0 && CallButtons.layoutRect(root, anchor, rect)) {
                         int top = rect.top + (anchor.getHeight() - size) / 2;
                         int left = useFlip ? rect.left - gap - size : rect.right + gap;
-                        moved = move(button, top, left);
-                        mirror(button, anchor, root);
+                        moved = CallButtons.move(button, top, left);
+                        CallButtons.mirror(button, anchor, root);
                     }
                     if (label.getParent() == root) {
-                        View info = byName(activity, "call_vidInfoLayout");
-                        if (info != null && info.isShown() && info.getWidth() > 0 && layoutRect(root, info, rect)) {
+                        View info = CallButtons.byName(activity, "call_vidInfoLayout");
+                        if (info != null && info.isShown() && info.getWidth() > 0 && CallButtons.layoutRect(root, info, rect)) {
                             int left = rect.centerX() - label.getWidth() / 2;
-                            moved |= move(label, rect.bottom + labelGap, left);
-                            mirror(label, info, root);
+                            moved |= CallButtons.move(label, rect.bottom + labelGap, left);
+                            CallButtons.mirror(label, info, root);
                         } else {
                             ViewGroup.LayoutParams bp = button.getLayoutParams();
                             if (bp instanceof FrameLayout.LayoutParams) {
                                 FrameLayout.LayoutParams b = (FrameLayout.LayoutParams) bp;
-                                moved |= move(label, b.topMargin + size + dp(activity, 4), b.leftMargin);
+                                moved |= CallButtons.move(label, b.topMargin + size + CallButtons.dp(activity, 4), b.leftMargin);
                             }
                             label.setTranslationX(button.getTranslationX());
                             label.setTranslationY(button.getTranslationY());
@@ -246,52 +234,6 @@ public final class CallRecordingUi {
             }
         };
         root.getViewTreeObserver().addOnPreDrawListener(sync);
-    }
-
-    private static boolean isUnder(View view, View root) {
-        for (android.view.ViewParent p = view.getParent(); p instanceof View; p = p.getParent()) {
-            if (p == root) return true;
-        }
-        return false;
-    }
-
-    /** The view's laid-out bounds in root coordinates, ignoring running translations. */
-    private static boolean layoutRect(ViewGroup root, View view, android.graphics.Rect out) {
-        if (!isUnder(view, root)) return false;
-        out.set(0, 0, view.getWidth(), view.getHeight());
-        root.offsetDescendantRectToMyCoords(view, out);
-        return true;
-    }
-
-    /** Copies the translation and alpha that the anchor and its parents (below root) currently have. */
-    private static void mirror(View target, View anchor, View root) {
-        float tx = 0, ty = 0, alpha = 1f;
-        for (View v = anchor; v != null && v != root; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
-            tx += v.getTranslationX();
-            ty += v.getTranslationY();
-            alpha *= v.getAlpha();
-        }
-        if (target.getTranslationX() != tx) target.setTranslationX(tx);
-        if (target.getTranslationY() != ty) target.setTranslationY(ty);
-        if (target.getAlpha() != alpha) target.setAlpha(alpha);
-    }
-
-    /** Sets top/left margins of a TOP|START child, only when they changed (avoids a layout loop). */
-    private static boolean move(View view, int top, int left) {
-        if (!(view.getLayoutParams() instanceof FrameLayout.LayoutParams)) return false;
-        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) view.getLayoutParams();
-        if (params.topMargin == top && params.leftMargin == left) return false;
-        params.gravity = Gravity.TOP | Gravity.START;
-        params.topMargin = top;
-        params.leftMargin = left;
-        params.setMarginStart(left);
-        view.setLayoutParams(params);
-        return true;
-    }
-
-    private static View byName(Activity activity, String name) {
-        int id = activity.getResources().getIdentifier(name, "id", activity.getPackageName());
-        return id == 0 ? null : activity.findViewById(id);
     }
 
     /** Remove any tagged views below group, undoing the RelativeLayout re-pointing for labels. */
@@ -314,7 +256,7 @@ public final class CallRecordingUi {
         ViewGroup parent = label.getParent() instanceof ViewGroup ? (ViewGroup) label.getParent() : null;
         if (parent == null) return;
         if (parent instanceof RelativeLayout) {
-            View switcher = byName(activity, "call_switcherInCallStatus");
+            View switcher = CallButtons.byName(activity, "call_switcherInCallStatus");
             if (switcher != null) repoint((RelativeLayout) parent, label.getId(), switcher.getId(), label);
         }
         parent.removeView(label);
@@ -334,11 +276,11 @@ public final class CallRecordingUi {
 
     /** Keep the REC label directly under whichever call timer (video or audio) is currently shown. */
     private static void placeLabel(Activity activity, TextView label) {
-        View video = byName(activity, "call_vidElapsedTime");
-        View audio = byName(activity, "call_audio_elapsed_time");
+        View video = CallButtons.byName(activity, "call_vidElapsedTime");
+        View audio = CallButtons.byName(activity, "call_audio_elapsed_time");
         View timer = video != null && video.isShown() ? video : audio != null && audio.isShown() ? audio : null;
         if (timer == null) return; // keep current (fallback) placement
-        int gap = dp(activity, 2);
+        int gap = CallButtons.dp(activity, 2);
         if (timer == video && video.getParent() instanceof LinearLayout) {
             LinearLayout parent = (LinearLayout) video.getParent();
             int wanted = parent.indexOfChild(video) + 1;
@@ -351,7 +293,7 @@ public final class CallRecordingUi {
             parent.addView(label, Math.min(wanted, parent.getChildCount()), params);
             return;
         }
-        View switcher = byName(activity, "call_switcherInCallStatus");
+        View switcher = CallButtons.byName(activity, "call_switcherInCallStatus");
         if (timer == audio && switcher != null && switcher.getParent() instanceof RelativeLayout) {
             RelativeLayout parent = (RelativeLayout) switcher.getParent();
             if (label.getParent() != parent) {
@@ -366,9 +308,5 @@ public final class CallRecordingUi {
             // Idempotent; also catches siblings Zalo rebuilt with a BELOW(switcher) rule.
             repoint(parent, switcher.getId(), label.getId(), label);
         }
-    }
-
-    private static int dp(Activity activity, int value) {
-        return Math.round(value * activity.getResources().getDisplayMetrics().density);
     }
 }

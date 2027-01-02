@@ -41,7 +41,8 @@ public enum Patch {
     HIDE_MEDIA_BOX_IN_MESSAGES("hide-media-box-in-messages", "messages.MessagesTab#isMediaBoxHidden"),
     HIDE_OA_ACCOUNTS_IN_MESSAGES("hide-oa-accounts-in-messages", "messages.OfficialAccounts"),
     HIDE_ADS_IN_MESSAGES("hide-ads-in-messages", "messages.MessagesTab#isMessageAdsHidden"),
-    HIDE_DELIVERY_RECEIPTS("hide-delivery-receipts", "chat.ChatOptions#isDeliveryReceiptsHidden"),
+    HIDE_DELIVERY_RECEIPTS("hide-delivery-receipts", "chat.ChatOptions#isDeliveryReceiptsHidden",
+        "chat.DeadGroups"),
     HIDE_FEED_ADS("hide-feed-ads", "feed.FeedAds"),
     HIDE_ZALO_VIDEO_IN_FEED("hide-zalo-video-in-feed"),
     HIDE_READ_RECEIPTS("hide-read-receipts", "chat.ChatOptions#isReadReceiptsHidden", "chat.MarkAsRead"),
@@ -56,6 +57,7 @@ public enum Patch {
     HIDE_KEYBOARD_ON_SCROLL("hide-keyboard-on-scroll", "chat.KeyboardOnScroll"),
     READ_ONLY_CHATS("read-only-chats", "chat.ReadOnlyChat"),
     HIGH_QUALITY_VOICE_MESSAGES("high-quality-voice-messages", "voice.VoiceQuality"),
+    KEEP_HISTORY_OF_LEFT_GROUPS("keep-history-of-left-groups", "chat.LeftGroups", "chat.LeftGroupsBridge"),
     KEEP_RECALLED_MESSAGES("keep-recalled-messages", "chat.RecalledMessages"),
     LIQUID_GLASS_NAVIGATION_BAR("liquid-glass-navigation-bar", "navigation.LiquidGlassNav", "navigation.liquidglass."),
     MARK_AS_READ_FROM_NOTIFICATIONS("mark-as-read-from-notifications", "chat.NotificationMarkAsRead"),
@@ -76,6 +78,7 @@ public enum Patch {
     REMOVE_PHOTO_METADATA("remove-photo-metadata", "photo."),
     SEND_PHOTOS_IN_ORIGINAL_QUALITY("send-photos-in-original-quality"),
     SEND_VIDEOS_IN_HIGH_QUALITY("send-videos-in-high-quality", "video.SendVideoQuality"),
+    INCREASE_PHOTO_SEND_LIMIT("increase-photo-send-limit"),
     UNLIMITED_QUICK_MESSAGES("unlimited-quick-messages", "quickmessage."),
     VIEW_STORIES_ANONYMOUSLY("view-stories-anonymously", "story."),
     VIEW_ONLINE_STATUS_PRIVATELY("view-online-status-privately", "chat.OnlineStatus"),
@@ -96,7 +99,10 @@ public enum Patch {
     TRANSLATE_MESSAGES_WITH_GOOGLE("translate-messages-with-google", "translate."),
     SCHEDULE_MESSAGES("schedule-messages", "schedule."),
     INSTALL_APK_FILES_FROM_CHATS("install-apk-files-from-chats"),
-    SHOW_CALLS_IN_LIVE_UPDATES("show-calls-in-live-updates", "call.CallLiveUpdate");
+    SHOW_CALLS_IN_LIVE_UPDATES("show-calls-in-live-updates", "call.CallLiveUpdate"),
+    FIX_CALL_CRASH("fix-call-crash", "call.CallAudioEffects"),
+    SHOW_FULL_NAMES_ON_CALL_SCREEN("show-full-names-on-call-screen", "call.CallNames"),
+    FROSTED_GLASS_CHAT_BUBBLES("frosted-glass-chat-bubbles", "glassbubbles.");
 
     static final String EXTENSION_PACKAGE = "app.template.extension.zalo.";
 
