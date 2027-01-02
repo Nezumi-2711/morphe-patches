@@ -8,14 +8,14 @@ import java.util.TimeZone;
  * colour rules are unit tested; {@link ModernChat} applies them. Dimensions are parameters, not
  * constants of the drawing code, so presets can be added later.
  */
-final class ChatStyle {
+public final class ChatStyle {
     private ChatStyle() { }
 
     // ==================== dimensions (dp) ====================
 
-    static final int RADIUS_DP = 18;
+    public static final int RADIUS_DP = 18;
     /** Corner that joins another bubble of the same run, on the sender's side. */
-    static final int JOIN_RADIUS_DP = 4;
+    public static final int JOIN_RADIUS_DP = 4;
     static final int PADDING_HORIZONTAL_DP = 12;
     static final int PADDING_VERTICAL_DP = 8;
     /** Gap between two bubbles of one run. */
@@ -28,7 +28,7 @@ final class ChatStyle {
     /** Zalo's avatar circle. */
     static final int AVATAR_DP = 28;
     /** Corner radius of the reply (quote) card above a bubble. */
-    static final int QUOTE_RADIUS_DP = 12;
+    public static final int QUOTE_RADIUS_DP = 12;
     /** Gap between the sender name and the bubble's left edge. */
     static final int NAME_INSET_DP = 0;
     /** Smallest total width of a plain text bubble (paddings included), so short messages hug their text. */
@@ -38,31 +38,31 @@ final class ChatStyle {
 
     // ==================== row flags (built by the patch's smali) ====================
 
-    static final int FLAG_FIRST = 1;
-    static final int FLAG_LAST = 1 << 1;
-    static final int FLAG_SENT = 1 << 2;
-    static final int FLAG_PRESSED = 1 << 3;
-    static final int FLAG_HIGHLIGHT = 1 << 4;
+    public static final int FLAG_FIRST = 1;
+    public static final int FLAG_LAST = 1 << 1;
+    public static final int FLAG_SENT = 1 << 2;
+    public static final int FLAG_PRESSED = 1 << 3;
+    public static final int FLAG_HIGHLIGHT = 1 << 4;
     static final int STYLE_SHIFT = 8;
     static final int MODE_SHIFT = 12;
     private static final int FIELD_MASK = 0xF;
 
     /** {@code ChatRow.getBubbleStyle()}: 0 = bubble, 1 = borderless media. */
-    static int style(int flags) {
+    public static int style(int flags) {
         return (flags >> STYLE_SHIFT) & FIELD_MASK;
     }
 
     /** {@code getDelegate().Y0()}: 1 = normal chat. */
-    static int mode(int flags) {
+    public static int mode(int flags) {
         return (flags >> MODE_SHIFT) & FIELD_MASK;
     }
 
-    static boolean has(int flags, int flag) {
+    public static boolean has(int flags, int flag) {
         return (flags & flag) != 0;
     }
 
     /** Only bubbles of the normal chat mode are restyled. */
-    static boolean restyles(int style, int mode) {
+    public static boolean restyles(int style, int mode) {
         return style == 0 && mode == 1;
     }
 
@@ -74,7 +74,7 @@ final class ChatStyle {
      * of the run drops to {@code join}: the top one unless this is the first bubble, the bottom one unless
      * it is the last.
      */
-    static float[] corners(float radius, float join, boolean sent, boolean first, boolean last) {
+    public static float[] corners(float radius, float join, boolean sent, boolean first, boolean last) {
         float top = first ? radius : join;
         float bottom = last ? radius : join;
         float topLeft = sent ? radius : top;
@@ -121,7 +121,7 @@ final class ChatStyle {
     private static final String ROW_PACKAGE = "com.zing.zalo.ui.chat.chatrow.";
 
     /** Sticker rows are drawn without any bubble. */
-    static boolean isStickerRow(String className) {
+    public static boolean isStickerRow(String className) {
         return (ROW_PACKAGE + "ChatRowPhotoSticker").equals(className)
             || (ROW_PACKAGE + "ChatRowRecommendSticker").equals(className)
             || (ROW_PACKAGE + "ChatRowMultiStickers").equals(className);

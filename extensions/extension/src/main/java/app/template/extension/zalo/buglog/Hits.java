@@ -98,6 +98,10 @@ public final class Hits {
         NezumiLog.hit(Patch.INCREASE_PHOTO_SEND_LIMIT);
     }
 
+    public static void frostedGlassChatBubbles() {
+        NezumiLog.hit(Patch.FROSTED_GLASS_CHAT_BUBBLES);
+    }
+
     public static void hideAdsInMessages() {
         NezumiLog.hit(Patch.HIDE_ADS_IN_MESSAGES);
     }

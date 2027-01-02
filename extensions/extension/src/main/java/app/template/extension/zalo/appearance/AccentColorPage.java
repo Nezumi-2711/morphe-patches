@@ -381,18 +381,18 @@ public final class AccentColorPage {
         return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
-    // ==================== picker views ====================
+    // ==================== picker views (also used by the glass bubbles dialog) ====================
 
-    private interface SaturationValueListener {
+    public interface SaturationValueListener {
         void changed(float saturation, float value);
     }
 
-    private interface HueListener {
+    public interface HueListener {
         void changed(float hue);
     }
 
     /** Saturation left to right, value top to bottom, for the current hue. */
-    private static final class SaturationValueView extends View {
+    public static final class SaturationValueView extends View {
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF bounds = new RectF();
@@ -403,16 +403,16 @@ public final class AccentColorPage {
         private int shaderWidth;
         private int shaderHeight;
         private float shaderHue = -1;
-        SaturationValueListener listener;
+        public SaturationValueListener listener;
 
-        SaturationValueView(Context context) {
+        public SaturationValueView(Context context) {
             super(context);
             radius = ZaloUi.px(context, 8);
             ring.setStyle(Paint.Style.STROKE);
             ring.setStrokeWidth(ZaloUi.px(context, 2));
         }
 
-        void set(float[] hsv) {
+        public void set(float[] hsv) {
             hue = hsv[0];
             saturation = hsv[1];
             value = hsv[2];
@@ -457,15 +457,15 @@ public final class AccentColorPage {
     }
 
     /** Rainbow hue bar with a vertical marker. */
-    private static final class HueView extends View {
+    public static final class HueView extends View {
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint marker = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF bounds = new RectF();
         private int shaderWidth;
         private float hue;
-        HueListener listener;
+        public HueListener listener;
 
-        HueView(Context context) {
+        public HueView(Context context) {
             super(context);
             marker.setStyle(Paint.Style.STROKE);
             marker.setStrokeWidth(ZaloUi.px(context, 3));
@@ -473,7 +473,7 @@ public final class AccentColorPage {
             marker.setShadowLayer(ZaloUi.px(context, 2), 0, 0, 0x80000000);
         }
 
-        void set(float value) {
+        public void set(float value) {
             hue = value;
             invalidate();
         }

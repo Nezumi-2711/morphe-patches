@@ -53,6 +53,7 @@ import app.template.extension.zalo.metab.MeTab;
 import app.template.extension.zalo.navigation.NavigationTabs;
 import app.template.extension.zalo.navigation.NavigationTabsPage;
 import app.template.extension.zalo.navigation.TabDots;
+import app.template.extension.zalo.glassbubbles.GlassBubbleDialog;
 import app.template.extension.zalo.navigation.LiquidGlassDialog;
 import app.template.extension.zalo.labels.LabelTabs;
 import app.template.extension.zalo.labels.LabelsPage;
@@ -166,11 +167,13 @@ public final class NezumiSettingsPage {
     static final long FEATURE_COLLAPSE_COMPOSER = 1L << 58;
     static final long FEATURE_CALL_NOTE = 1L << 59;
     static final long FEATURE_LEFT_GROUP_HISTORY = 1L << 60;
+    static final long FEATURE_FROSTED_BUBBLES = 1L << 61;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
     static final long FEATURES_APPEARANCE = FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV
-        | FEATURE_MODERN_UI | FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR | FEATURE_TAB_DOTS;
+        | FEATURE_MODERN_UI | FEATURE_CUSTOM_FONT | FEATURE_APP_ICON | FEATURE_ACCENT_COLOR | FEATURE_TAB_DOTS
+        | FEATURE_FROSTED_BUBBLES;
 
     static void attach(View root, View anchor, long feature) {
         if (root == null || anchor == null || !(anchor.getParent() instanceof ViewGroup)) return;
@@ -1691,6 +1694,9 @@ public final class NezumiSettingsPage {
                 (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.SHOW_HEADER_AVATAR, checked).apply());
             headerAvatarItem[0].setVisibility(NezumiPrefs.modernUi(context) ? View.VISIBLE : View.GONE);
         }
+        if ((features & FEATURE_FROSTED_BUBBLES) != 0) {
+            addFrostedBubbleRows(list, context, darkMode, vietnamese, prefs);
+        }
         if ((features & (FEATURE_NAVIGATION_TABS | FEATURE_LIQUID_GLASS_NAV | FEATURE_TAB_DOTS)) != 0) {
             ZaloUi.addGroup(list, context, vietnamese ? "Điều hướng" : "Navigation", darkMode);
         }
@@ -1773,6 +1779,44 @@ public final class NezumiSettingsPage {
             fontGroup.addView(resetFont);
             updateFontLabel.run();
         }
+    }
+
+    /** "Chat appearance": the glass bubbles switch and, while it is on, its "Customize" child row. */
+    private static void addFrostedBubbleRows(LinearLayout list, Context context, boolean darkMode, boolean vietnamese,
+            SharedPreferences prefs) {
+        ZaloUi.addGroup(list, context, vietnamese ? "Giao diện trò chuyện" : "Chat appearance", darkMode);
+        LinearLayout group = ZaloUi.linkedRows(list, context, darkMode);
+        View[] customizeItem = { null };
+        SearchIndex.Entry entry = SearchIndex.of("frosted_bubbles");
+        View row = SearchIndex.toggleRow(group, context, entry,
+            prefs.getBoolean(NezumiPrefs.FROSTED_BUBBLES, false), darkMode, (button, checked) -> {
+            if (customizeItem[0] != null) ZaloUi.setChildRowVisible(list, customizeItem[0], checked, true);
+            if (prefs.getBoolean(NezumiPrefs.FROSTED_BUBBLES, false) == checked) return;
+            prefs.edit().putBoolean(NezumiPrefs.FROSTED_BUBBLES, checked).apply();
+            GlassBubbleDialog.onToggled();
+        });
+        ZaloUi.setRowNote(ZaloUi.rowTitle(row), entry.title(vietnamese), vietnamese
+            ? "Nền bong bóng trong mờ, thấy hình nền phía sau"
+            : "See-through bubbles that show the wallpaper behind", darkMode);
+
+        SearchIndex.Entry customize = SearchIndex.of("frosted_bubbles_customize");
+        String title = customize.title(vietnamese);
+        View item = SearchIndex.row(context, customize, true, darkMode);
+        TextView label = ZaloUi.rowTitle(item);
+        Runnable updateNote = () -> {
+            try {
+                ZaloUi.setRowNote(label, title, GlassBubbleDialog.styleName(context, vietnamese),
+                    ZaloUi.secondaryText(darkMode));
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.swallowedOnce(Patch.FROSTED_GLASS_CHAT_BUBBLES, "NezumiSettingsPage", "style note failed", failure);
+                label.setText(title);
+            }
+        };
+        updateNote.run();
+        item.setOnClickListener(view -> GlassBubbleDialog.show(context, darkMode, vietnamese, updateNote));
+        group.addView(item);
+        customizeItem[0] = item;
+        item.setVisibility(prefs.getBoolean(NezumiPrefs.FROSTED_BUBBLES, false) ? View.VISIBLE : View.GONE);
     }
 
     private static View addLiquidGlassCustomizeRow(LinearLayout group, Context context, boolean darkMode, boolean vietnamese) {

@@ -19,7 +19,9 @@ import java.util.WeakHashMap;
 import app.template.extension.zalo.appearance.AccentColor;
 import app.template.extension.zalo.buglog.NezumiLog;
 import app.template.extension.zalo.buglog.Patch;
+import app.template.extension.zalo.glassbubbles.GlassBubbles;
 import app.template.extension.zalo.settings.NezumiPrefs;
+import app.template.extension.zalo.settings.NezumiSettings;
 import app.template.extension.zalo.shared.ZaloEnv;
 import app.template.extension.zalo.ui.ZaloUi;
 
@@ -101,7 +103,9 @@ public final class ModernChat {
         Look fresh = new Look();
         fresh.owner = new WeakReference<>(context);
         fresh.at = now;
-        fresh.enabled = NezumiPrefs.modernUi(context);
+        // The bubble and reply card hooks are also installed by Frosted glass chat bubbles, and the
+        // pref defaults to on, so the Modern UI patch itself must be in the build.
+        fresh.enabled = NezumiSettings.isApplied("attachModernUi") && NezumiPrefs.modernUi(context);
         fresh.density = context.getResources().getDisplayMetrics().density;
         fresh.scaledDensity = context.getResources().getDisplayMetrics().scaledDensity;
         if (fresh.enabled) {
@@ -182,6 +186,8 @@ public final class ModernChat {
      * row's bubble style and chat mode.
      */
     public static boolean drawBubble(int flags, View row, Canvas canvas, int l, int t, int r, int b) {
+        // Frosted glass bubbles replace this drawing; the patch shares this hook.
+        if (GlassBubbles.drawBubble(flags, row, canvas, l, t, r, b)) return true;
         try {
             Look look = activeLook(row, ChatStyle.style(flags), ChatStyle.mode(flags));
             if (look == null) return false;
@@ -489,6 +495,7 @@ public final class ModernChat {
      * Returns true when drawn, so the patch skips Zalo's background and bar.
      */
     public static boolean quoteBackground(Drawable background, Canvas canvas, View row, int modeSent, RectF bar) {
+        if (GlassBubbles.quoteBackground(background, canvas, row, modeSent, bar)) return true;
         try {
             Look look = activeLook(row, 0, modeSent & 0xF);
             if (look == null) return false;

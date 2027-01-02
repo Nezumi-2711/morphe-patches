@@ -134,6 +134,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_MODERN_UI);
     }
 
+    public static void attachFrostedBubbles(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_FROSTED_BUBBLES);
+    }
+
     public static void attachCustomFont(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CUSTOM_FONT);
     }
@@ -296,6 +300,7 @@ public final class NezumiSettings {
             case "attachConversationLabels": return NezumiSettingsPage.FEATURE_CONVERSATION_LABELS;
             case "attachLiquidGlassNav": return NezumiSettingsPage.FEATURE_LIQUID_GLASS_NAV;
             case "attachModernUi": return NezumiSettingsPage.FEATURE_MODERN_UI;
+            case "attachFrostedBubbles": return NezumiSettingsPage.FEATURE_FROSTED_BUBBLES;
             case "attachCustomFont": return NezumiSettingsPage.FEATURE_CUSTOM_FONT;
             case "attachAppIcon": return NezumiSettingsPage.FEATURE_APP_ICON;
             case "attachAccentColor": return NezumiSettingsPage.FEATURE_ACCENT_COLOR;
