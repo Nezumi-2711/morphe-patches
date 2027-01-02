@@ -49,6 +49,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CONFIRM_BEFORE_CALLING);
     }
 
+    public static void attachCallNote(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CALL_NOTE);
+    }
+
     public static void attachCallLiveUpdates(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_CALL_LIVE_UPDATES);
     }
@@ -268,6 +272,7 @@ public final class NezumiSettings {
             case "attachCollapseComposerButtons": return NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER;
             case "attachSendLongTextAsFile": return NezumiSettingsPage.FEATURE_SEND_LONG_TEXT_AS_FILE;
             case "attachConfirmBeforeCalling": return NezumiSettingsPage.FEATURE_CONFIRM_BEFORE_CALLING;
+            case "attachCallNote": return NezumiSettingsPage.FEATURE_CALL_NOTE;
             case "attachCallLiveUpdates": return NezumiSettingsPage.FEATURE_CALL_LIVE_UPDATES;
             case "attachGroupNotificationsByConversation": return NezumiSettingsPage.FEATURE_GROUP_NOTIFICATIONS;
             case "attachMediaBox": return NezumiSettingsPage.FEATURE_MEDIA_BOX;

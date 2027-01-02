@@ -45,6 +45,7 @@ public final class NezumiPrefs {
     public static final String CONFIRM_BEFORE_CALLING = "confirm_before_calling";
     /** Show calls and missed calls as Android Live Updates; default on. */
     public static final String CALL_LIVE_UPDATES = "call_live_updates";
+    public static final String CALL_NOTE_BUTTON = "call_note_button";
     /** Give every chat notification its own group instead of one shared "Zalo" bundle; default on. */
     public static final String GROUP_NOTIFICATIONS_BY_CONVERSATION = "group_notifications_by_conversation";
     /** Hide Zalo's own prompts to update itself; default on. */

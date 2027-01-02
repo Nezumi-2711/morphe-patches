@@ -164,6 +164,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_COMPACT_MINI_CHAT = 1L << 56;
     static final long FEATURE_CALL_LIVE_UPDATES = 1L << 57;
     static final long FEATURE_COLLAPSE_COMPOSER = 1L << 58;
+    static final long FEATURE_CALL_NOTE = 1L << 59;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -861,6 +862,19 @@ public final class NezumiSettingsPage {
                     : "Shows calls in the status bar. Needs Android 16 or later and Zalo's live notifications turned on", darkMode);
             } catch (RuntimeException | LinkageError failure) {
                 NezumiLog.e(Patch.SHOW_CALLS_IN_LIVE_UPDATES, "NezumiSettingsPage", "call live updates row failed", failure);
+            }
+        }
+        if ((features & FEATURE_CALL_NOTE) != 0) {
+            try {
+                SearchIndex.Entry noteEntry = SearchIndex.of("call_note_button");
+                View noteRow = SearchIndex.toggleRow(list, context, noteEntry,
+                    prefs.getBoolean(NezumiPrefs.CALL_NOTE_BUTTON, true), darkMode,
+                    (button, checked) -> prefs.edit().putBoolean(NezumiPrefs.CALL_NOTE_BUTTON, checked).apply());
+                ZaloUi.setRowNote(ZaloUi.rowTitle(noteRow), noteEntry.title(vietnamese), vietnamese
+                    ? "Xem và sửa ghi chú riêng ngay trên màn hình cuộc gọi"
+                    : "Read and edit the private note on the call screen", darkMode);
+            } catch (RuntimeException | LinkageError failure) {
+                NezumiLog.e(Patch.CONVERSATION_NOTES, "NezumiSettingsPage", "call note row failed", failure);
             }
         }
         if ((features & FEATURE_CALL_BACKGROUND) != 0) {

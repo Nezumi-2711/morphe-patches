@@ -7,6 +7,7 @@ import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -25,6 +26,8 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 // its super call) and the end of A7, which removes the trailing header buttons before rd4.C1 adds them again
 // for a one-to-one chat (a group chat only adds them once). The extension finds the header's ZdsActionBar
 // and the chat uid by type, so no obfuscated field name is baked in.
+// Call screens (issue 129): a note button next to the minimise button of both call activities (shared lookups in
+// CallMinimizeHooks.kt). The extension reads the conversation and ringing state from the call models.
 private const val NOTE_CHAT_VIEW = "Lcom/zing/zalo/ui/chat/ChatView;"
 private const val NOTE_ZDS_ACTION_BAR = "Lcom/zing/zalo/zdesign/component/header/ZdsActionBar;"
 private const val NOTE_HEADER_BUTTON = "Lcom/zing/zalo/ui/chat/actionbar/ChatViewActionBarButton;"
@@ -85,10 +88,33 @@ private fun noteIsBranchTarget(method: MutableMethod, index: Int): Boolean =
         }
     }
 
+/** Every obfuscated member CallNoteCall reads by reflection. */
+private fun checkCallNoteMembers() {
+    fun method(type: String, name: String, returns: String) = check(mutableClassDefBy(type).methods.any {
+        it.name == name && it.parameterTypes.isEmpty() && it.returnType == returns
+    }) { "$type->$name()$returns is missing" }
+    fun field(type: String, name: String, fieldType: String) = check(mutableClassDefBy(type).fields.any {
+        it.name == name && it.type == fieldType
+    }) { "$type->$name:$fieldType is missing" }
+
+    method("Lsgw;", "d", "Lsgw;")
+    method("Lsgw;", "c", "Lu8t;")
+    method("Lu8t;", "d", "Ljava/lang/String;")
+    field("Lu8t;", "n", "J")
+    field("Lu8t;", "b", "I")
+    field("Lu8t;", "T", "Z")
+    field("Lu8t;", "o", "I")
+    field("Lp2w;", "a", "Lq2w;")
+    method("Lq2w;", "a", "Lg5c;")
+    for (name in listOf("H", "c", "d")) field("Lg5c;", name, "I")
+    for (name in listOf("I", "J")) field("Lg5c;", name, "Z")
+    field("Lg5c;", "j", "Ljava/lang/String;")
+}
+
 @Suppress("unused")
 val conversationNotesPatch = patch(
     name = "Conversation notes",
-    description = "Adds a private note to every chat, with formatting, from a Private note row in chat info or a header button that shows when the chat has a note.",
+    description = "Adds a private note to every chat, with formatting, from a Private note row in chat info or a header button that shows when the chat has a note; calls get a note button too.",
     default = true,
 ) {
     category("Chat")
@@ -135,6 +161,22 @@ val conversationNotesPatch = patch(
         check(attachReturn > attachBaseContextSuperIndex(attach))
         attach.addInstructions(attachReturn, "invoke-static {p0}, $NOTE_SCREEN->install(Landroid/content/Context;)V")
         registerTouched(PatchId.CONVERSATION_NOTES, attach)
+
+        // ---------- note button on the 1-1 and group call screens ----------
+        checkCallNoteMembers()
+        check(InCallMinimizeButtonFingerprint.matchAll(1..1).size == 1)
+        check(GroupCallMinimizeButtonFingerprint.matchAll(1..1).size == 1)
+        val inCall = InCallMinimizeButtonFingerprint.method
+        val groupCall = GroupCallMinimizeButtonFingerprint.method
+        for ((method, site) in listOf(
+            inCall to inCallMinimizeAddView(inCall),
+            groupCall to groupMinimizeAddView(groupCall),
+        )) {
+            val (index, view) = site
+            method.addInstructions(index + 1, "invoke-static {v$view}, $CALL_NOTE_BUTTON->attach(Landroid/view/View;)V")
+        }
+        registerHooks(PatchId.CONVERSATION_NOTES, inCall, groupCall)
+        attachNezumiSettings("attachCallNote")
 
         // "Private note" row in the conversation's ChatInfo list (shared rows hook).
         registerChatInfoRowFeature(PatchId.CONVERSATION_NOTES, NOTE_CHAT_ROW)

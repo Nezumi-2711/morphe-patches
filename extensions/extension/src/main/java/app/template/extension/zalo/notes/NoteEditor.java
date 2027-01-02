@@ -53,6 +53,11 @@ public final class NoteEditor {
      * (null for the generic title); {@code onClosed} runs on the main thread after the page closed and the note was saved.
      */
     public static void show(Context context, String uid, String name, Runnable onClosed) {
+        open(context, uid, name, onClosed);
+    }
+
+    /** Like {@link #show}; returns a handle that saves and closes the page, or null when it did not open. */
+    static Runnable open(Context context, String uid, String name, Runnable onClosed) {
         try {
             Activity activity = context instanceof Activity ? (Activity) context : ZaloEnv.activityOf(context);
             if (activity == null) activity = NoteScreen.topActivity();
@@ -60,11 +65,14 @@ public final class NoteEditor {
             if (activity == null || key == null) {
                 NezumiLog.w(Patch.CONVERSATION_NOTES, TAG, "editor not opened (activity=" + (activity != null)
                     + ", key=" + (key != null) + ")");
-                return;
+                return null;
             }
-            new Session(activity, key, name, onClosed).open();
+            Session session = new Session(activity, key, name, onClosed);
+            session.open();
+            return session::dismiss;
         } catch (RuntimeException | LinkageError failure) {
             NezumiLog.w(Patch.CONVERSATION_NOTES, TAG, "unable to open the note editor", failure);
+            return null;
         }
     }
 
@@ -103,6 +111,16 @@ public final class NoteEditor {
             page.show();
             page.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
             if (saved == null) edit.requestFocus();
+        }
+
+        /** Saves at once (the dismiss callback comes later, maybe after the activity is gone), then closes. */
+        private void dismiss() {
+            save();
+            try {
+                page.dismiss();
+            } catch (RuntimeException failure) {
+                NezumiLog.swallowedOnce(Patch.CONVERSATION_NOTES, TAG, "editor not dismissed", failure);
+            }
         }
 
         /** Swaps the page's scrolling list for the field and the toolbar; returns the page's column. */

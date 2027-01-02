@@ -311,6 +311,7 @@ public final class SearchIndex {
         add(110, "hide_keyboard_on_scroll", "hide", "Ẩn bàn phím khi cuộn", "Hide keyboard on scroll", NezumiSettingsPage.FEATURE_KEYBOARD_ON_SCROLL, Location.CHAT);
         add(113, "compact_mini_chat", "chat", "Mini chat nhỏ gọn", "Compact mini chat", NezumiSettingsPage.FEATURE_COMPACT_MINI_CHAT, Location.CHAT);
         add(115, "call_live_updates", "notif", "Cuộc gọi trên Live Update", "Calls in Live Updates", NezumiSettingsPage.FEATURE_CALL_LIVE_UPDATES, Location.CALLS);
+        add(123, "call_note_button", "edit", "Nút ghi chú khi gọi", "Note button during calls", NezumiSettingsPage.FEATURE_CALL_NOTE, Location.CALLS);
         add(79, "feed_zalo_video", "video", "Ẩn Zalo Video trong Nhật ký", "Hide Zalo Video in feed", NezumiSettingsPage.FEATURE_FEED_ZALO_VIDEO, Location.FEED);
     }
 
