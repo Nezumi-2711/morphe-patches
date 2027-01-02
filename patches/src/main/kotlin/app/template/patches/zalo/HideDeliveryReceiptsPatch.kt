@@ -7,12 +7,15 @@ import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.string
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 
 private const val DELIVERY_REQUEST_PACKET = "Lcom/zing/zalocore/connection/socket/RequestPacket;"
+private const val ACK_ITEM = "Lsc;"
 
 private object DeliveryAckFingerprint : Fingerprint(
     returnType = "V",
@@ -41,7 +44,7 @@ val hideDeliveryReceiptsPatch = patch(
         targets = listOf(AppTarget(version = "26.12.01")),
     ))
 
-    dependsOn(nativeSignaturePatch)
+    dependsOn(nativeSignaturePatch, deadGroupsPatch)
     extendWith("extensions/extension.mpe")
 
     execute {
@@ -51,6 +54,13 @@ val hideDeliveryReceiptsPatch = patch(
         check(sender.parameters.map { it.type }.take(4) == listOf("Ljava/util/List;", "Z", "I", "I"))
         check(sender.parameters.size == 5)
         check(sender.implementation!!.registerCount >= 8)
+        // DeadGroups.onlyDead reads the owner thread id of each ack item (sc.g) by reflection.
+        check(sender.implementation!!.instructions.any {
+            it.opcode == Opcode.CHECK_CAST && (it as ReferenceInstruction).reference.toString() == ACK_ITEM
+        }) { "Delivery ack items are no longer $ACK_ITEM" }
+        check(classDefBy(ACK_ITEM).fields.any {
+            it.name == "g" && it.type == "Ljava/lang/String;" && AccessFlags.PUBLIC.isSet(it.accessFlags)
+        }) { "$ACK_ITEM has no public String g" }
         val originalStart = sender.implementation!!.instructions.first()
         sender.addInstructionsWithLabels(0, """
             const/16 v0, 0x66
@@ -71,6 +81,11 @@ val hideDeliveryReceiptsPatch = patch(
             invoke-static {}, Lcom/zing/zalo/MainApplication;->getAppContext()Landroid/content/Context;
             move-result-object v0
             invoke-static {v0}, $CHAT_OPTIONS->isDeliveryReceiptsHidden(Landroid/content/Context;)Z
+            move-result v0
+            if-eqz v0, :nezumi_original_delivery
+            invoke-static/range {p1 .. p1}, $DEAD_GROUPS->onlyDead(Ljava/util/List;)Ljava/util/List;
+            move-result-object p1
+            invoke-interface/range {p1 .. p1}, Ljava/util/List;->isEmpty()Z
             move-result v0
             if-eqz v0, :nezumi_original_delivery
             return-void

@@ -50,6 +50,9 @@ public final class RecalledMessages {
 
     private static Set<String> recalledMessages = new HashSet<>();
 
+    /** Keys first marked by this process; other stored keys were persisted before it started. */
+    private static final Set<String> markedThisSession = new HashSet<>();
+
     private static final String LABEL_VI = "Đã thu hồi";
 
     private static final String LABEL_EN = "Recalled";
@@ -160,6 +163,60 @@ public final class RecalledMessages {
         return key;
     }
 
+    /**
+     * Called by the recall hooks. Keeps and marks the target and returns false; returns true when the
+     * original handler must run instead. That is the case for a resent recall of a message that is no
+     * longer stored (deleted by the user, or gone with its group): only the original records the
+     * tombstone that stops the resent copy from being inserted again.
+     */
+    public static boolean handleIncomingRecall(Object processor, Object messageId) {
+        try {
+            Context context = ZaloEnv.appContext(Patch.KEEP_RECALLED_MESSAGES);
+            Set<String> keys = recallKeys(messageId);
+            if (context != null && !keys.isEmpty()) {
+                boolean resent;
+                synchronized (RECALL_LOCK) {
+                    resent = loadRecallAccount(context) != null
+                        && isResentRecall(keys, recalledMessages, markedThisSession);
+                }
+                // The lookup reads the database, so it runs outside the lock.
+                if (resent && passToOriginal(resent, isStored(processor, messageId))) {
+                    NezumiLog.i(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages",
+                        "resent recall of a message no longer stored: left to the app");
+                    return true;
+                }
+            }
+        } catch (Throwable failure) {
+            NezumiLog.swallowedOnce(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages", "resent recall check failed", failure);
+        }
+        markIncomingRecall(messageId);
+        return false;
+    }
+
+    /**
+     * A recall is a resend when an earlier process marked it. A repeat within this process is not:
+     * the same undo can arrive twice before the message is inserted.
+     */
+    static boolean isResentRecall(Set<String> keys, Set<String> persisted, Set<String> session) {
+        return keys.stream().anyMatch(persisted::contains) && keys.stream().noneMatch(session::contains);
+    }
+
+    /** {@code stored} is null when the lookup failed, which keeps the message as usual. */
+    static boolean passToOriginal(boolean resent, Boolean stored) {
+        return resent && Boolean.FALSE.equals(stored);
+    }
+
+    /** Whether the message repository ({@code prr.a}, lookup {@code xng.l}) still has the message. */
+    private static Boolean isStored(Object processor, Object messageId) {
+        try {
+            Object repository = processor.getClass().getField("a").get(processor);
+            return repository.getClass().getMethod("l", messageId.getClass()).invoke(repository, messageId) != null;
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            NezumiLog.swallowedOnce(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages", "stored message lookup failed", failure);
+            return null;
+        }
+    }
+
     public static void markIncomingRecall(Object messageId) {
         Context context = ZaloEnv.appContext(Patch.KEEP_RECALLED_MESSAGES);
         if (messageId == null) {
@@ -180,6 +237,9 @@ public final class RecalledMessages {
                 NezumiLog.w(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages", "mark skipped: no current account");
                 return;
             }
+            Set<String> added = new HashSet<>(keys);
+            added.removeAll(recalledMessages);
+            markedThisSession.addAll(added);
             if (!recalledMessages.addAll(keys)) {
                 NezumiLog.i(Patch.KEEP_RECALLED_MESSAGES, "RecalledMessages", "target already marked");
                 return;
