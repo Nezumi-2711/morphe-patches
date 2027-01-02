@@ -317,4 +317,8 @@ public final class Hits {
     public static void installApkFilesFromChats() {
         NezumiLog.hit(Patch.INSTALL_APK_FILES_FROM_CHATS);
     }
+
+    public static void showFullNamesOnCallScreen() {
+        NezumiLog.hit(Patch.SHOW_FULL_NAMES_ON_CALL_SCREEN);
+    }
 }

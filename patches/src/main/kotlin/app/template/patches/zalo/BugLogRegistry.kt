@@ -110,6 +110,7 @@ internal object PatchId {
     const val SCHEDULE_MESSAGES = "schedule-messages"
     const val INSTALL_APK_FILES_FROM_CHATS = "install-apk-files-from-chats"
     const val SHOW_CALLS_IN_LIVE_UPDATES = "show-calls-in-live-updates"
+    const val SHOW_FULL_NAMES_ON_CALL_SCREEN = "show-full-names-on-call-screen"
 }
 
 private class BugLogRegistry {

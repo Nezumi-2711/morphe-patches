@@ -96,7 +96,8 @@ public enum Patch {
     TRANSLATE_MESSAGES_WITH_GOOGLE("translate-messages-with-google", "translate."),
     SCHEDULE_MESSAGES("schedule-messages", "schedule."),
     INSTALL_APK_FILES_FROM_CHATS("install-apk-files-from-chats"),
-    SHOW_CALLS_IN_LIVE_UPDATES("show-calls-in-live-updates", "call.CallLiveUpdate");
+    SHOW_CALLS_IN_LIVE_UPDATES("show-calls-in-live-updates", "call.CallLiveUpdate"),
+    SHOW_FULL_NAMES_ON_CALL_SCREEN("show-full-names-on-call-screen", "call.CallNames");
 
     static final String EXTENSION_PACKAGE = "app.template.extension.zalo.";
 
