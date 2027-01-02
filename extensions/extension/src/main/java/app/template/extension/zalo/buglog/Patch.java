@@ -57,6 +57,7 @@ public enum Patch {
     HIDE_KEYBOARD_ON_SCROLL("hide-keyboard-on-scroll", "chat.KeyboardOnScroll"),
     READ_ONLY_CHATS("read-only-chats", "chat.ReadOnlyChat"),
     HIGH_QUALITY_VOICE_MESSAGES("high-quality-voice-messages", "voice.VoiceQuality"),
+    KEEP_HISTORY_OF_LEFT_GROUPS("keep-history-of-left-groups", "chat.LeftGroups", "chat.LeftGroupsBridge"),
     KEEP_RECALLED_MESSAGES("keep-recalled-messages", "chat.RecalledMessages"),
     LIQUID_GLASS_NAVIGATION_BAR("liquid-glass-navigation-bar", "navigation.LiquidGlassNav", "navigation.liquidglass."),
     MARK_AS_READ_FROM_NOTIFICATIONS("mark-as-read-from-notifications", "chat.NotificationMarkAsRead"),

@@ -55,6 +55,21 @@ public final class DeadGroups {
         }
     }
 
+    /** The user really joined the group again. */
+    static void forget(String threadId) {
+        try {
+            Context context = ZaloEnv.appContext(Patch.HIDE_DELIVERY_RECEIPTS);
+            if (context == null) return;
+            synchronized (LOCK) {
+                String key = load(context);
+                if (key == null || !recordedGroups.remove(threadId)) return;
+                NezumiPrefs.of(context).edit().putStringSet(key, new HashSet<>(recordedGroups)).apply();
+            }
+        } catch (Throwable failure) {
+            NezumiLog.swallowedOnce(Patch.HIDE_DELIVERY_RECEIPTS, TAG, "forget failed", failure);
+        }
+    }
+
     public static boolean isDead(String threadId) {
         try {
             if (threadId == null || !threadId.startsWith(GROUP_PREFIX)) return false;

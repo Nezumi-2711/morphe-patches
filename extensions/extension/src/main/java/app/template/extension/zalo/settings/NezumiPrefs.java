@@ -119,6 +119,7 @@ public final class NezumiPrefs {
     /** Hide Zalo Video ads; default on. */
     public static final String HIDE_ZALO_VIDEO_ADS = "hide_zalo_video_ads";
     public static final String KEEP_RECALLED_MESSAGES = "keep_recalled_messages";
+    public static final String KEEP_LEFT_GROUP_HISTORY = "keep_left_group_history";
     public static final String HIDE_ONLINE_STATUS = "hide_online_status";
     /* Customize navigation tabs: which hideable tabs are hidden and the tab order. Applied on Settings dismiss. */
     /** Hide the Contacts (PHONEBOOK) tab; default off. */

@@ -203,6 +203,7 @@ public final class SearchIndex {
         add(8, "delivery_receipts", "check_circle", "Ẩn trạng thái đã nhận", "Hide delivery receipts", NezumiSettingsPage.FEATURE_DELIVERY_RECEIPTS, Location.PRIVACY);
         add(9, "conversation_protection", "shield", "Gỡ giới hạn hội thoại được bảo vệ", "Bypass conversation protection", NezumiSettingsPage.FEATURE_CONVERSATION_PROTECTION, Location.CHAT);
         add(10, "recalled_messages", "recall", "Giữ tin nhắn đã thu hồi", "Keep recalled messages", NezumiSettingsPage.FEATURE_RECALLED_MESSAGES, Location.CHAT);
+        add(124, "left_group_history", "group", "Giữ lịch sử nhóm đã rời", "Keep history of left groups", NezumiSettingsPage.FEATURE_LEFT_GROUP_HISTORY, Location.CHAT);
         add(11, "rich_text", "text_format", "Thanh định dạng văn bản", "Text formatting toolbar", NezumiSettingsPage.FEATURE_RICH_TEXT, Location.CHAT);
         add(12, "message_input_lines", "full_view", "Số dòng ô nhập tin nhắn", "Message input lines", NezumiSettingsPage.FEATURE_MESSAGE_INPUT_LINES, Location.CHAT);
         add(117, "collapse_composer", "arrow_left", "Thu gọn nút khung chat", "Collapse composer buttons", NezumiSettingsPage.FEATURE_COLLAPSE_COMPOSER, Location.CHAT);

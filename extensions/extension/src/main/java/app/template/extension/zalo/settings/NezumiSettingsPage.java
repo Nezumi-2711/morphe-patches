@@ -165,6 +165,7 @@ public final class NezumiSettingsPage {
     static final long FEATURE_CALL_LIVE_UPDATES = 1L << 57;
     static final long FEATURE_COLLAPSE_COMPOSER = 1L << 58;
     static final long FEATURE_CALL_NOTE = 1L << 59;
+    static final long FEATURE_LEFT_GROUP_HISTORY = 1L << 60;
     /** Modern UI (the last bit of an int; the feature mask is a long). */
     static final long FEATURE_MODERN_UI = 1L << 31;
     /** Everything shown on the Appearance page. */
@@ -507,6 +508,14 @@ public final class NezumiSettingsPage {
                 (button, checked) -> {
                 prefs.edit().putBoolean(NezumiPrefs.KEEP_RECALLED_MESSAGES, checked).apply();
                 NezumiLog.i(Patch.KEEP_RECALLED_MESSAGES, "NezumiSettingsPage", "setting keep_recalled_messages=" + checked);
+            });
+        }
+        if ((features & FEATURE_LEFT_GROUP_HISTORY) != 0) {
+            SearchIndex.toggleRow(list, context, SearchIndex.of("left_group_history"),
+                prefs.getBoolean(NezumiPrefs.KEEP_LEFT_GROUP_HISTORY, true), darkMode,
+                (button, checked) -> {
+                prefs.edit().putBoolean(NezumiPrefs.KEEP_LEFT_GROUP_HISTORY, checked).apply();
+                NezumiLog.i(Patch.KEEP_HISTORY_OF_LEFT_GROUPS, "NezumiSettingsPage", "setting keep_left_group_history=" + checked);
             });
         }
         if ((features & FEATURE_CONVERSATION_PROTECTION) != 0) {

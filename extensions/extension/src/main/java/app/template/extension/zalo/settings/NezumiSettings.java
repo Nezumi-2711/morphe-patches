@@ -106,6 +106,10 @@ public final class NezumiSettings {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_VIDEO_ADS);
     }
 
+    public static void attachKeepLeftGroupHistory(View root, View anchor) {
+        NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_LEFT_GROUP_HISTORY);
+    }
+
     public static void attachRecalledMessages(View root, View anchor) {
         NezumiSettingsPage.attach(root, anchor, NezumiSettingsPage.FEATURE_RECALLED_MESSAGES);
     }
@@ -285,6 +289,7 @@ public final class NezumiSettings {
             case "attachFeedAds": return NezumiSettingsPage.FEATURE_FEED_ADS;
             case "attachFeedZaloVideo": return NezumiSettingsPage.FEATURE_FEED_ZALO_VIDEO;
             case "attachVideoAds": return NezumiSettingsPage.FEATURE_VIDEO_ADS;
+            case "attachKeepLeftGroupHistory": return NezumiSettingsPage.FEATURE_LEFT_GROUP_HISTORY;
             case "attachRecalledMessages": return NezumiSettingsPage.FEATURE_RECALLED_MESSAGES;
             case "attachOnlineStatus": return NezumiSettingsPage.FEATURE_ONLINE_STATUS;
             case "attachNavigationTabs": return NezumiSettingsPage.FEATURE_NAVIGATION_TABS;

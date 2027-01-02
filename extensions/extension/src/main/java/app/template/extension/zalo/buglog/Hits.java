@@ -122,6 +122,10 @@ public final class Hits {
         NezumiLog.hit(Patch.HIDE_ZALO_VIDEO_ADS);
     }
 
+    public static void keepHistoryOfLeftGroups() {
+        NezumiLog.hit(Patch.KEEP_HISTORY_OF_LEFT_GROUPS);
+    }
+
     public static void keepRecalledMessages() {
         NezumiLog.hit(Patch.KEEP_RECALLED_MESSAGES);
     }
