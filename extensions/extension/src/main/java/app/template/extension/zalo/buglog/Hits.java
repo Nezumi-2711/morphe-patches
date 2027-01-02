@@ -318,6 +318,10 @@ public final class Hits {
         NezumiLog.hit(Patch.INSTALL_APK_FILES_FROM_CHATS);
     }
 
+    public static void fixCallCrash() {
+        NezumiLog.hit(Patch.FIX_CALL_CRASH);
+    }
+
     public static void showFullNamesOnCallScreen() {
         NezumiLog.hit(Patch.SHOW_FULL_NAMES_ON_CALL_SCREEN);
     }
