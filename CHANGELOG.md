@@ -1,3 +1,18 @@
+## [2.3.0-dev.1](https://github.com/Nezumi-2711/morphe-patches/compare/v2.2.0...v2.3.0-dev.1) (2027-01-02)
+
+### ✨ New Features
+
+* **Zalo:** add a private note button to the call screen ([25ef0b9](https://github.com/Nezumi-2711/morphe-patches/commit/25ef0b901b88052b9f1d8a39d5df7c30ffc36861)), closes [#129](https://github.com/Nezumi-2711/morphe-patches/issues/129)
+* **Zalo:** add frosted glass chat bubbles ([de7b6f3](https://github.com/Nezumi-2711/morphe-patches/commit/de7b6f33641592359e0ccb344f906e59d11d318e)), closes [#144](https://github.com/Nezumi-2711/morphe-patches/issues/144)
+* **Zalo:** keep the history of groups you are no longer in ([2a76bfb](https://github.com/Nezumi-2711/morphe-patches/commit/2a76bfb100e3fb09cf26b18b2dd8a38ab2246a72)), closes [#142](https://github.com/Nezumi-2711/morphe-patches/issues/142)
+* **Zalo:** raise the photo send limit to 1000 ([fe11fe7](https://github.com/Nezumi-2711/morphe-patches/commit/fe11fe7a58658fda376b9c74e940d87a5634b57d)), closes [#140](https://github.com/Nezumi-2711/morphe-patches/issues/140)
+* **Zalo:** show full names on the call screen ([e3d6b08](https://github.com/Nezumi-2711/morphe-patches/commit/e3d6b0877244b1bd12c7a5bf19ab7ad7ed4874f7)), closes [#129](https://github.com/Nezumi-2711/morphe-patches/issues/129)
+
+### 🐛 Bug Fixes
+
+* **Zalo:** stop calls from crashing when audio effects cannot be listed ([586f608](https://github.com/Nezumi-2711/morphe-patches/commit/586f6089ee2850cfc0c19dc0761a28774687d0c0))
+* **Zalo:** stop disbanded groups from coming back ([690bdd3](https://github.com/Nezumi-2711/morphe-patches/commit/690bdd3a5c5514fe8ca08a80485e5d4be1c2f73a)), closes [#137](https://github.com/Nezumi-2711/morphe-patches/issues/137)
+
 ## [2.2.0](https://github.com/Nezumi-2711/morphe-patches/compare/v2.1.0...v2.2.0) (2027-01-01)
 
 ### ✨ New Features
