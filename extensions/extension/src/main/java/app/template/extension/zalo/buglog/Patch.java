@@ -77,6 +77,7 @@ public enum Patch {
     REMOVE_PHOTO_METADATA("remove-photo-metadata", "photo."),
     SEND_PHOTOS_IN_ORIGINAL_QUALITY("send-photos-in-original-quality"),
     SEND_VIDEOS_IN_HIGH_QUALITY("send-videos-in-high-quality", "video.SendVideoQuality"),
+    INCREASE_PHOTO_SEND_LIMIT("increase-photo-send-limit"),
     UNLIMITED_QUICK_MESSAGES("unlimited-quick-messages", "quickmessage."),
     VIEW_STORIES_ANONYMOUSLY("view-stories-anonymously", "story."),
     VIEW_ONLINE_STATUS_PRIVATELY("view-online-status-privately", "chat.OnlineStatus"),
